@@ -127,13 +127,18 @@ async function start() {
   if (!conectado) {
     console.error('❌ Falha na conexão com o banco de dados. Verifique o .env e tente novamente.');
     console.error('   Execute: node scripts/seed.js');
-    process.exit(1);
+    if (require.main === module) process.exit(1);
   }
-  app.listen(PORT, () => {
-    console.log(`\nSistema Escola Musical`);
-    console.log(`   Servidor rodando em: http://localhost:${PORT}`);
-    console.log(`   Ambiente: ${process.env.NODE_ENV || 'development'}\n`);
-  });
+  
+  if (require.main === module) {
+    app.listen(PORT, () => {
+      console.log(`\nSistema Escola Musical`);
+      console.log(`   Servidor rodando em: http://localhost:${PORT}`);
+      console.log(`   Ambiente: ${process.env.NODE_ENV || 'development'}\n`);
+    });
+  }
 }
 
 start();
+
+module.exports = app;

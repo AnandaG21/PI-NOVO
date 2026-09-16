@@ -1,0 +1,113 @@
+const db = require('../utils/db');
+
+class Mensalidade {
+  static async create(data) {
+    const { matricula_id, aluno_id, mes_referencia, ano_referencia, valor,
+            vencimento, status = 'pendente', observacoes } = data;
+    const sql = `
+      INSERT INTO mensalidades (matricula_id, aluno_id, mes_referencia, ano_referencia,
+        valor, vencimento, status, observacoes)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id
+    `;
+    const [rows] = await db.query(sql, [matricula_id, aluno_id, mes_referencia,
+      ano_referencia, valor, vencimento, status, observacoes||null]);
+    return { ...data, id: rows[0].id };
+  }
+
+  static async findAll(options = {}) {
+    let sql = `
+      SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra,
+             mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome
+      FROM mensalidades ms
+      INNER JOIN alunos a ON ms.aluno_id = a.id
+      INNER JOIN matriculas mt ON ms.matricula_id = mt.id
+      INNER JOIN turmas t ON mt.turma_id = t.id
+      INNER JOIN cursos c ON t.curso_id = c.id
+    `;
+    const params = [];
+    const conds = [];
+    if (options.where) {
+      for (const [k, v] of Object.entries(options.where)) {
+        const col = k.includes('.') ? k : `ms.${k}`;
+        params.push(v); conds.push(`${col} = $${params.length}`);
+      }
+      if (conds.length) sql += ' WHERE ' + conds.join(' AND ');
+    }
+    sql += ' ORDER BY ms.vencimento DESC';
+    if (options.limit) { params.push(options.limit); sql += ` LIMIT $${params.length}`; }
+    const [rows] = await db.query(sql, params);
+    return rows;
+  }
+
+  static async findByPk(id) {
+    const [rows] = await db.query(`
+      SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra, a.email as aluno_email,
+             mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome
+      FROM mensalidades ms
+      INNER JOIN alunos a ON ms.aluno_id = a.id
+      INNER JOIN matriculas mt ON ms.matricula_id = mt.id
+      INNER JOIN turmas t ON mt.turma_id = t.id
+      INNER JOIN cursos c ON t.curso_id = c.id
+      WHERE ms.id = $1
+    `, [id]);
+    return rows[0] || null;
+  }
+
+  static async update(data, options) {
+    const allowed = ['data_pagamento','valor_pago','metodo_pagamento','status','observacoes','vencimento','valor','gateway_ref'];
+    const fields = []; const params = [];
+    for (const k of allowed) {
+      if (data[k] !== undefined) { params.push(data[k]); fields.push(`${k} = $${params.length}`); }
+    }
+    if (!fields.length) return [0];
+    params.push(options.where.id);
+    const [, meta] = await db.query(
+      `UPDATE mensalidades SET ${fields.join(', ')}, updated_at = NOW() WHERE id = $${params.length}`, params);
+    return [meta.rowCount];
+  }
+
+  // Atualiza status de vencidas automaticamente
+  static async atualizarVencidas() {
+    const [, meta] = await db.query(`
+      UPDATE mensalidades SET status = 'vencido', updated_at = NOW()
+      WHERE status = 'pendente' AND vencimento < CURRENT_DATE
+    `);
+    return meta.rowCount;
+  }
+
+  // Resumo financeiro
+  static async resumo(filtros = {}) {
+    let where = 'WHERE 1=1';
+    const params = [];
+    if (filtros.mes) { params.push(filtros.mes); where += ` AND ms.mes_referencia = $${params.length}`; }
+    if (filtros.ano) { params.push(filtros.ano); where += ` AND ms.ano_referencia = $${params.length}`; }
+    if (filtros.aluno_id) { params.push(filtros.aluno_id); where += ` AND ms.aluno_id = $${params.length}`; }
+    const [rows] = await db.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE status = 'pago')     as total_pagas,
+        COUNT(*) FILTER (WHERE status = 'pendente') as total_pendentes,
+        COUNT(*) FILTER (WHERE status = 'vencido')  as total_vencidas,
+        COALESCE(SUM(valor_pago) FILTER (WHERE status = 'pago'), 0) as receita_recebida,
+        COALESCE(SUM(valor)      FILTER (WHERE status IN ('pendente','vencido')), 0) as receita_pendente
+      FROM mensalidades ms ${where}
+    `, params);
+    return rows[0];
+  }
+
+  static async count(options = {}) {
+    let sql = 'SELECT COUNT(*) as total FROM mensalidades';
+    const params = [];
+    if (options.where) {
+      const conds = [];
+      for (const [k, v] of Object.entries(options.where)) {
+        params.push(v); conds.push(`${k} = $${params.length}`);
+      }
+      if (conds.length) sql += ' WHERE ' + conds.join(' AND ');
+    }
+    const [rows] = await db.query(sql, params);
+    return parseInt(rows[0].total);
+  }
+}
+
+Mensalidade.modelName = 'Mensalidade';
+module.exports = Mensalidade;

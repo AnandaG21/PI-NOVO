@@ -1,0 +1,49 @@
+﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header no-print">
+  <h1><i class="bi bi-calendar-check" style="color:var(--primary)"></i> Relatório de Frequência</h1>
+  <div style="display:flex;gap:10px">
+    <% if (dados.length>0) { %><button class="btn btn-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button><% } %>
+    <a href="/relatorios" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+<div class="card mb-3 no-print"><div class="card-body" style="padding:14px 20px">
+  <form method="GET" action="/relatorios/frequencia" class="filter-bar">
+    <select name="turma_id" class="form-select" style="width:auto"><option value="">Selecione a turma</option><% turmas.forEach(t=>{ %><option value="<%= t.id %>" <%= filtros.turma_id==t.id?'selected':'' %>><%= t.nome %></option><% }) %></select>
+    <input type="date" name="data_inicio" class="form-control" style="width:auto" value="<%= filtros.data_inicio %>" title="Data início">
+    <input type="date" name="data_fim" class="form-control" style="width:auto" value="<%= filtros.data_fim %>" title="Data fim">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Gerar</button>
+  </form>
+</div></div>
+<% if (dados.length > 0) { %>
+<div class="card">
+  <div class="card-header"><h5>Frequência dos Alunos</h5></div>
+  <div class="card-body" style="padding:0">
+    <table class="table">
+      <thead><tr><th>Aluno</th><th>RA</th><th>Aulas</th><th>Presenças</th><th>Faltas</th><th>%</th><th>Situação</th></tr></thead>
+      <tbody>
+        <% dados.forEach(d=>{ %>
+        <tr>
+          <td><strong><%= d.aluno_nome %></strong></td>
+          <td><span class="badge badge-secondary"><%= d.ra %></span></td>
+          <td><%= d.total_aulas %></td>
+          <td style="color:var(--success);font-weight:600"><%= d.presencas %></td>
+          <td style="color:var(--danger);font-weight:600"><%= d.faltas %></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="background:#e2e8f0;border-radius:4px;height:8px;width:80px;overflow:hidden">
+                <div style="background:<%= parseFloat(d.percentual)>=75?'var(--success)':'var(--danger)' %>;width:<%= d.percentual %>%;height:100%"></div>
+              </div>
+              <strong><%= d.percentual %>%</strong>
+            </div>
+          </td>
+          <td><% if(parseFloat(d.percentual)>=75){ %><span class="badge badge-success">Regular</span><% }else{ %><span class="badge badge-danger">Em risco</span><% } %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

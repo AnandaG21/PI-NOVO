@@ -1,0 +1,32 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-journal-text" style="color:var(--primary)"></i> Registro de Aula</h1>
+    <p class="text-muted fs-sm"><%= formatarData(diario.data_aula) %> · <strong><%= diario.turma_nome %></strong></p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <% if (isProfessor) { %>
+    <a href="/diario/<%= diario.id %>/editar" class="btn btn-secondary"><i class="bi bi-pencil"></i> Editar</a>
+    <% } %>
+    <a href="/diario" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-header"><h5><i class="bi bi-book"></i> Conteúdo da Aula</h5></div>
+  <div class="card-body">
+    <div class="info-grid">
+      <div class="info-item"><label>Turma</label><span><a href="/turmas/<%= diario.turma_id %>"><%= diario.turma_nome %></a></span></div>
+      <div class="info-item"><label>Curso</label><span class="badge badge-purple"><%= diario.curso_nome %></span></div>
+      <div class="info-item"><label>Professor</label><span><%= diario.professor_nome %></span></div>
+      <div class="info-item"><label>Data</label><span><%= formatarData(diario.data_aula) %></span></div>
+      <% if (diario.horario_inicio) { %><div class="info-item"><label>Horário</label><span><%= diario.horario_inicio.slice(0,5) %> <%= diario.horario_fim ? '- ' + diario.horario_fim.slice(0,5) : '' %></span></div><% } %>
+    </div>
+    <hr class="divider">
+    <div class="form-group"><label class="form-label">Conteúdo</label><p style="color:var(--text-primary)"><%= diario.conteudo %></p></div>
+    <% if (diario.atividades) { %><div class="form-group"><label class="form-label">Atividades</label><p style="color:var(--text-primary)"><%= diario.atividades %></p></div><% } %>
+    <% if (diario.observacoes) { %><div class="form-group"><label class="form-label">Observações</label><p style="color:var(--text-primary)"><%= diario.observacoes %></p></div><% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

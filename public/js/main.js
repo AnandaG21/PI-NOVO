@@ -1,0 +1,198 @@
+// ============================================================
+// SEM — JavaScript Principal
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  // Auto-fechar alertas após 5 segundos
+  document.querySelectorAll('.alert').forEach(alert => {
+    setTimeout(() => fadeOut(alert), 5000);
+    const btn = alert.querySelector('.alert-close');
+    if (btn) btn.addEventListener('click', () => fadeOut(alert));
+  });
+
+  // Confirmação de exclusão/cancelamento
+  document.querySelectorAll('[data-confirm]').forEach(el => {
+    el.addEventListener('click', function (e) {
+      const msg = this.dataset.confirm || 'Tem certeza?';
+      if (!confirm(msg)) e.preventDefault();
+    });
+  });
+
+  // Formulários de exclusão (DELETE com method-override)
+  document.querySelectorAll('.form-delete').forEach(form => {
+    form.addEventListener('submit', function (e) {
+      const msg = this.dataset.confirm || 'Confirmar exclusão?';
+      if (!confirm(msg)) e.preventDefault();
+    });
+  });
+
+  // Destaque da rota ativa no sidebar
+  const current = window.location.pathname;
+  document.querySelectorAll('.nav-link').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && href !== '/' && current.startsWith(href)) {
+      link.classList.add('active');
+    }
+  });
+
+  // Máscara de CPF
+  document.querySelectorAll('[data-mask="cpf"]').forEach(input => {
+    input.addEventListener('input', function () {
+      let v = this.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      this.value = v;
+    });
+  });
+
+  // Máscara de telefone
+  document.querySelectorAll('[data-mask="telefone"]').forEach(input => {
+    input.addEventListener('input', function () {
+      let v = this.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 10) {
+        v = v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+      } else {
+        v = v.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+      }
+      this.value = v;
+    });
+  });
+
+  // Máscara de CEP
+  document.querySelectorAll('[data-mask="cep"]').forEach(input => {
+    input.addEventListener('input', function () {
+      let v = this.value.replace(/\D/g, '').slice(0, 8);
+      v = v.replace(/(\d{5})(\d)/, '$1-$2');
+      this.value = v;
+    });
+  });
+
+  // Busca de turmas por curso (matrícula)
+  const cursoSelect = document.getElementById('curso_id');
+  const turmaSelect = document.getElementById('turma_id');
+  if (cursoSelect && turmaSelect) {
+    cursoSelect.addEventListener('change', async function () {
+      const cursoId = this.value;
+      turmaSelect.innerHTML = '<option value="">Carregando...</option>';
+      if (!cursoId) { turmaSelect.innerHTML = '<option value="">Selecione um curso primeiro</option>'; return; }
+      try {
+        const resp = await fetch(`/matriculas/turmas/${cursoId}`);
+        const turmas = await resp.json();
+        turmaSelect.innerHTML = '<option value="">Selecione a turma</option>';
+        turmas.forEach(t => {
+          const vagas = t.vagas || 0;
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `${t.nome} — ${t.dia_semana} ${t.horario_inicio||''} (${vagas} vaga${vagas !== 1 ? 's' : ''})`;
+          if (vagas <= 0) opt.disabled = true;
+          // Preenche valor da mensalidade
+          opt.dataset.valor = t.curso_valor || '';
+          turmaSelect.appendChild(opt);
+        });
+      } catch {
+        turmaSelect.innerHTML = '<option value="">Erro ao carregar turmas</option>';
+      }
+    });
+
+    // Preenche valor ao selecionar turma
+    turmaSelect.addEventListener('change', function () {
+      const opt = this.options[this.selectedIndex];
+      const valorInput = document.getElementById('valor_mensalidade');
+      if (valorInput && opt.dataset.valor) valorInput.value = opt.dataset.valor;
+    });
+  }
+
+  // Busca alunos de turma selecionada (desempenho/diário)
+  const turmaDiario = document.getElementById('turma_id_diario');
+  const alunosContainer = document.getElementById('alunos_presenca');
+  if (turmaDiario && alunosContainer) {
+    turmaDiario.addEventListener('change', async function () {
+      const turmaId = this.value;
+      if (!turmaId) { alunosContainer.innerHTML = ''; return; }
+      try {
+        const resp = await fetch(`/desempenho/alunos/${turmaId}`);
+        const alunos = await resp.json();
+        let html = '<div class="card mt-3"><div class="card-header" style="background:#e6f4ea;color:#000000"><h5 style="margin:0;font-weight:600;color:#000000">Alunos da Turma</h5></div><div class="card-body" style="padding:0"><table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse"><thead><tr style="background:#fef3c7"><th style="color:#000000;text-align:center;width:30%;border-right:1px solid var(--border)">RA</th><th style="color:#000000;text-align:center;width:45%;border-right:1px solid var(--border)">NOME</th><th style="color:#000000;text-align:center;width:25%">PRESENTE (MARCADO)</th></tr></thead><tbody>';
+        alunos.forEach(a => {
+          html += `<tr style="color:#000000">
+            <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-secondary" style="color:#000000">${a.ra}</span></td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600">${a.nome_exibicao || a.nome}</td>
+            <td style="text-align:center">
+              <label style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+                <input type="checkbox" name="presenca_${a.id}" value="presente" checked style="width:18px;height:18px;cursor:pointer">
+              </label>
+            </td>
+          </tr>`;
+        });
+        html += '</tbody></table></div></div>';
+        alunosContainer.innerHTML = html;
+      } catch {
+        alunosContainer.innerHTML = '<p class="text-muted">Erro ao carregar alunos.</p>';
+      }
+    });
+    if (turmaDiario.value) turmaDiario.dispatchEvent(new Event('change'));
+  }
+
+  // Busca alunos da turma selecionada para registrar uma avaliação.
+  const turmaAvaliacao = document.getElementById('turma_id_avaliacao');
+  const alunoAvaliacao = document.getElementById('aluno_id_avaliacao');
+  if (turmaAvaliacao && alunoAvaliacao) {
+    turmaAvaliacao.addEventListener('change', async function () {
+      const turmaId = this.value;
+      alunoAvaliacao.innerHTML = '<option value="">Carregando...</option>';
+      if (!turmaId) {
+        alunoAvaliacao.innerHTML = '<option value="">Selecione a turma primeiro</option>';
+        return;
+      }
+      try {
+        const resp = await fetch(`/desempenho/alunos/${turmaId}`);
+        if (!resp.ok) throw new Error('Não foi possível carregar os alunos.');
+        const alunos = await resp.json();
+        alunoAvaliacao.innerHTML = '<option value="">Selecione o aluno</option>';
+        alunos.forEach(aluno => {
+          const option = document.createElement('option');
+          option.value = aluno.id;
+          option.textContent = aluno.nome_exibicao || aluno.nome;
+          alunoAvaliacao.appendChild(option);
+        });
+      } catch {
+        alunoAvaliacao.innerHTML = '<option value="">Erro ao carregar alunos</option>';
+      }
+    });
+  }
+
+  // Imprimir boleto/comprovante
+  document.querySelectorAll('.btn-print').forEach(btn => {
+    btn.addEventListener('click', () => window.print());
+  });
+
+  // Tooltip simples
+  document.querySelectorAll('[data-tooltip]').forEach(el => {
+    el.title = el.dataset.tooltip;
+  });
+
+  // Mobile sidebar toggle
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebar = document.querySelector('.sidebar');
+  if (sidebarToggle && sidebar) {
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+  }
+});
+
+function fadeOut(el) {
+  el.style.transition = 'opacity .4s, transform .4s';
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(-8px)';
+  setTimeout(() => el.remove(), 400);
+}
+
+// Formatar moeda no input
+function formatarMoeda(input) {
+  let value = input.value.replace(/\D/g, '');
+  value = (parseInt(value) / 100).toFixed(2);
+  input.value = value;
+}

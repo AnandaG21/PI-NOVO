@@ -1,0 +1,46 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-people" style="color:var(--primary)"></i> <%= turma.nome %></h1>
+    <p class="text-muted fs-sm">
+      <span class="badge badge-purple"><%= turma.curso_nome %></span>
+      Prof. <%= turma.professor_nome %> ·
+      <% if(turma.status==='ativa'){ %><span class="badge badge-success">Ativa</span><% }else{ %><span class="badge badge-secondary">Inativa</span><% } %>
+    </p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <% if (isAdmin) { %>
+    <a href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-person-plus"></i> Matricular Aluno</a>
+    <a href="/turmas/<%= turma.id %>/editar" class="btn btn-secondary"><i class="bi bi-pencil"></i> Editar</a>
+    <% } %>
+    <a href="/diario/presenca/<%= turma.id %>" class="btn btn-secondary"><i class="bi bi-journal-check"></i> Registrar Presença</a>
+    <a href="<%= isProfessor ? '/dashboard' : '/turmas' %>" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="card mb-4" style="border:1px solid var(--border);border-radius:12px;background:#ffffff;box-shadow:var(--shadow-sm)">
+  <div class="card-body" style="padding:24px;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <h4 style="margin:0;font-weight:700;color:#000000;font-size:16px"><%= turma.nome %></h4>
+      </div>
+      <div style="font-size:13px;color:#000000;font-weight:600;text-align:right;display:flex;flex-direction:column;gap:3px">
+        <div>Período: <span style="font-weight:500"><%= ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[turma.periodo] || '—' %></span></div>
+        <div style="font-size:12px;color:#000000;font-weight:500">
+          <%= turma.dia_semana || '' %> <% if(turma.horario_inicio){ %>/<%= turma.horario_inicio.slice(0,5) %> - <%= turma.horario_fim ? turma.horario_fim.slice(0,5) : '' %><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center">
+      <a href="/diario/presenca/<%= turma.id %>" class="btn btn-primary btn-sm" style="padding:8px 16px"><i class="bi bi-journal-check"></i> Registrar Presença</a>
+      <a href="/diario?turma_id=<%= turma.id %>" class="btn btn-secondary btn-sm" style="padding:8px 16px;color:#000000;border-color:#cbd5e1;background:#ffffff"><i class="bi bi-journal-text"></i> Diário de Classe</a>
+      <a href="/desempenho?turma_id=<%= turma.id %>" class="btn btn-secondary btn-sm" style="padding:8px 16px;color:#000000;border-color:#cbd5e1;background:#ffffff"><i class="bi bi-graph-up"></i> Desempenho</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

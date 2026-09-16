@@ -1,0 +1,168 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header mb-4">
+  <div>
+    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">
+      <i class="bi bi-person-lines-fill" style="color:var(--primary)"></i> <%= aluno.nome_exibicao || aluno.nome %>
+    </h1>
+    <p style="margin:6px 0 0;color:#000000;font-size:14px">
+      <%= turma.nome %> &nbsp;·&nbsp; <%= turma.curso_nome %> &nbsp;·&nbsp; <strong><%= aluno.ra %></strong>
+    </p>
+  </div>
+  <a href="/desempenho?turma_id=<%= turma.id %>" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Voltar
+  </a>
+</div>
+
+<% if (avaliacoes.length === 0) { %>
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <h5>Nenhuma avaliação registrada para este aluno nesta turma</h5>
+    </div>
+  </div>
+</div>
+
+<% } else { %>
+<% avaliacoes.forEach((av, idx) => { %>
+<div class="card mb-3" id="av-<%= av.id %>">
+  <!-- Cabeçalho do card -->
+  <div class="card-header" style="background:#e6f4ea;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <h5 style="margin:0;font-weight:700;color:#000000">
+        <i class="bi bi-calendar3" style="color:#ea580c"></i>
+        <%= new Date(av.data_avaliacao).toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'}) %>
+      </h5>
+      <% if (av.conceito) { %>
+        <span style="font-size:13px;font-weight:600;color:#000000"><%= av.conceito %></span>
+        <% if (av.nota !== null && av.nota !== undefined) { %>
+          &nbsp;·&nbsp; <span style="font-size:13px;color:#000000">Nota: <strong><%= av.nota %></strong></span>
+        <% } %>
+      <% } %>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary btn-sm"
+        onclick="toggleEditar(<%= av.id %>)"
+        id="btn-editar-<%= av.id %>">
+        <i class="bi bi-pencil"></i> Editar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modo Visualização -->
+  <div id="view-<%= av.id %>" class="card-body" style="display:block">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <% if (av.evolucao_tecnica) { %>
+      <div>
+        <label class="form-label" style="font-weight:700;color:#000000">Evolução Técnica</label>
+        <p style="color:#000000;margin:0"><%= av.evolucao_tecnica %></p>
+      </div>
+      <% } %>
+      <% if (av.evolucao_musical) { %>
+      <div>
+        <label class="form-label" style="font-weight:700;color:#000000">Evolução Musical</label>
+        <p style="color:#000000;margin:0"><%= av.evolucao_musical %></p>
+      </div>
+      <% } %>
+      <% if (av.pontos_positivos) { %>
+      <div>
+        <label class="form-label" style="font-weight:700;color:#000000">Pontos Positivos</label>
+        <p style="color:#000000;margin:0"><%= av.pontos_positivos %></p>
+      </div>
+      <% } %>
+      <% if (av.dificuldades) { %>
+      <div>
+        <label class="form-label" style="font-weight:700;color:#000000">Dificuldades</label>
+        <p style="color:#000000;margin:0"><%= av.dificuldades %></p>
+      </div>
+      <% } %>
+      <% if (av.recomendacao) { %>
+      <div style="grid-column:1/-1">
+        <label class="form-label" style="font-weight:700;color:#000000">Recomendação / Próximos Passos</label>
+        <p style="color:#000000;margin:0"><%= av.recomendacao %></p>
+      </div>
+      <% } %>
+      <% if (!av.evolucao_tecnica && !av.evolucao_musical && !av.pontos_positivos && !av.dificuldades && !av.recomendacao) { %>
+      <div style="grid-column:1/-1;color:#000000;font-style:italic">Nenhum campo qualitativo preenchido.</div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Modo Edição -->
+  <div id="edit-<%= av.id %>" style="display:none">
+    <form action="/desempenho/<%= av.id %>?_method=PUT" method="POST">
+      <input type="hidden" name="turma_id" value="<%= av.turma_id %>">
+      <input type="hidden" name="aluno_id" value="<%= av.aluno_id %>">
+      <div class="card-body">
+        <div class="form-row form-row-2" style="margin-bottom:12px">
+          <div class="form-group">
+            <label class="form-label" style="color:#000000">Data <span class="required">*</span></label>
+            <input type="date" name="data_avaliacao" class="form-control" required
+              value="<%= new Date(av.data_avaliacao).toISOString().slice(0,10) %>">
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:#000000">Conceito</label>
+            <select name="conceito" class="form-select">
+              <option value="">Sem conceito</option>
+              <% ['Excelente','Bom','Regular','Insuficiente'].forEach(c=>{ %>
+              <option value="<%= c %>" <%= av.conceito===c?'selected':'' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:#000000">Nota (0–10)</label>
+            <input type="number" name="nota" class="form-control" min="0" max="10" step="0.1"
+              value="<%= av.nota !== null && av.nota !== undefined ? av.nota : '' %>">
+          </div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label class="form-label" style="color:#000000">Evolução Técnica</label>
+            <textarea name="evolucao_tecnica" class="form-control" rows="3" placeholder="Postura, técnica instrumental..."><%= av.evolucao_tecnica || '' %></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:#000000">Evolução Musical</label>
+            <textarea name="evolucao_musical" class="form-control" rows="3" placeholder="Leitura, ritmo, expressão..."><%= av.evolucao_musical || '' %></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:#000000">Pontos Positivos</label>
+            <textarea name="pontos_positivos" class="form-control" rows="3"><%= av.pontos_positivos || '' %></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:#000000">Dificuldades</label>
+            <textarea name="dificuldades" class="form-control" rows="3"><%= av.dificuldades || '' %></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="color:#000000">Recomendação / Próximos Passos</label>
+          <textarea name="recomendacao" class="form-control" rows="2"><%= av.recomendacao || '' %></textarea>
+        </div>
+      </div>
+      <div style="padding:0 24px 20px;display:flex;gap:10px">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+        <button type="button" onclick="toggleEditar(<%= av.id %>)" class="btn btn-secondary">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<% }) %>
+<% } %>
+
+<script>
+function toggleEditar(id) {
+  const view = document.getElementById('view-' + id);
+  const edit = document.getElementById('edit-' + id);
+  if (edit.style.display === 'none') {
+    edit.style.display = 'block';
+    view.style.display = 'none';
+  } else {
+    edit.style.display = 'none';
+    view.style.display = 'block';
+  }
+}
+</script>
+
+<%- include('../partials/footer') %>
+

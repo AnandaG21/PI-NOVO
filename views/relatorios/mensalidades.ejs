@@ -1,0 +1,45 @@
+﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header no-print">
+  <h1><i class="bi bi-cash-stack" style="color:var(--primary)"></i> Situação Financeira</h1>
+  <div style="display:flex;gap:10px">
+    <% if (dados.length>0) { %><button class="btn btn-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button><% } %>
+    <a href="/relatorios" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+<div class="card mb-3 no-print"><div class="card-body" style="padding:14px 20px">
+  <form method="GET" action="/relatorios/mensalidades" class="filter-bar">
+    <select name="status" class="form-select" style="width:auto"><option value="">Todos</option><option value="pago" <%= filtros.status==='pago'?'selected':'' %>>Pago</option><option value="pendente" <%= filtros.status==='pendente'?'selected':'' %>>Pendente</option><option value="vencido" <%= filtros.status==='vencido'?'selected':'' %>>Vencido</option></select>
+    <select name="turma_id" class="form-select" style="width:auto"><option value="">Todas as turmas</option><% turmas.forEach(t=>{ %><option value="<%= t.id %>" <%= filtros.turma_id==t.id?'selected':'' %>><%= t.nome %></option><% }) %></select>
+    <select name="mes" class="form-select" style="width:auto"><option value="">Todos meses</option><% mesesNomes.forEach((m,i)=>{ %><option value="<%= i+1 %>" <%= filtros.mes==(i+1)?'selected':'' %>><%= m %></option><% }) %></select>
+    <input type="number" name="ano" class="form-control" style="width:85px" value="<%= filtros.ano %>">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Gerar</button>
+  </form>
+</div></div>
+<% if (dados.length > 0) { %>
+<div class="card mb-3"><div class="card-body"><div style="display:flex;gap:24px;flex-wrap:wrap">
+  <div><span class="text-muted fs-sm">Total do relatório:</span> <strong><%= formatarMoeda(totalValor) %></strong></div>
+  <div><span class="text-muted fs-sm">Total recebido:</span> <strong style="color:var(--success)"><%= formatarMoeda(totalPago) %></strong></div>
+  <div><span class="text-muted fs-sm">A receber:</span> <strong style="color:var(--warning)"><%= formatarMoeda(totalValor-totalPago) %></strong></div>
+</div></div></div>
+<div class="card"><div class="card-body" style="padding:0">
+  <table class="table">
+    <thead><tr><th>Aluno</th><th>Turma</th><th>Mês/Ano</th><th>Valor</th><th>Vencimento</th><th>Pago em</th><th>Status</th></tr></thead>
+    <tbody>
+      <% dados.forEach(d=>{ %>
+      <tr>
+        <td><strong><%= d.aluno_nome %></strong></td>
+        <td><%= d.turma_nome %></td>
+        <td><strong><%= mesesNomes[d.mes_referencia-1] %>/<%= d.ano_referencia %></strong></td>
+        <td><%= formatarMoeda(d.valor) %></td>
+        <td><%= formatarData(d.vencimento) %></td>
+        <td><%= d.data_pagamento ? formatarData(d.data_pagamento) : '—' %></td>
+        <td><% if(d.status==='pago'){ %><span class="badge badge-success">Pago</span><% }else if(d.status==='vencido'){ %><span class="badge badge-danger">Vencido</span><% }else{ %><span class="badge badge-warning">Pendente</span><% } %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div></div>
+<% } %>
+<%- include('../partials/footer') %>

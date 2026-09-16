@@ -1,0 +1,42 @@
+﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div><h1><i class="bi bi-graph-up" style="color:var(--primary)"></i> Avaliação — <%= avaliacao.aluno_nome %></h1>
+  <p class="text-muted fs-sm"><%= formatarData(avaliacao.data_avaliacao) %> · <%= avaliacao.turma_nome %> · Prof. <%= avaliacao.professor_nome %></p></div>
+  <div style="display:flex;gap:10px">
+    <% if (isProfessor) { %><a href="/desempenho/<%= avaliacao.id %>/editar" class="btn btn-secondary"><i class="bi bi-pencil"></i> Editar</a><% } %>
+    <a href="/desempenho" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+<div class="grid grid-2 mb-4">
+  <div class="card">
+    <div class="card-header"><h5>Resumo</h5></div>
+    <div class="card-body">
+      <div style="text-align:center;margin-bottom:16px">
+        <% if(avaliacao.nota!==null){ %><div style="font-size:48px;font-weight:800;color:var(--primary)"><%= avaliacao.nota %></div><p class="text-muted fs-sm">Nota (0-10)</p><% } %>
+        <% if(avaliacao.conceito){ %>
+          <% const cores={'Excelente':'badge-success','Bom':'badge-info','Regular':'badge-warning','Insuficiente':'badge-danger'}; %>
+          <span class="badge <%= cores[avaliacao.conceito]||'badge-secondary' %>" style="font-size:14px;padding:8px 16px"><%= avaliacao.conceito %></span>
+        <% } %>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><label>Aluno</label><span><a href="/alunos/<%= avaliacao.aluno_id %>"><%= avaliacao.aluno_nome %></a></span></div>
+        <div class="info-item"><label>Turma</label><span><%= avaliacao.turma_nome %></span></div>
+        <div class="info-item"><label>Curso</label><span><span class="badge badge-purple"><%= avaliacao.curso_nome %></span></span></div>
+        <div class="info-item"><label>Data</label><span><%= formatarData(avaliacao.data_avaliacao) %></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h5>Avaliação Qualitativa</h5></div>
+    <div class="card-body">
+      <% if(avaliacao.evolucao_tecnica){ %><div class="form-group"><label class="form-label">Evolução Técnica</label><p><%= avaliacao.evolucao_tecnica %></p></div><% } %>
+      <% if(avaliacao.evolucao_musical){ %><div class="form-group"><label class="form-label">Evolução Musical</label><p><%= avaliacao.evolucao_musical %></p></div><% } %>
+      <% if(avaliacao.pontos_positivos){ %><div class="form-group"><label class="form-label" style="color:var(--success)">Pontos Positivos</label><p><%= avaliacao.pontos_positivos %></p></div><% } %>
+      <% if(avaliacao.dificuldades){ %><div class="form-group"><label class="form-label" style="color:var(--warning)">Dificuldades</label><p><%= avaliacao.dificuldades %></p></div><% } %>
+      <% if(avaliacao.recomendacao){ %><div class="form-group"><label class="form-label">Recomendação</label><p><%= avaliacao.recomendacao %></p></div><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

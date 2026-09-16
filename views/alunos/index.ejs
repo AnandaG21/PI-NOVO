@@ -1,0 +1,102 @@
+<%- include('../partials/head', {title}) %>
+  <%- include('../partials/sidebar') %>
+    <%- include('../partials/navbar', {title}) %>
+
+      <div class="page-header">
+        <div>
+          <h1><i class="bi bi-person-badge" style="color:var(--primary)"></i> Alunos</h1>
+          <p class="text-muted fs-sm">
+            <%= alunos.length %> aluno(s) encontrado(s)
+          </p>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="card mb-3">
+        <div class="card-body" style="padding:14px 20px">
+          <form method="GET" action="/alunos" class="filter-bar">
+            <div class="search-bar">
+              <i class="bi bi-search search-icon"></i>
+              <input type="text" name="search" value="<%= search %>"
+                placeholder="Buscar por nome, RA, CPF ou e-mail...">
+            </div>
+            <select name="status" class="form-select" style="width:auto">
+              <option value="">Todos os status</option>
+              <option value="ativo" <%=statusFiltro==='ativo' ?'selected':'' %>>Ativo</option>
+              <option value="inativo" <%=statusFiltro==='inativo' ?'selected':'' %>>Inativo</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+            <a href="/alunos" class="btn btn-secondary btn-sm">Limpar</a>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabela -->
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <% if (alunos.length===0) { %>
+            <div class="empty-state">
+              <div class="empty-icon">👤</div>
+              <h5>Nenhum aluno encontrado</h5>
+              <p>Tente ajustar os filtros. Novos alunos são cadastrados durante a matrícula.</p>
+            </div>
+            <% } else { %>
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>RA</th>
+                      <th>Nome</th>
+                      <th>E-mail</th>
+                      <th>Telefone</th>
+                      <th>Cidade</th>
+                      <th>Status</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% alunos.forEach(a=> { %>
+                      <tr>
+                        <td><span class="badge badge-secondary">
+                            <%= a.ra %>
+                          </span></td>
+                        <td>
+                          <a href="/alunos/<%= a.id %>" style="font-weight:600;color:var(--text-primary)">
+                            <%= a.nome %>
+                          </a>
+                        </td>
+                        <td class="text-muted">
+                          <%= a.email || '—' %>
+                        </td>
+                        <td>
+                          <%= a.telefone || '—' %>
+                        </td>
+                        <td>
+                          <%= a.cidade || '—' %>
+                            <%= a.estado ? '/' + a.estado : '' %>
+                        </td>
+                        <td>
+                          <% if (a.status==='ativo' ) { %>
+                            <span class="badge badge-success">✓ Ativo</span>
+                            <% } else { %>
+                              <span class="badge badge-danger">✗ Inativo</span>
+                              <% } %>
+                        </td>
+                        <td class="actions">
+                          <a href="/alunos/<%= a.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver"><i
+                              class="bi bi-eye"></i></a>
+                          <% if (isAdmin) { %>
+                            <a href="/alunos/<%= a.id %>/editar" class="btn btn-secondary btn-sm btn-icon"
+                              title="Editar"><i class="bi bi-pencil"></i></a>
+                            <% } %>
+                        </td>
+                      </tr>
+                      <% }) %>
+                  </tbody>
+                </table>
+              </div>
+              <% } %>
+        </div>
+      </div>
+
+      <%- include('../partials/footer') %>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'Erro' %> — SEM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body style="background:linear-gradient(135deg,#0f172a,#1e1b4b);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:var(--font)">
+  <div style="text-align:center;color:white;padding:24px">
+    <div style="font-size:80px;margin-bottom:16px"><%= error && error.status === 404 ? '🔍' : '⚠️' %></div>
+    <h1 style="font-size:64px;font-weight:800;color:#a78bfa;margin:0"><%= error && error.status || 500 %></h1>
+    <h2 style="font-size:20px;font-weight:600;margin:12px 0"><%= title || 'Erro interno' %></h2>
+    <p style="color:#94a3b8;margin-bottom:24px"><%= message || 'Ocorreu um erro inesperado.' %></p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <a href="/dashboard" style="background:#7c3aed;color:white;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">🏠 Ir ao Dashboard</a>
+      <a href="javascript:history.back()" style="background:rgba(255,255,255,.1);color:white;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">← Voltar</a>
+    </div>
+    <% if (error && error.stack && error.stack.length > 0) { %>
+    <pre style="margin-top:24px;background:rgba(0,0,0,.3);padding:16px;border-radius:8px;text-align:left;font-size:11px;color:#f87171;overflow:auto;max-width:600px"><%= error.stack %></pre>
+    <% } %>
+  </div>
+</body>
+</html>

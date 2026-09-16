@@ -1,0 +1,69 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <h1><i class="bi bi-graph-up" style="color:var(--primary)"></i> <%= avaliacao ? 'Editar Avaliação' : 'Nova Avaliação' %></h1>
+  <a href="/desempenho" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<form action="/desempenho<%= avaliacao ? '/' + avaliacao.id + '?_method=PUT' : '' %>" method="POST">
+  <div class="card mb-3">
+    <div class="card-header"><h5><i class="bi bi-person-check"></i> Dados da Avaliação</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-3">
+        <div class="form-group">
+          <label class="form-label">Turma <span class="required">*</span></label>
+          <select id="turma_id_avaliacao" name="turma_id" class="form-select" required>
+            <option value="">Selecione</option>
+            <% turmas.forEach(t=>{ %><option value="<%= t.id %>" <%= avaliacao && avaliacao.turma_id==t.id?'selected':'' %>><%= t.nome %> (<%= t.curso_nome %>)</option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Aluno <span class="required">*</span></label>
+          <select id="aluno_id_avaliacao" name="aluno_id" class="form-select" required>
+            <option value="">Selecione a turma primeiro</option>
+            <% alunos.forEach(a=>{ %><option value="<%= a.id %>" <%= avaliacao && avaliacao.aluno_id==a.id?'selected':'' %>><%= a.nome %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data <span class="required">*</span></label>
+          <input type="date" name="data_avaliacao" class="form-control" required value="<%= avaliacao ? new Date(avaliacao.data_avaliacao).toISOString().slice(0,10) : hoje %>">
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Conceito</label>
+          <select name="conceito" class="form-select">
+            <option value="">Sem conceito</option>
+            <% ['Excelente','Bom','Regular','Insuficiente'].forEach(c=>{ %><option value="<%= c %>" <%= avaliacao && avaliacao.conceito===c?'selected':'' %>><%= c %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nota (0–10)</label>
+          <input type="number" name="nota" class="form-control" min="0" max="10" step="0.1" value="<%= avaliacao ? (avaliacao.nota||'') : '' %>">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header"><h5><i class="bi bi-pencil-square"></i> Avaliação Qualitativa</h5></div>
+    <div class="card-body">
+      <div class="form-row form-row-2">
+        <div class="form-group"><label class="form-label">Evolução Técnica</label><textarea name="evolucao_tecnica" class="form-control" rows="3" placeholder="Postura, técnica instrumental..."><%= avaliacao ? (avaliacao.evolucao_tecnica||'') : '' %></textarea></div>
+        <div class="form-group"><label class="form-label">Evolução Musical</label><textarea name="evolucao_musical" class="form-control" rows="3" placeholder="Leitura, ritmo, expressão..."><%= avaliacao ? (avaliacao.evolucao_musical||'') : '' %></textarea></div>
+        <div class="form-group"><label class="form-label">Pontos Positivos</label><textarea name="pontos_positivos" class="form-control" rows="3"><%= avaliacao ? (avaliacao.pontos_positivos||'') : '' %></textarea></div>
+        <div class="form-group"><label class="form-label">Dificuldades</label><textarea name="dificuldades" class="form-control" rows="3"><%= avaliacao ? (avaliacao.dificuldades||'') : '' %></textarea></div>
+      </div>
+      <div class="form-group"><label class="form-label">Recomendação / Próximos Passos</label><textarea name="recomendacao" class="form-control" rows="2"><%= avaliacao ? (avaliacao.recomendacao||'') : '' %></textarea></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar Avaliação</button>
+    <a href="/desempenho" class="btn btn-secondary">Cancelar</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

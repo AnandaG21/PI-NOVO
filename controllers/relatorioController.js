@@ -1,0 +1,151 @@
+const db = require('../utils/db');
+
+const relatorioController = {
+
+  index: (req, res) => res.render('relatorios/index', { title: 'Relatórios' }),
+
+  // RF_S1 — Lista de alunos por turma
+  alunosPorTurma: async (req, res) => {
+    try {
+      const { turma_id } = req.query;
+      let turmas = [];
+      let alunos = [];
+      let turmaSelecionada = null;
+
+      const [todasTurmas] = await db.query(`
+        SELECT t.*, c.nome as curso_nome, p.nome as professor_nome
+        FROM turmas t JOIN cursos c ON t.curso_id = c.id
+        JOIN professores p ON t.professor_id = p.id
+        ORDER BY t.nome
+      `);
+      turmas = todasTurmas;
+
+      if (turma_id) {
+        turmaSelecionada = turmas.find(t => t.id == turma_id);
+        const [a] = await db.query(`
+          SELECT a.*, m.numero as matricula_numero, m.data_matricula, m.status as matricula_status
+          FROM alunos a
+          JOIN matriculas m ON a.id = m.aluno_id
+          WHERE m.turma_id = $1 AND m.status = 'ativa'
+          ORDER BY a.nome
+        `, [turma_id]);
+        alunos = a;
+      }
+
+      res.render('relatorios/alunos_turma', {
+        title: 'Alunos por Turma', turmas, alunos, turmaSelecionada, turmaId: turma_id||''
+      });
+    } catch (err) {
+      req.session.error = 'Erro ao gerar relatório.'; res.redirect('/relatorios');
+    }
+  },
+
+  // RF_S2 — Frequência
+  frequencia: async (req, res) => {
+    try {
+      const { turma_id, aluno_id, data_inicio, data_fim } = req.query;
+      const [turmas] = await db.query(`SELECT t.*, c.nome as curso_nome FROM turmas t JOIN cursos c ON t.curso_id = c.id ORDER BY t.nome`);
+      let dados = [];
+
+      if (turma_id) {
+        let sql = `
+          SELECT a.nome as aluno_nome, a.ra,
+            COUNT(DISTINCT d.id) as total_aulas,
+            COUNT(pr.id) FILTER (WHERE pr.situacao = 'presente') as presencas,
+            COUNT(pr.id) FILTER (WHERE pr.situacao = 'ausente') as faltas,
+            COUNT(pr.id) FILTER (WHERE pr.situacao = 'justificado') as justificados
+          FROM alunos a
+          JOIN matriculas m ON a.id = m.aluno_id
+          LEFT JOIN diario_classe d ON d.turma_id = m.turma_id
+          LEFT JOIN presencas pr ON pr.aluno_id = a.id AND pr.diario_id = d.id
+          WHERE m.turma_id = $1 AND m.status = 'ativa'
+        `;
+        const params = [turma_id];
+        if (data_inicio) { params.push(data_inicio); sql += ` AND d.data_aula >= $${params.length}`; }
+        if (data_fim) { params.push(data_fim); sql += ` AND d.data_aula <= $${params.length}`; }
+        if (aluno_id) { params.push(aluno_id); sql += ` AND a.id = $${params.length}`; }
+        sql += ' GROUP BY a.nome, a.ra ORDER BY a.nome';
+        const [r] = await db.query(sql, params);
+        dados = r.map(row => ({
+          ...row,
+          total_aulas: parseInt(row.total_aulas)||0,
+          presencas: parseInt(row.presencas)||0,
+          faltas: parseInt(row.faltas)||0,
+          percentual: row.total_aulas > 0
+            ? ((parseInt(row.presencas)/parseInt(row.total_aulas))*100).toFixed(1)
+            : '0.0'
+        }));
+      }
+
+      res.render('relatorios/frequencia', {
+        title: 'Relatório de Frequência', turmas, dados,
+        filtros: { turma_id: turma_id||'', aluno_id: aluno_id||'', data_inicio: data_inicio||'', data_fim: data_fim||'' }
+      });
+    } catch (err) {
+      console.error(err); req.session.error = 'Erro ao gerar relatório.'; res.redirect('/relatorios');
+    }
+  },
+
+  // RF_S3 — Situação de mensalidades
+  mensalidades: async (req, res) => {
+    try {
+      const { status, turma_id, mes, ano } = req.query;
+      let sql = `
+        SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra,
+               mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome
+        FROM mensalidades ms
+        JOIN alunos a ON ms.aluno_id = a.id
+        JOIN matriculas mt ON ms.matricula_id = mt.id
+        JOIN turmas t ON mt.turma_id = t.id
+        JOIN cursos c ON t.curso_id = c.id
+        WHERE 1=1
+      `;
+      const params = [];
+      if (status) { params.push(status); sql += ` AND ms.status = $${params.length}`; }
+      if (turma_id) { params.push(turma_id); sql += ` AND mt.turma_id = $${params.length}`; }
+      if (mes) { params.push(mes); sql += ` AND ms.mes_referencia = $${params.length}`; }
+      if (ano) { params.push(ano); sql += ` AND ms.ano_referencia = $${params.length}`; }
+      sql += ' ORDER BY ms.vencimento, a.nome';
+      const [dados] = await db.query(sql, params);
+
+      const [turmas] = await db.query(`SELECT t.*, c.nome as curso_nome FROM turmas t JOIN cursos c ON t.curso_id = c.id ORDER BY t.nome`);
+      const totalValor = dados.reduce((s, r) => s + parseFloat(r.valor||0), 0);
+      const totalPago = dados.filter(r => r.status === 'pago').reduce((s, r) => s + parseFloat(r.valor_pago||r.valor||0), 0);
+
+      res.render('relatorios/mensalidades', {
+        title: 'Situação de Mensalidades', dados, turmas, totalValor, totalPago,
+        filtros: { status: status||'', turma_id: turma_id||'', mes: mes||'', ano: ano||new Date().getFullYear() }
+      });
+    } catch (err) {
+      req.session.error = 'Erro.'; res.redirect('/relatorios');
+    }
+  },
+
+  // RF_S4 — Comprovante de matrícula
+  comprovante: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [rows] = await db.query(`
+        SELECT m.*, a.nome as aluno_nome, a.ra as aluno_ra, a.cpf as aluno_cpf,
+               a.email as aluno_email, a.telefone as aluno_telefone,
+               a.cidade as aluno_cidade, a.estado as aluno_estado,
+               a.responsavel, a.telefone_responsavel,
+               t.nome as turma_nome, t.periodo, t.dia_semana, t.horario_inicio, t.horario_fim,
+               c.nome as curso_nome, c.nivel as curso_nivel,
+               p.nome as professor_nome
+        FROM matriculas m
+        JOIN alunos a ON m.aluno_id = a.id
+        JOIN turmas t ON m.turma_id = t.id
+        JOIN cursos c ON t.curso_id = c.id
+        JOIN professores p ON t.professor_id = p.id
+        WHERE m.id = $1
+      `, [id]);
+      if (!rows.length) { req.session.error = 'Matrícula não encontrada.'; return res.redirect('/matriculas'); }
+      res.render('relatorios/comprovante', { title: 'Comprovante de Matrícula', matricula: rows[0] });
+    } catch (err) {
+      req.session.error = 'Erro.'; res.redirect('/relatorios');
+    }
+  }
+};
+
+module.exports = relatorioController;

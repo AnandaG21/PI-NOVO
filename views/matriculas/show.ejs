@@ -1,0 +1,128 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-file-earmark-check" style="color:var(--primary)"></i> Matrícula <%= matricula.numero %></h1>
+    <p class="text-muted fs-sm">
+      <% if(matricula.status==='ativa'){ %><span class="badge badge-success">Ativa</span>
+      <% }else if(matricula.status==='cancelada'){ %><span class="badge badge-danger">Cancelada</span>
+      <% }else{ %><span class="badge badge-secondary"><%= matricula.status %></span><% } %>
+      · <%= formatarData(matricula.data_matricula) %>
+    </p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <a href="/relatorios/comprovante/<%= matricula.id %>" class="btn btn-secondary no-print" target="_blank"><i class="bi bi-printer"></i> Comprovante</a>
+    <% if (isAdmin && matricula.status === 'ativa') { %>
+    <form action="/matriculas/<%= matricula.id %>/cancelar?_method=PUT" method="POST" style="margin:0">
+      <button class="btn btn-outline-danger" data-confirm="Cancelar esta matrícula?"><i class="bi bi-x-circle"></i> Cancelar Matrícula</button>
+    </form>
+    <% } %>
+    <a href="/matriculas" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-4">
+  <!-- Aluno -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-person-badge"></i> Dados do Aluno</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item" style="grid-column:span 2"><label>Nome</label><span style="font-size:16px;font-weight:700"><a href="/alunos/<%= matricula.aluno_id %>"><%= matricula.aluno_nome %></a></span></div>
+        <div class="info-item"><label>RA</label><span class="badge badge-secondary"><%= matricula.aluno_ra %></span></div>
+        <div class="info-item"><label>E-mail</label><span><%= matricula.aluno_email || '—' %></span></div>
+        <div class="info-item"><label>Telefone</label><span><%= matricula.aluno_telefone || '—' %></span></div>
+        <div class="info-item"><label>Nascimento</label><span><%= formatarData(matricula.aluno_nascimento) %></span></div>
+      </div>
+    </div>
+  </div>
+  <!-- Turma -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-people"></i> Dados da Turma</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Curso</label><span class="badge badge-purple"><%= matricula.curso_nome %></span></div>
+        <div class="info-item"><label>Turma</label><span style="font-weight:600"><a href="/turmas/<%= matricula.turma_id %>"><%= matricula.turma_nome %></a></span></div>
+        <div class="info-item"><label>Professor</label><span><%= matricula.professor_nome %></span></div>
+        <div class="info-item"><label>Período</label><span><%= ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[matricula.periodo] || '—' %></span></div>
+        <div class="info-item"><label>Dia</label><span><%= matricula.dia_semana || '—' %></span></div>
+        <div class="info-item"><label>Horário</label><span><%= matricula.horario_inicio ? matricula.horario_inicio.slice(0,5) : '—' %> – <%= matricula.horario_fim ? matricula.horario_fim.slice(0,5) : '' %></span></div>
+        <div class="info-item"><label>Mensalidade</label><span style="font-weight:700;color:var(--primary)"><%= formatarMoeda(matricula.valor_mensalidade) %></span></div>
+        <div class="info-item"><label>Vencimento</label><span>Todo dia <%= matricula.dia_vencimento %></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mensalidades -->
+<div class="card">
+  <div class="card-header">
+    <h5><i class="bi bi-cash-stack"></i> Mensalidades</h5>
+  </div>
+  <div class="card-body" style="padding:0">
+    <% if (mensalidades.length === 0) { %>
+    <div class="empty-state" style="padding:30px"><p>Nenhuma mensalidade gerada.</p></div>
+    <% } else { %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Mês/Ano</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Valor</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Vencimento</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Pago em</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Forma</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% mensalidades.forEach(m => { %>
+        <tr>
+          <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong></td>
+          <td style="text-align:center;border-right:1px solid var(--border);font-weight:600"><%= formatarMoeda(m.valor) %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarData(m.vencimento) %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <% if(m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
+            <% }else if(m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
+            <% }else if(m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
+            <% }else if(m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
+            <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <% if(m.status==='pago'){ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#1a9e6e">
+                <span style="width:10px;height:10px;border-radius:50%;background:#22c77e;display:inline-block;box-shadow:0 0 6px rgba(34,199,126,.5)"></span>Pago
+              </span>
+            <% }else if(m.status==='vencido'){ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#dc2626">
+                <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 6px rgba(239,68,68,.5)"></span>Vencido
+              </span>
+            <% }else{ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#b45309">
+                <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;box-shadow:0 0 6px rgba(245,158,11,.5)"></span>Pendente
+              </span>
+            <% } %>
+          </td>
+          <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center">
+            <% if(m.status!=='pago'){ %>
+              <% if(isAdmin){ %>
+                <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm btn-icon" title="Registrar Pagamento em Dinheiro"><i class="bi bi-cash-coin"></i></a>
+              <% } else { %>
+                <a href="/mensalidades/<%= m.id %>/pagar" class="btn btn-primary btn-sm btn-icon" title="Pagar Online"><i class="bi bi-phone"></i></a>
+                <form action="/boletos/gerar/<%= m.id %>" method="POST" style="display:inline">
+                  <button class="btn btn-secondary btn-sm btn-icon" title="Gerar Boleto"><i class="bi bi-upc-scan"></i></button>
+                </form>
+              <% } %>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

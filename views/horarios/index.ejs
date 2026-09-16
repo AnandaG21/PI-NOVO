@@ -1,0 +1,38 @@
+﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div><h1><i class="bi bi-calendar3" style="color:var(--primary)"></i> Grade de Horários</h1></div>
+  <% if (isAdmin) { %><a href="/horarios/novo" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo Horário</a><% } %>
+</div>
+<% diasOrdem.forEach(dia => { %>
+  <% if (grade[dia] && grade[dia].length > 0) { %>
+  <div class="card mb-3">
+    <div class="card-header" style="background:var(--primary-light)"><h5 style="color:var(--primary)"><i class="bi bi-calendar-day"></i> <%= dia %></h5></div>
+    <div class="card-body" style="padding:0">
+      <table class="table">
+        <thead><tr><th>Horário</th><th>Turma</th><th>Curso</th><th>Professor</th><% if(isAdmin){ %><th>Ação</th><% } %></tr></thead>
+        <tbody>
+          <% grade[dia].forEach(h => { %>
+          <tr>
+            <td style="font-weight:600;white-space:nowrap"><%= h.horario_inicio ? h.horario_inicio.slice(0,5) : '' %> – <%= h.horario_fim ? h.horario_fim.slice(0,5) : '' %></td>
+            <td><a href="/turmas/<%= h.turma_id %>" style="font-weight:600"><%= h.turma_nome %></a></td>
+            <td><span class="badge badge-purple"><%= h.curso_nome %></span></td>
+            <td><%= h.professor_nome %></td>
+            <% if(isAdmin){ %>
+            <td>
+              <form action="/horarios/<%= h.id %>?_method=DELETE" method="POST" style="margin:0">
+                <button class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Remover este horário?"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+            <% } %>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+<% }) %>
+<% if (horarios.length === 0) { %><div class="empty-state"><div class="empty-icon">📅</div><h5>Nenhum horário cadastrado</h5></div><% } %>
+<%- include('../partials/footer') %>

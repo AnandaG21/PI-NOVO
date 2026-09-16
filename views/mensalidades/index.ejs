@@ -1,0 +1,242 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-cash-stack" style="color:var(--primary)"></i> Mensalidades</h1>
+    <p class="text-muted fs-sm">Gerencie e acompanhe as mensalidades</p>
+  </div>
+  <% if (isAdmin) { %>
+  <button class="btn btn-primary" onclick="document.getElementById('modal-gerar').style.display='flex'">
+    <i class="bi bi-plus-circle"></i> Nova Mensalidade
+  </button>
+  <% } %>
+</div>
+
+<%- include('../partials/alerts') %>
+
+<!-- Cards de resumo -->
+<div class="grid grid-3 mb-4">
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Receita Recebida</div>
+      <div class="stat-value" style="font-size:20px;color:var(--success)"><%= formatarMoeda(resumo.receita_recebida) %></div>
+      <div class="stat-sub"><%= resumo.total_pagas %> pagas</div>
+    </div>
+    <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Pendente</div>
+      <div class="stat-value" style="font-size:20px;color:var(--warning)"><%= formatarMoeda(resumo.receita_pendente) %></div>
+      <div class="stat-sub"><%= resumo.total_pendentes %> pendentes</div>
+    </div>
+    <div class="stat-icon amber"><i class="bi bi-clock"></i></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-info">
+      <div class="stat-label">Vencidas</div>
+      <div class="stat-value" style="font-size:20px;color:var(--danger)"><%= resumo.total_vencidas %></div>
+      <div class="stat-sub">em atraso</div>
+    </div>
+    <div class="stat-icon red"><i class="bi bi-exclamation-circle"></i></div>
+  </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3"><div class="card-body" style="padding:14px 20px">
+  <form method="GET" action="/mensalidades" class="filter-bar">
+    <% if (isAdmin) { %><div class="search-bar"><i class="bi bi-search search-icon"></i><input type="text" name="search" value="<%= filtros.search %>" placeholder="Buscar aluno..."></div><% } %>
+    <select name="status" class="form-select" style="width:auto">
+      <option value="">Todos</option>
+      <option value="pago" <%= filtros.status==='pago'?'selected':'' %>>Pago</option>
+      <option value="pendente" <%= filtros.status==='pendente'?'selected':'' %>>Pendente</option>
+      <option value="vencido" <%= filtros.status==='vencido'?'selected':'' %>>Vencido</option>
+    </select>
+    <select name="mes" class="form-select" style="width:auto">
+      <option value="">Todos os meses</option>
+      <% mesesNomes.forEach((m,i)=>{ %><option value="<%= i+1 %>" <%= filtros.mes==(i+1)?'selected':'' %>><%= m %></option><% }) %>
+    </select>
+    <input type="number" name="ano" class="form-control" style="width:90px" value="<%= filtros.ano %>" min="2020" max="2030">
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+    <a href="/mensalidades" class="btn btn-secondary btn-sm">Limpar</a>
+  </form>
+</div></div>
+
+<!-- Tabela -->
+<div class="card"><div class="card-body" style="padding:0">
+  <% if(mensalidades.length===0){ %>
+  <div class="empty-state"><div class="empty-icon">💰</div><h5>Nenhuma mensalidade encontrada</h5></div>
+  <% }else{ %>
+  <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+    <thead>
+      <tr>
+        <th style="text-align:center;border-right:1px solid var(--border)">Mês/Ano</th>
+        <th style="text-align:center;border-right:1px solid var(--border)">Valor</th>
+        <th style="text-align:center;border-right:1px solid var(--border)">Vencimento</th>
+        <th style="text-align:center;border-right:1px solid var(--border)">Pago em</th>
+        <th style="text-align:center;border-right:1px solid var(--border)">Método</th>
+        <th style="text-align:center;border-right:1px solid var(--border)">Status</th>
+        <th style="text-align:center">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% let grupoAtual = null; %>
+      <% mensalidades.forEach(m=>{ %>
+      <% const grupoKey = m.aluno_id + '-' + m.matricula_id; %>
+      <% if(grupoKey !== grupoAtual){ grupoAtual = grupoKey; %>
+      <!-- Linha de cabeçalho do grupo -->
+      <tr style="background:#e6f4ea !important;border-top:2px solid var(--border)">
+        <td colspan="7" style="padding:10px 16px;border-right:none">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <!-- Avatar / inicial -->
+            <div style="width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0">
+              <%= m.aluno_nome.charAt(0).toUpperCase() %>
+            </div>
+            <!-- Nome e RA -->
+            <div>
+              <% if(isAdmin){ %>
+                <a href="/alunos/<%= m.aluno_id %>" style="font-weight:700;font-size:14px;color:var(--text-primary)"><%= m.aluno_nome %></a>
+              <% } else { %>
+                <span style="font-weight:700;font-size:14px"><%= m.aluno_nome %></span>
+              <% } %>
+              <span class="badge badge-secondary" style="margin-left:6px;font-size:11px"><%= m.aluno_ra %></span>
+            </div>
+            <!-- Separador -->
+            <span style="color:var(--border);font-size:18px">|</span>
+            <!-- Matrícula -->
+            <div style="font-size:12px;color:var(--text-secondary)">
+              <i class="bi bi-card-list"></i>
+              <% if(isAdmin){ %>
+                <a href="/matriculas/<%= m.matricula_id %>" style="color:var(--text-secondary)"><%= m.matricula_numero %></a>
+              <% } else { %>
+                <%= m.matricula_numero %>
+              <% } %>
+            </div>
+            <!-- Turma / Curso -->
+            <div style="font-size:12px;color:var(--text-secondary)">
+              <i class="bi bi-music-note-beamed"></i> <%= m.turma_nome %> — <%= m.curso_nome %>
+            </div>
+          </div>
+        </td>
+      </tr>
+      <% } %>
+      <!-- Linha de dados da mensalidade -->
+      <tr>
+        <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong></td>
+        <td style="text-align:center;border-right:1px solid var(--border);font-weight:600"><%= formatarMoeda(m.valor) %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarData(m.vencimento) %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)">
+          <% if(m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
+          <% }else if(m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
+          <% }else if(m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
+          <% }else if(m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
+          <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
+        </td>
+        <td style="text-align:center;border-right:1px solid var(--border)">
+          <% if(m.status==='pago'){ %>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#1a9e6e">
+              <span style="width:10px;height:10px;border-radius:50%;background:#22c77e;display:inline-block;box-shadow:0 0 6px rgba(34,199,126,.5)"></span>Pago
+            </span>
+          <% }else if(m.status==='vencido'){ %>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#dc2626">
+              <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 6px rgba(239,68,68,.5)"></span>Vencido
+            </span>
+          <% }else{ %>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#b45309">
+              <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;box-shadow:0 0 6px rgba(245,158,11,.5)"></span>Pendente
+            </span>
+          <% } %>
+        </td>
+        <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center">
+          <% if(m.status!=='pago'){ %>
+            <% if(isAdmin){ %>
+              <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm btn-icon" title="Registrar Pagamento em Dinheiro"><i class="bi bi-cash-coin"></i></a>
+            <% } else { %>
+              <a href="/mensalidades/<%= m.id %>/pagar" class="btn btn-primary btn-sm btn-icon" title="Pagar Online"><i class="bi bi-phone"></i></a>
+              <form action="/boletos/gerar/<%= m.id %>" method="POST" style="display:inline">
+                <button class="btn btn-secondary btn-sm btn-icon" title="Gerar Boleto"><i class="bi bi-upc-scan"></i></button>
+              </form>
+            <% } %>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div></div>
+
+<!-- ═══════════ MODAL: GERAR MENSALIDADE (admin) ═══════════ -->
+<% if (isAdmin) { %>
+<div id="modal-gerar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h5 style="margin:0"><i class="bi bi-plus-circle" style="color:var(--primary)"></i> Nova Mensalidade</h5>
+      <button onclick="document.getElementById('modal-gerar').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted)">&times;</button>
+    </div>
+    <div class="card-body">
+      <form action="/mensalidades/gerar" method="POST">
+        <div class="form-group">
+          <label class="form-label">Aluno / Matrícula <span class="required">*</span></label>
+          <select name="matricula_id" id="sel-matricula" class="form-select" required onchange="preencherAluno(this)">
+            <option value="">— Selecione a matrícula ativa —</option>
+            <% matriculas.forEach(mt=>{ %>
+            <option value="<%= mt.id %>" data-aluno="<%= mt.aluno_id %>" data-valor="<%= mt.valor_padrao || '' %>">
+              <%= mt.aluno_nome %> — <%= mt.turma_nome %> (Nº <%= mt.id %>)
+            </option>
+            <% }) %>
+          </select>
+          <input type="hidden" name="aluno_id" id="inp-aluno-id">
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label class="form-label">Mês <span class="required">*</span></label>
+            <select name="mes_referencia" class="form-select" required>
+              <% mesesNomes.forEach((m,i)=>{ %>
+              <option value="<%= i+1 %>" <%= (new Date().getMonth()===i)?'selected':'' %>><%= m %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ano <span class="required">*</span></label>
+            <input type="number" name="ano_referencia" class="form-control" value="<%= new Date().getFullYear() %>" min="2020" max="2030" required>
+          </div>
+        </div>
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label class="form-label">Valor (R$) <span class="required">*</span></label>
+            <input type="number" name="valor" id="inp-valor" class="form-control" step="0.01" min="0.01" required placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vencimento <span class="required">*</span></label>
+            <input type="date" name="vencimento" class="form-control" required
+              value="<%= new Date(new Date().getFullYear(), new Date().getMonth(), 10).toISOString().slice(0,10) %>">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn btn-primary" style="flex:1"><i class="bi bi-check-circle"></i> Gerar Mensalidade</button>
+          <button type="button" onclick="document.getElementById('modal-gerar').style.display='none'" class="btn btn-secondary">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function preencherAluno(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('inp-aluno-id').value = opt.dataset.aluno || '';
+  const valor = opt.dataset.valor;
+  if (valor) document.getElementById('inp-valor').value = parseFloat(valor).toFixed(2);
+}
+// Fecha modal clicando fora
+document.getElementById('modal-gerar').addEventListener('click', function(e) {
+  if (e.target === this) this.style.display = 'none';
+});
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

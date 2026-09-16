@@ -1,0 +1,104 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header mb-4">
+  <div>
+    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Meus Cursos</h1>
+  </div>
+</div>
+
+<!-- Minhas matrículas / Cursos -->
+<div class="card mb-4">
+  <div class="card-header" style="background:#e6f4ea !important">
+    <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-file-earmark-check"></i> Meus Cursos</h5>
+  </div>
+  <div class="card-body" style="padding:0">
+    <% if (minhasMatriculas.length === 0) { %>
+    <div class="empty-state"><p style="color:#000000">Nenhuma matrícula ativa.</p></div>
+    <% } else { %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea !important">
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:35%;border-right:1px solid var(--border)">TURMA</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:35%;border-right:1px solid var(--border)">PROFESSOR</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:30%">HORÁRIO</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% minhasMatriculas.forEach(m => { %>
+        <tr style="color:#000000">
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <strong><%= m.turma_nome %></strong>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <%= m.professor_nome %>
+          </td>
+          <td style="text-align:center;color:#000000">
+            <%= m.dia_semana %> <% if(m.horario_inicio){ %>· <%= m.horario_inicio.slice(0,5) %><% if(m.horario_fim){ %> - <%= m.horario_fim.slice(0,5) %><% } %><% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<!-- Mensalidades pendentes -->
+<div class="card">
+  <div class="card-header" style="background:#e6f4ea !important;display:flex;justify-content:space-between;align-items:center">
+    <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-cash-stack"></i> Mensalidades Pendentes</h5>
+    <a href="/boletos" class="btn btn-secondary btn-sm" style="color:#000000;border-color:#cbd5e1;background:#ffffff">Meus Boletos</a>
+  </div>
+  <div class="card-body" style="padding:0">
+    <% if (mensalidadesPendentes.length === 0) { %>
+    <div class="empty-state"><h5 style="color:#000000">Em dia!</h5><p style="color:#000000">Nenhuma mensalidade pendente.</p></div>
+    <% } else { %>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea !important">
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:18%;border-right:1px solid var(--border)">MÊS/ANO</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:22%;border-right:1px solid var(--border)">TURMA</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:15%;border-right:1px solid var(--border)">VALOR</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:15%;border-right:1px solid var(--border)">VENCIMENTO</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:15%;border-right:1px solid var(--border)">STATUS</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:15%">AÇÃO</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% mensalidadesPendentes.forEach(m => { %>
+        <tr style="color:#000000">
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <%= m.turma_nome %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600">
+            <%= formatarMoeda(m.valor) %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <%= formatarData(m.vencimento) %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <% if(m.status==='vencido'){ %>
+              <span style="color:#dc2626;font-weight:600">Vencido</span>
+            <% }else{ %>
+              <span style="color:#d97706;font-weight:600">Pendente</span>
+            <% } %>
+          </td>
+          <td style="text-align:center">
+            <form action="/boletos/gerar/<%= m.id %>" method="POST" style="display:inline">
+              <button class="btn btn-primary btn-sm"><i class="bi bi-upc-scan"></i> Gerar Boleto</button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,63 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-person-workspace" style="color:var(--primary)"></i> Professores</h1>
+    <p class="text-muted fs-sm"><%= professores.length %> professor(es)</p>
+  </div>
+  <% if (isAdmin) { %>
+  <a href="/professores/novo" class="btn btn-primary"><i class="bi bi-person-plus"></i> Novo Professor</a>
+  <% } %>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body" style="padding:14px 20px">
+    <form method="GET" action="/professores" class="filter-bar">
+      <div class="search-bar">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" name="search" value="<%= search %>" placeholder="Buscar por nome, código ou e-mail...">
+      </div>
+      <select name="status" class="form-select" style="width:auto">
+        <option value="">Todos</option>
+        <option value="ativo" <%= statusFiltro==='ativo'?'selected':'' %>>Ativo</option>
+        <option value="inativo" <%= statusFiltro==='inativo'?'selected':'' %>>Inativo</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+      <a href="/professores" class="btn btn-secondary btn-sm">Limpar</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <% if (professores.length === 0) { %>
+    <div class="empty-state"><div class="empty-icon">🎸</div><h5>Nenhum professor encontrado</h5></div>
+    <% } else { %>
+    <table class="table">
+      <thead><tr><th>Código</th><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Especialidades</th><th>Status</th><th>Ações</th></tr></thead>
+      <tbody>
+        <% professores.forEach(p => { %>
+        <tr>
+          <td><span class="badge badge-secondary"><%= p.codigo %></span></td>
+          <td><a href="/professores/<%= p.id %>" style="font-weight:600;color:var(--text-primary)"><%= p.nome %></a></td>
+          <td class="text-muted"><%= p.email || '—' %></td>
+          <td><%= p.telefone || '—' %></td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= p.especialidades || '—' %></td>
+          <td><% if(p.status==='ativo'){ %><span class="badge badge-success">Ativo</span><% }else{ %><span class="badge badge-danger">Inativo</span><% } %></td>
+          <td class="actions">
+            <a href="/professores/<%= p.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver"><i class="bi bi-eye"></i></a>
+            <% if (isAdmin) { %>
+            <a href="/professores/<%= p.id %>/editar" class="btn btn-secondary btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

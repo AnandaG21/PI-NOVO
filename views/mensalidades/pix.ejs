@@ -1,0 +1,164 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-qr-code" style="color:#00c48c"></i> Pagar via PIX</h1>
+    <p class="text-muted fs-sm">Escaneie o QR Code ou copie o código</p>
+  </div>
+  <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<%- include('../partials/alerts') %>
+
+<div class="grid grid-2">
+
+  <!-- Painel esquerdo: dados -->
+  <div class="card">
+    <div class="card-header"><h5>Resumo do Pagamento</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
+        <div class="info-item"><label>Referência</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
+        <div class="info-item"><label>Curso</label><span><%= mens.curso_nome %></span></div>
+        <div class="info-item"><label>Vencimento</label><span><%= formatarData(mens.vencimento) %></span></div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#00c48c,#00a878);border-radius:14px;padding:20px;text-align:center;margin:20px 0;color:#fff">
+        <div style="font-size:13px;opacity:.85;margin-bottom:4px">Valor a pagar</div>
+        <div style="font-size:36px;font-weight:900;letter-spacing:-1px"><%= formatarMoeda(mens.valor) %></div>
+        <div style="font-size:12px;opacity:.75;margin-top:6px">Escola Musical SEM</div>
+      </div>
+
+      <!-- Chave Pix -->
+      <div style="background:#f0fdf9;border:2px solid #00c48c;border-radius:12px;padding:16px;margin-bottom:16px">
+        <div style="font-size:12px;color:#00a878;font-weight:700;margin-bottom:8px"><i class="bi bi-key"></i> Chave PIX</div>
+        <div style="font-size:14px;font-weight:600;color:#1a1a2e;word-break:break-all">escola-musical-sem@pix.com.br</div>
+        <div style="font-size:11px;color:#64748b;margin-top:4px">Tipo: E-mail · Beneficiário: Escola Musical SEM</div>
+      </div>
+
+      <!-- Código Pix copia e cola -->
+      <div style="margin-bottom:16px">
+        <label class="form-label" style="font-size:12px;font-weight:700">Código PIX Copia e Cola</label>
+        <div style="display:flex;gap:8px">
+          <textarea id="codigo-pix" readonly class="form-control" rows="3" style="font-size:10px;font-family:monospace;resize:none"><%= codigoPix %></textarea>
+          <button onclick="copiarPix()" class="btn btn-secondary btn-sm" style="height:auto;flex-shrink:0" title="Copiar código">
+            <i class="bi bi-clipboard" id="ico-copy"></i>
+          </button>
+        </div>
+        <div id="copy-msg" style="display:none;color:#00a878;font-size:12px;margin-top:4px;font-weight:600">✅ Código copiado!</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Painel direito: QR Code + confirmação -->
+  <div>
+    <!-- QR Code simulado -->
+    <div class="card mb-3" style="text-align:center">
+      <div class="card-header"><h5><i class="bi bi-qr-code"></i> QR Code PIX</h5></div>
+      <div class="card-body">
+        <div style="display:inline-block;padding:16px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;margin-bottom:12px">
+          <!-- SVG QR Code simulado (padrão visual) -->
+          <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="180" height="180" fill="white"/>
+            <!-- Cantos QR -->
+            <rect x="10" y="10" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+            <rect x="17" y="17" width="36" height="36" fill="#1a1a2e"/>
+            <rect x="120" y="10" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+            <rect x="127" y="17" width="36" height="36" fill="#1a1a2e"/>
+            <rect x="10" y="120" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+            <rect x="17" y="127" width="36" height="36" fill="#1a1a2e"/>
+            <!-- Módulos centrais simulados -->
+            <rect x="70" y="10" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="80" y="10" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="90" y="10" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="70" y="18" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="90" y="18" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="80" y="26" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="70" y="34" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="80" y="34" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="90" y="34" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="70" y="42" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="90" y="42" width="6" height="6" fill="#1a1a2e"/>
+            <!-- Centro -->
+            <rect x="66" y="66" width="48" height="48" rx="4" fill="#00c48c" opacity=".15"/>
+            <text x="90" y="97" text-anchor="middle" font-size="22" font-family="sans-serif">🎵</text>
+            <!-- Módulos extras -->
+            <rect x="10" y="70" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="18" y="70" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="10" y="78" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="18" y="86" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="10" y="86" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="18" y="78" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="130" y="70" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="138" y="70" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="146" y="78" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="130" y="86" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="138" y="86" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="146" y="70" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="120" y="80" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="120" y="88" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="70" y="120" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="78" y="128" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="86" y="120" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="94" y="128" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="102" y="120" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="110" y="120" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="118" y="128" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="70" y="136" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="86" y="136" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="102" y="136" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="118" y="136" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="70" y="144" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="78" y="144" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="86" y="144" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="110" y="144" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="118" y="144" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="94" y="152" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="102" y="152" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="110" y="152" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="70" y="160" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="86" y="160" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="102" y="160" width="6" height="6" fill="#1a1a2e"/>
+            <rect x="118" y="160" width="6" height="6" fill="#1a1a2e"/>
+          </svg>
+        </div>
+        <p style="font-size:12px;color:#64748b">Use o app do seu banco para escanear</p>
+      </div>
+    </div>
+
+    <!-- Botão de confirmação de pagamento -->
+    <div class="card" style="border:2px solid #00c48c">
+      <div class="card-body" style="text-align:center;padding:24px">
+        <div style="font-size:13px;color:#64748b;margin-bottom:6px">Já realizou o pagamento?</div>
+        <p style="font-size:13px;color:#64748b;margin-bottom:20px">Após efetuar o Pix, clique abaixo para confirmar o recebimento.</p>
+        <form action="/mensalidades/<%= mens.id %>/confirmar" method="POST">
+          <input type="hidden" name="metodo" value="pix">
+          <button type="submit" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#00c48c,#00a878);color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,196,140,.35)" onclick="return confirm('Confirmar que o pagamento Pix foi realizado?')">
+            <i class="bi bi-check-circle-fill"></i> Confirmar Pagamento PIX
+          </button>
+        </form>
+        <p style="font-size:11px;color:#94a3b8;margin-top:12px">O pagamento será confirmado automaticamente</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function copiarPix() {
+  const txt = document.getElementById('codigo-pix');
+  txt.select();
+  document.execCommand('copy');
+  document.getElementById('ico-copy').className = 'bi bi-clipboard-check';
+  document.getElementById('copy-msg').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('ico-copy').className = 'bi bi-clipboard';
+    document.getElementById('copy-msg').style.display = 'none';
+  }, 3000);
+}
+</script>
+
+<%- include('../partials/footer') %>

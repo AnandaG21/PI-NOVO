@@ -1,0 +1,282 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header mb-4">
+  <div>
+    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">
+      <i class="bi bi-graph-up" style="color:var(--primary)"></i> Desempenho dos Alunos
+    </h1>
+  </div>
+</div>
+
+
+<% if (!turmaId) { %>
+<!-- Estado inicial: nenhuma turma selecionada -->
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <h5>Selecione uma turma acima para ver os alunos e registrar avaliações</h5>
+    </div>
+  </div>
+</div>
+
+<% } else if (alunos.length === 0) { %>
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <h5>Nenhum aluno matriculado nesta turma</h5>
+    </div>
+  </div>
+</div>
+
+<% } else { %>
+<!-- Tabela de Alunos -->
+<div class="card">
+  <div class="card-header" style="background:#e6f4ea;color:#000000">
+    <h5 style="margin:0;font-weight:700;color:#000000">
+      <i class="bi bi-people-fill"></i> Alunos da Turma
+      <span style="font-weight:400;font-size:13px;margin-left:8px;color:#000000">(<%= alunos.length %> aluno(s))</span>
+    </h5>
+  </div>
+  <div class="card-body" style="padding:0">
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea">
+          <th style="color:#000000;text-align:center;width:13%;border-right:1px solid var(--border)">RA</th>
+          <th style="color:#000000;text-align:center;width:30%;border-right:1px solid var(--border)">Nome do Aluno</th>
+          <th style="color:#000000;text-align:center;width:16%;border-right:1px solid var(--border)">Última Avaliação</th>
+          <th style="color:#000000;text-align:center;width:14%;border-right:1px solid var(--border)">Conceito</th>
+          <th style="color:#000000;text-align:center;width:14%;border-right:1px solid var(--border)">Avaliar</th>
+          <th style="color:#000000;text-align:center;width:13%">Histórico</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% alunos.forEach(a => { %>
+        <tr style="color:#000000">
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <span class="badge badge-secondary" style="color:#000000"><%= a.ra %></span>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);font-weight:600;color:#000000">
+            <%= a.nome_exibicao || a.nome %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-size:13px">
+            <% if (a.ultimaAvaliacao) { %>
+              <%= new Date(a.ultimaAvaliacao.data_avaliacao).toLocaleDateString('pt-BR') %>
+            <% } else { %>
+              <span style="color:#000000">—</span>
+            <% } %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+            <% if (a.ultimaAvaliacao && a.ultimaAvaliacao.conceito) { %>
+              <span style="font-weight:600;color:#000000"><%= a.ultimaAvaliacao.conceito %></span>
+            <% } else { %>
+              <span style="color:#000000">—</span>
+            <% } %>
+          </td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
+            <button class="btn btn-primary btn-sm btn-avaliar"
+              data-aluno-id="<%= a.id %>"
+              data-aluno-nome="<%= a.nome_exibicao || a.nome %>"
+              data-turma-id="<%= turmaId %>"
+              data-turma-nome="<%= turmas.find(t => t.id == turmaId) ? turmas.find(t => t.id == turmaId).nome + ' (' + turmas.find(t => t.id == turmaId).curso_nome + ')' : '' %>"
+              data-hoje="<%= hoje %>"
+              title="Registrar Avaliação">
+              <i class="bi bi-clipboard2-plus"></i> Avaliar
+            </button>
+          </td>
+          <td style="text-align:center">
+            <a href="/desempenho/aluno/<%= a.id %>/turma/<%= turmaId %>" class="btn btn-secondary btn-sm"
+              title="Ver e editar todas as avaliações">
+              <i class="bi bi-clock-history"></i> Histórico
+            </a>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>
+
+<!-- ===================== MODAL DE AVALIAÇÃO ===================== -->
+<div id="modalAvaliacao" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;overflow-y:auto">
+  <div style="background:#fff;max-width:780px;margin:40px auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden">
+
+    <!-- Header do Modal -->
+    <div style="background:#e6f4ea;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cde8d4">
+      <div>
+        <h4 style="margin:0;font-weight:700;color:#000;display:inline-block;border-bottom:3px solid #ea580c;padding-bottom:4px">
+          <i class="bi bi-clipboard2-pulse" style="color:#ea580c"></i> Nova Avaliação
+        </h4>
+      </div>
+      <button onclick="fecharModalAvaliacao()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#555;line-height:1">✕</button>
+    </div>
+
+    <div style="padding:28px">
+      <form id="formAvaliacao" method="POST" action="/desempenho">
+        <input type="hidden" id="modal_aluno_id" name="aluno_id">
+        <input type="hidden" id="modal_turma_id" name="turma_id">
+
+        <!-- Dados da Avaliação -->
+        <div class="card mb-3">
+          <div class="card-header" style="background:#e6f4ea;color:#000">
+            <h5 style="margin:0;font-weight:600;color:#000"><i class="bi bi-person-check"></i> Dados da Avaliação</h5>
+          </div>
+          <div class="card-body">
+            <div class="form-row form-row-3">
+              <div class="form-group">
+                <label class="form-label">Turma</label>
+                <input type="text" id="modal_turma_nome" class="form-control" readonly style="background:#f8fafc;color:#555">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Aluno</label>
+                <input type="text" id="modal_aluno_nome_field" class="form-control" readonly style="background:#f8fafc;color:#555">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Data <span class="required">*</span></label>
+                <input type="date" id="modal_data" name="data_avaliacao" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-row form-row-2">
+              <div class="form-group">
+                <label class="form-label">Conceito</label>
+                <select name="conceito" class="form-select">
+                  <option value="">Sem conceito</option>
+                  <% ['Excelente','Bom','Regular','Insuficiente'].forEach(c=>{ %>
+                  <option value="<%= c %>"><%= c %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nota (0–10)</label>
+                <input type="number" name="nota" class="form-control" min="0" max="10" step="0.1" placeholder="Ex: 8.5">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Avaliação Qualitativa -->
+        <div class="card mb-3">
+          <div class="card-header" style="background:#e6f4ea;color:#000">
+            <h5 style="margin:0;font-weight:600;color:#000"><i class="bi bi-pencil-square"></i> Avaliação Qualitativa</h5>
+          </div>
+          <div class="card-body">
+            <div class="form-row form-row-2">
+              <div class="form-group">
+                <label class="form-label">Evolução Técnica</label>
+                <textarea name="evolucao_tecnica" class="form-control" rows="3" placeholder="Postura, técnica instrumental..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Evolução Musical</label>
+                <textarea name="evolucao_musical" class="form-control" rows="3" placeholder="Leitura, ritmo, expressão..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Pontos Positivos</label>
+                <textarea name="pontos_positivos" class="form-control" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Dificuldades</label>
+                <textarea name="dificuldades" class="form-control" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Recomendação / Próximos Passos</label>
+              <textarea name="recomendacao" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Histórico de Avaliações -->
+        <div id="historicoContainer" style="margin-bottom:20px;display:none">
+          <div class="card">
+            <div class="card-header" style="background:#fef3c7;color:#000">
+              <h5 style="margin:0;font-weight:600;color:#000"><i class="bi bi-clock-history"></i> Histórico de Avaliações</h5>
+            </div>
+            <div class="card-body" style="padding:0">
+              <table class="table" style="margin:0">
+                <thead>
+                  <tr style="background:#fef3c7">
+                    <th style="color:#000;text-align:center;border-right:1px solid var(--border)">Data</th>
+                    <th style="color:#000;text-align:center;border-right:1px solid var(--border)">Conceito</th>
+                    <th style="color:#000;text-align:center;border-right:1px solid var(--border)">Nota</th>
+                    <th style="color:#000;text-align:center">Ver</th>
+                  </tr>
+                </thead>
+                <tbody id="historicoBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:flex-end">
+          <button type="button" onclick="fecharModalAvaliacao()" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar Avaliação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// Event delegation para os botões "Avaliar"
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.btn-avaliar');
+  if (btn) {
+    abrirModalAvaliacao(
+      btn.dataset.alunoId,
+      btn.dataset.alunoNome,
+      btn.dataset.turmaId,
+      btn.dataset.turmaNome,
+      btn.dataset.hoje
+    );
+  }
+});
+
+function abrirModalAvaliacao(alunoId, alunoNome, tId, turmaNome, dataHoje) {
+  document.getElementById('formAvaliacao').reset();
+  document.getElementById('modal_aluno_id').value = alunoId;
+  document.getElementById('modal_turma_id').value = tId;
+  document.getElementById('modal_aluno_nome_field').value = alunoNome;
+  document.getElementById('modal_turma_nome').value = turmaNome;
+  document.getElementById('modal_data').value = dataHoje;
+  document.getElementById('historicoContainer').style.display = 'none';
+  document.getElementById('historicoBody').innerHTML = '';
+  document.getElementById('modalAvaliacao').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+
+  fetch('/desempenho/historico/' + alunoId + '/' + tId)
+    .then(function(r) { return r.json(); })
+    .then(function(avaliacoes) {
+      if (avaliacoes.length > 0) {
+        const tbody = document.getElementById('historicoBody');
+        const cores = { Excelente: '#16a34a', Bom: '#2563eb', Regular: '#d97706', Insuficiente: '#dc2626' };
+        avaliacoes.forEach(function(av) {
+          const dataStr = new Date(av.data_avaliacao).toLocaleDateString('pt-BR');
+          const cor = av.conceito ? (cores[av.conceito] || '#555') : '#aaa';
+          const nota = (av.nota !== null && av.nota !== undefined) ? av.nota : '—';
+          const row = document.createElement('tr');
+          row.innerHTML =
+            '<td style="text-align:center;border-right:1px solid var(--border)">' + dataStr + '</td>' +
+            '<td style="text-align:center;border-right:1px solid var(--border)"><span style="color:' + cor + ';font-weight:600">' + (av.conceito || '—') + '</span></td>' +
+            '<td style="text-align:center;border-right:1px solid var(--border);font-weight:600">' + nota + '</td>' +
+            '<td style="text-align:center"><a href="/desempenho/' + av.id + '" class="btn btn-secondary btn-sm btn-icon" target="_blank"><i class="bi bi-eye"></i></a></td>';
+          tbody.appendChild(row);
+        });
+        document.getElementById('historicoContainer').style.display = 'block';
+      }
+    })
+    .catch(function() {});
+}
+
+function fecharModalAvaliacao() {
+  document.getElementById('modalAvaliacao').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalAvaliacao').addEventListener('click', function(e) {
+  if (e.target === this) fecharModalAvaliacao();
+});
+</script>
+
+<%- include('../partials/footer') %>

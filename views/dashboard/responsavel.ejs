@@ -1,0 +1,27 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div><h1><i class="bi bi-people-fill" style="color:var(--primary)"></i> Painel do Responsável</h1><p class="text-muted fs-sm">Acompanhe os alunos vinculados à sua conta.</p></div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header"><h5><i class="bi bi-person-hearts"></i> Alunos acompanhados</h5></div>
+  <div class="card-body">
+    <% if (!alunos.length) { %><div class="empty-state"><p>Nenhum aluno está vinculado à sua conta. Fale com a administração da escola.</p></div>
+    <% } else { %><div class="grid grid-3"><% alunos.forEach(aluno => { %><div class="stat-card"><div class="stat-info"><div class="stat-label">Aluno</div><div class="stat-value" style="font-size:18px"><%= aluno.nome %></div><div class="stat-sub">RA: <%= aluno.ra %></div></div><div class="stat-icon green"><i class="bi bi-person"></i></div></div><% }) %></div><% } %>
+  </div>
+</div>
+
+<div class="card mb-4"><div class="card-header"><h5><i class="bi bi-music-note-list"></i> Turmas ativas</h5></div><div class="card-body" style="padding:0">
+  <% if (!matriculas.length) { %><div class="empty-state"><p>Nenhuma matrícula ativa.</p></div><% } else { %>
+  <table class="table"><thead><tr><th>Aluno</th><th>Curso</th><th>Turma</th><th>Professor</th><th>Horário</th></tr></thead><tbody><% matriculas.forEach(m => { %><tr><td><strong><%= m.aluno_nome %></strong></td><td><%= m.curso_nome %></td><td><%= m.turma_nome %></td><td><%= m.professor_nome %></td><td><%= m.dia_semana %> · <%= m.horario_inicio ? m.horario_inicio.slice(0, 5) : '' %></td></tr><% }) %></tbody></table><% } %>
+</div></div>
+
+<div class="card"><div class="card-header"><h5><i class="bi bi-cash-stack" style="color:var(--warning)"></i> Mensalidades pendentes</h5></div><div class="card-body" style="padding:0">
+  <% if (!mensalidadesPendentes.length) { %><div class="empty-state"><i class="bi bi-check-circle" style="font-size:36px;color:var(--success)"></i><h5>Em dia!</h5><p>Não há mensalidades pendentes.</p></div><% } else { %>
+  <table class="table"><thead><tr><th>Aluno</th><th>Turma</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody><% mensalidadesPendentes.forEach(m => { %><tr><td><strong><%= m.aluno_nome %></strong></td><td><%= m.turma_nome %></td><td><%= formatarMoeda(m.valor) %></td><td><%= formatarData(m.vencimento) %></td><td><span class="badge <%= m.status === 'vencido' ? 'badge-danger' : 'badge-warning' %>"><%= m.status === 'vencido' ? 'Vencido' : 'Pendente' %></span></td></tr><% }) %></tbody></table><% } %>
+</div></div>
+
+<%- include('../partials/footer') %>

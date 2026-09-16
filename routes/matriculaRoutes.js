@@ -1,0 +1,13 @@
+﻿const express = require("express");
+const router = express.Router();
+const c = require("../controllers/matriculaController");
+const uploadAlunoFoto = require('../middleware/uploadAlunoFoto');
+const { apenasAdmin } = require("../middleware/authMiddleware");
+router.use(apenasAdmin);
+router.get("/", apenasAdmin, c.listar);
+router.get("/nova", apenasAdmin, c.novo);
+router.post("/", apenasAdmin, uploadAlunoFoto.single('foto'), c.criar);
+router.get("/turmas/:cursoId", c.turmasPorCurso);
+router.get("/:id", apenasAdmin, c.visualizar);
+router.put("/:id/cancelar", apenasAdmin, c.cancelar);
+module.exports = router;

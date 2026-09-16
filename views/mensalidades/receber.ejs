@@ -1,0 +1,91 @@
+<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-cash-coin" style="color:var(--success)"></i> Registrar Pagamento em Dinheiro</h1>
+    <p class="text-muted fs-sm">Baixa manual — exclusivo para administradores</p>
+  </div>
+  <a href="/mensalidades" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<%- include('../partials/alerts') %>
+
+<!-- Alerta de contexto -->
+<div style="background:#fff4d9;border-left:4px solid var(--warning);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:flex-start;gap:12px">
+  <i class="bi bi-exclamation-triangle-fill" style="color:var(--warning);font-size:18px;flex-shrink:0;margin-top:2px"></i>
+  <div>
+    <strong>Baixa Manual</strong><br>
+    <span style="font-size:13px;color:#64748b">Use este formulário <strong>somente</strong> quando o pagamento foi recebido fisicamente em dinheiro. Para pagamentos digitais (Pix, Boleto, Cartão), o sistema registra automaticamente.</span>
+  </div>
+</div>
+
+<div class="grid grid-2">
+
+  <!-- Dados da mensalidade -->
+  <div class="card mb-3">
+    <div class="card-header"><h5>Dados da Mensalidade</h5></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
+        <div class="info-item"><label>RA</label><span class="badge badge-secondary"><%= mens.aluno_ra %></span></div>
+        <div class="info-item"><label>Mês/Ano</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
+        <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
+        <div class="info-item"><label>Valor</label><span style="font-size:20px;font-weight:700;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span></div>
+        <div class="info-item"><label>Vencimento</label>
+          <span style="font-weight:600">
+            <%= formatarData(mens.vencimento) %>
+            <% if(new Date(mens.vencimento) < new Date()){ %> <span class="badge badge-danger">Vencido</span><% } %>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulário de baixa -->
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="bi bi-cash-coin"></i> Registrar Recebimento em Dinheiro</h5>
+    </div>
+    <div class="card-body">
+      <form action="/mensalidades/<%= mens.id %>/baixa-manual" method="POST">
+
+        <div class="form-group">
+          <label class="form-label">Data do Recebimento <span class="required">*</span></label>
+          <input type="date" name="data_pagamento" class="form-control" required
+            value="<%= new Date().toISOString().slice(0,10) %>">
+          <small class="text-muted">Data em que o dinheiro foi recebido fisicamente</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Valor Recebido (R$) <span class="required">*</span></label>
+          <input type="number" name="valor_pago" class="form-control" step="0.01" required
+            value="<%= parseFloat(mens.valor).toFixed(2) %>">
+          <small class="text-muted">Preencha o valor exato recebido em espécie</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Observações</label>
+          <textarea name="observacoes" class="form-control" rows="3"
+            placeholder="Ex: Pagamento recebido pela secretaria em 10/09/2026..."></textarea>
+        </div>
+
+        <!-- Confirmação -->
+        <div style="background:#f0fdf9;border:2px solid var(--success);border-radius:12px;padding:14px;margin-bottom:16px">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px">
+            <input type="checkbox" id="confirmar-baixa" style="margin-top:3px;width:16px;height:16px;accent-color:var(--success)" required>
+            <span>Confirmo que recebi o pagamento em dinheiro fisicamente e estou registrando a baixa manualmente.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-lg" style="width:100%">
+          <i class="bi bi-check-circle"></i> Confirmar Baixa Manual
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<%- include('../partials/footer') %>

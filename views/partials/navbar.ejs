@@ -1,0 +1,23 @@
+<div class="main">
+  <header class="topbar">
+    <a class="topbar-logo" href="/dashboard" aria-label="Ir para o dashboard">
+      <img src="/assets/img/Escola%20Musical.png" alt="Ateliê Musical SNS">
+    </a>
+    <div class="topbar-right">
+      <a href="/dashboard" class="btn btn-secondary btn-sm" title="Voltar ao dashboard">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </a>
+      <span class="fs-sm text-muted">
+        <i class="bi bi-clock"></i>
+        <span id="clock"></span>
+      </span>
+      <form action="/logout" method="POST" style="margin:0">
+        <button type="submit" class="btn btn-secondary btn-sm" title="Sair do sistema">
+          <i class="bi bi-box-arrow-right"></i> Sair
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <div class="content">
+    <%- include('alerts') %>

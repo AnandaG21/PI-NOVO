@@ -1,0 +1,35 @@
+﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/sidebar') %>
+<%- include('../partials/navbar', {title}) %>
+<div class="page-header">
+  <div><h1><i class="bi bi-box-seam" style="color:var(--primary)"></i> Materiais e Instrumentos</h1></div>
+  <% if (isAdmin) { %><a href="/materiais/novo" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo Material</a><% } %>
+</div>
+<div class="card"><div class="card-body" style="padding:0">
+  <% if(materiais.length===0){ %><div class="empty-state"><div class="empty-icon">🎸</div><h5>Nenhum material cadastrado</h5></div><% }else{ %>
+  <table class="table">
+    <thead><tr><th>Nome</th><th>Tipo</th><th>Qtd.</th><th>Qtd. Mín.</th><th>Valor Unit.</th><th>Status</th><% if(isAdmin){ %><th>Ações</th><% } %></tr></thead>
+    <tbody>
+      <% materiais.forEach(m=>{ %>
+      <tr>
+        <td style="font-weight:600"><%= m.nome %></td>
+        <td><%= m.tipo ? '<span class="badge badge-secondary">' + m.tipo + '</span>' : '—' %></td>
+        <td><span class="badge <%= m.quantidade <= m.quantidade_minima ? 'badge-danger' : 'badge-success' %>"><%= m.quantidade %></span></td>
+        <td class="text-muted"><%= m.quantidade_minima %></td>
+        <td><%= m.valor_unitario ? formatarMoeda(m.valor_unitario) : '—' %></td>
+        <td><% if(m.status==='ativo'){ %><span class="badge badge-success">Ativo</span><% }else{ %><span class="badge badge-danger">Inativo</span><% } %></td>
+        <% if(isAdmin){ %>
+        <td class="actions">
+          <a href="/materiais/<%= m.id %>/editar" class="btn btn-secondary btn-sm btn-icon"><i class="bi bi-pencil"></i></a>
+          <form action="/materiais/<%= m.id %>?_method=DELETE" method="POST" style="margin:0">
+            <button class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Excluir material?"><i class="bi bi-trash"></i></button>
+          </form>
+        </td>
+        <% } %>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div></div>
+<%- include('../partials/footer') %>

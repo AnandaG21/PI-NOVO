@@ -119,6 +119,49 @@ const mensalidadeController = {
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
+  // GET /mensalidades/:id/editar
+  formEditar: async (req, res) => {
+    try {
+      const mens = await Mensalidade.findByPk(req.params.id);
+      if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
+      // Apenas admin pode editar (já garantido pelo middleware, mas reforçamos)
+      if (req.session.usuario.perfil !== 'admin') { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
+      res.render('mensalidades/form', { title: 'Editar Mensalidade', mens });
+    } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
+  },
+
+  // PUT /mensalidades/:id
+  atualizar: async (req, res) => {
+    try {
+      const { valor, vencimento } = req.body;
+      const dataVencimento = vencimento ? new Date(vencimento) : null;
+      if (!dataVencimento || isNaN(dataVencimento.getTime())) {
+        req.session.error = 'Data de vencimento inválida.';
+        return res.redirect('/mensalidades/' + req.params.id + '/editar');
+      }
+      // Calcula novo status baseado na nova data
+      let status = 'pendente';
+      const hoje = new Date();
+      hoje.setHours(0,0,0,0);
+      if (dataVencimento < hoje) {
+        status = 'vencido';
+      }
+      
+      const mens = await Mensalidade.findByPk(req.params.id);
+      if (mens.status === 'pago') {
+        status = 'pago'; // Se já estiver pago, não altera o status
+      }
+
+      await Mensalidade.update({ valor, vencimento, status }, { where: { id: req.params.id } });
+      req.session.success = 'Mensalidade atualizada com sucesso.';
+      res.redirect('/mensalidades');
+    } catch (err) {
+      console.error(err);
+      req.session.error = 'Erro ao atualizar mensalidade.';
+      res.redirect('/mensalidades/' + req.params.id + '/editar');
+    }
+  },
+
   // ─── FLUXO DIGITAL: Pix / Boleto / Cartão ───────────────────────────────
 
   // GET /mensalidades/:id/pagar — Tela de escolha de método (aluno/resp/admin)

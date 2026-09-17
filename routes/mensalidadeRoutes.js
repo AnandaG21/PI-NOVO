@@ -10,6 +10,10 @@ router.post("/gerar", apenasAdmin, c.gerar);
 // Visualizar detalhes
 router.get("/:id", adminAlunoOuResponsavel, c.visualizar);
 
+// ─── Edição (somente admin) ──────────────────────────────────────────────────
+router.get("/:id/editar", apenasAdmin, c.formEditar);
+router.put("/:id", apenasAdmin, c.atualizar);
+
 // ─── Fluxo Digital: Pix / Boleto / Cartão (aluno, responsável ou admin) ───
 router.get("/:id/pagar", adminAlunoOuResponsavel, c.formPagar);
 router.post("/:id/pix", adminAlunoOuResponsavel, c.gerarPix);

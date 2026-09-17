@@ -7,11 +7,9 @@ const { apenasAdmin, adminAlunoOuResponsavel } = require("../middleware/authMidd
 router.get("/", adminAlunoOuResponsavel, c.listar);
 router.post("/gerar", apenasAdmin, c.gerar);
 
-// Visualizar detalhes
+// Visualizar detalhes e edição
 router.get("/:id", adminAlunoOuResponsavel, c.visualizar);
-
-// ─── Edição (somente admin) ──────────────────────────────────────────────────
-router.get("/:id/editar", apenasAdmin, c.formEditar);
+router.get("/:id/editar", apenasAdmin, c.editar);
 router.put("/:id", apenasAdmin, c.atualizar);
 
 // ─── Fluxo Digital: Pix / Boleto / Cartão (aluno, responsável ou admin) ───

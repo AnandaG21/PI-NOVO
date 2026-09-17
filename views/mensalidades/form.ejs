@@ -5,41 +5,51 @@
 <div class="page-header">
   <div>
     <h1><i class="bi bi-pencil-square" style="color:var(--primary)"></i> Editar Mensalidade</h1>
-    <p class="text-muted fs-sm">Atualize o valor ou a data de vencimento desta mensalidade.</p>
+    <p class="text-muted fs-sm">Atualize os valores e vencimento desta mensalidade.</p>
   </div>
   <a href="/mensalidades" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
 </div>
 
-<div class="row">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-header">
-        <h5><i class="bi bi-cash-stack"></i> Dados da Mensalidade</h5>
-      </div>
-      <div class="card-body">
-        <form action="/mensalidades/<%= mens.id %>?_method=PUT" method="POST">
-          <div class="form-group mb-3">
-            <label class="form-label" for="valor">Valor (R$)</label>
-            <input type="number" step="0.01" id="valor" name="valor" class="form-control" value="<%= mens.valor %>" required>
-          </div>
-          
-          <div class="form-group mb-4">
-            <label class="form-label" for="vencimento">Data de Vencimento</label>
-            <% 
-              // Formata a data para YYYY-MM-DD para o input type="date"
-              let vencData = '';
-              if (mens.vencimento) {
-                const d = new Date(mens.vencimento);
-                vencData = d.toISOString().split('T')[0];
-              }
-            %>
-            <input type="date" id="vencimento" name="vencimento" class="form-control" value="<%= vencData %>" required>
-          </div>
-
-          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2"></i> Salvar Alterações</button>
-        </form>
-      </div>
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <div class="card-body">
+    <div class="mb-4 text-center">
+      <h5>Aluno(a): <%= mens.aluno_nome %></h5>
+      <p class="text-muted">Referência: <%= mesesNomes[mens.mes_referencia - 1] %>/<%= mens.ano_referencia %></p>
     </div>
+    
+    <form action="/mensalidades/<%= mens.id %>?_method=PUT" method="POST">
+      <div class="form-group mb-3">
+        <label class="form-label" for="valor">Valor (R$)</label>
+        <input type="number" id="valor" name="valor" class="form-control" step="0.01" min="0" value="<%= mens.valor %>" required>
+      </div>
+      
+      <div class="form-group mb-3">
+        <label class="form-label" for="vencimento">Data de Vencimento</label>
+        <% 
+          let vencFormatado = '';
+          if (mens.vencimento) {
+            const d = new Date(mens.vencimento);
+            vencFormatado = d.toISOString().split('T')[0];
+          }
+        %>
+        <input type="date" id="vencimento" name="vencimento" class="form-control" value="<%= vencFormatado %>" required>
+      </div>
+
+      <div class="form-group mb-4">
+        <label class="form-label" for="status">Status</label>
+        <select id="status" name="status" class="form-select" required>
+          <option value="pendente" <%= mens.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
+          <option value="pago" <%= mens.status === 'pago' ? 'selected' : '' %>>Pago</option>
+          <option value="vencido" <%= mens.status === 'vencido' ? 'selected' : '' %>>Vencido</option>
+          <option value="cancelada" <%= mens.status === 'cancelada' ? 'selected' : '' %>>Cancelada</option>
+        </select>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <a href="/mensalidades" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar Alterações</button>
+      </div>
+    </form>
   </div>
 </div>
 

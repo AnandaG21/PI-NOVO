@@ -120,40 +120,37 @@ const mensalidadeController = {
   },
 
   // GET /mensalidades/:id/editar
-  formEditar: async (req, res) => {
+  editar: async (req, res) => {
     try {
-      const mens = await Mensalidade.findByPk(req.params.id);
-      if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
-      // Apenas admin pode editar (já garantido pelo middleware, mas reforçamos)
-      if (req.session.usuario.perfil !== 'admin') { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
-      res.render('mensalidades/form', { title: 'Editar Mensalidade', mens });
-    } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
+      const { rows } = await db.query(`
+        SELECT ms.*, a.nome as aluno_nome 
+        FROM mensalidades ms 
+        JOIN alunos a ON ms.aluno_id = a.id 
+        WHERE ms.id = $1
+      `, [req.params.id]);
+      if (rows.length === 0) {
+        req.session.error = 'Mensalidade não encontrada.';
+        return res.redirect('/mensalidades');
+      }
+      res.render('mensalidades/form', { title: 'Editar Mensalidade', mens: rows[0] });
+    } catch (err) {
+      console.error(err);
+      req.session.error = 'Erro ao carregar formulário de edição.';
+      res.redirect('/mensalidades');
+    }
   },
 
   // PUT /mensalidades/:id
   atualizar: async (req, res) => {
     try {
-      const { valor, vencimento } = req.body;
-      const dataVencimento = vencimento ? new Date(vencimento) : null;
-      if (!dataVencimento || isNaN(dataVencimento.getTime())) {
-        req.session.error = 'Data de vencimento inválida.';
-        return res.redirect('/mensalidades/' + req.params.id + '/editar');
-      }
-      // Calcula novo status baseado na nova data
-      let status = 'pendente';
-      const hoje = new Date();
-      hoje.setHours(0,0,0,0);
-      if (dataVencimento < hoje) {
-        status = 'vencido';
-      }
+      const { valor, vencimento, status } = req.body;
+      await db.query(`
+        UPDATE mensalidades 
+        SET valor = $1, vencimento = $2, status = $3, updated_at = NOW() 
+        WHERE id = $4
+      `, [valor, vencimento, status, req.params.id]);
       
-      const mens = await Mensalidade.findByPk(req.params.id);
-      if (mens.status === 'pago') {
-        status = 'pago'; // Se já estiver pago, não altera o status
-      }
-
-      await Mensalidade.update({ valor, vencimento, status }, { where: { id: req.params.id } });
-      req.session.success = 'Mensalidade atualizada com sucesso.';
+      req.session.success = 'Mensalidade atualizada com sucesso!';
       res.redirect('/mensalidades');
     } catch (err) {
       console.error(err);

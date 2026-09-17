@@ -106,11 +106,9 @@
             <% } %>
           </td>
           <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center">
-            <% if(isAdmin){ %>
-              <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-secondary btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
-            <% } %>
             <% if(m.status!=='pago'){ %>
               <% if(isAdmin){ %>
+                <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
                 <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm btn-icon" title="Registrar Pagamento em Dinheiro"><i class="bi bi-cash-coin"></i></a>
               <% } else { %>
                 <a href="/mensalidades/<%= m.id %>/pagar" class="btn btn-primary btn-sm btn-icon" title="Pagar Online"><i class="bi bi-phone"></i></a>
@@ -118,8 +116,6 @@
                   <button class="btn btn-secondary btn-sm btn-icon" title="Gerar Boleto"><i class="bi bi-upc-scan"></i></button>
                 </form>
               <% } %>
-            <% } else if(!isAdmin) { %>
-              <span class="text-muted" style="font-size:12px">—</span>
             <% } %>
           </td>
         </tr>

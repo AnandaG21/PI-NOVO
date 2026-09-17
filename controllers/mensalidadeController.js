@@ -122,7 +122,7 @@ const mensalidadeController = {
   // GET /mensalidades/:id/editar
   editar: async (req, res) => {
     try {
-      const { rows } = await db.query(`
+      const [rows] = await db.query(`
         SELECT ms.*, a.nome as aluno_nome 
         FROM mensalidades ms 
         JOIN alunos a ON ms.aluno_id = a.id 

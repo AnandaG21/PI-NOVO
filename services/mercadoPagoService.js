@@ -223,7 +223,6 @@ const mercadoPagoService = {
       };
 
       if (baseUrl && !baseUrl.includes('localhost') && !baseUrl.includes('127.0.0.1')) {
-        body.auto_return = 'approved';
         body.notification_url = `${baseUrl}/webhook/mercadopago`;
       }
 

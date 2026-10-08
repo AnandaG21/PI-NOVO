@@ -27,6 +27,7 @@ const responsavelRoutes = require('./routes/responsavelRoutes');
 const siteRoutes = require('./routes/siteRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 const sessionSecret = process.env.SESSION_SECRET;
 
 if (!sessionSecret) {

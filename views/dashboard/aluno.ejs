@@ -59,11 +59,11 @@
       <thead>
         <tr style="background:#e6f4ea !important">
           <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:15%;border-right:1px solid var(--border)">MÊS/ANO</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:18%;border-right:1px solid var(--border)">TURMA</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:13%;border-right:1px solid var(--border)">VALOR</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:13%;border-right:1px solid var(--border)">VENCIMENTO</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:12%;border-right:1px solid var(--border)">STATUS</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:29%">PAGAR MENSALIDADE</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:20%;border-right:1px solid var(--border)">TURMA</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:14%;border-right:1px solid var(--border)">VALOR</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:14%;border-right:1px solid var(--border)">VENCIMENTO</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:11%;border-right:1px solid var(--border)">STATUS</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:26%">FORMA DE PAGAMENTO</th>
         </tr>
       </thead>
       <tbody>
@@ -89,28 +89,23 @@
             <% } %>
           </td>
           <td style="text-align:center">
-            <div style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap">
-              <!-- Botão Pagar Principal -->
-              <a href="/mensalidades/<%= m.id %>/pagar" class="btn btn-sm btn-success" style="font-weight:700;display:inline-flex;align-items:center;gap:4px" title="Ver opções de pagamento">
-                <i class="bi bi-wallet2"></i> Pagar
-              </a>
-
-              <!-- PIX Direto -->
-              <form action="/mensalidades/<%= m.id %>/pix" method="POST" style="display:inline;margin:0">
-                <button type="submit" class="btn btn-sm" style="background:#00c48c;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:3px;border:none" title="Pagar via Pix (Mercado Pago)">
-                  <i class="bi bi-qr-code"></i> Pix
+            <div class="pay-options-group">
+              <!-- PIX -->
+              <form action="/mensalidades/<%= m.id %>/pix" method="POST" style="margin:0;display:inline">
+                <button type="submit" class="pay-btn-opt" title="Pagar com Pix">
+                  <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
                 </button>
               </form>
 
-              <!-- Cartão Direto -->
-              <a href="/mensalidades/<%= m.id %>/cartao" class="btn btn-sm" style="background:#6f42c1;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:3px" title="Pagar com Cartão">
-                <i class="bi bi-credit-card"></i> Cartão
+              <!-- Cartão -->
+              <a href="/mensalidades/<%= m.id %>/cartao" class="pay-btn-opt" title="Pagar com Cartão">
+                <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
               </a>
 
               <!-- Boleto -->
-              <form action="/boletos/gerar/<%= m.id %>" method="POST" style="display:inline;margin:0">
-                <button type="submit" class="btn btn-sm btn-secondary" style="font-size:12px;display:inline-flex;align-items:center;gap:3px" title="Gerar Boleto Bancário">
-                  <i class="bi bi-upc-scan"></i> Boleto
+              <form action="/boletos/gerar/<%= m.id %>" method="POST" style="margin:0;display:inline">
+                <button type="submit" class="pay-btn-opt" title="Gerar Boleto Bancário">
+                  <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
                 </button>
               </form>
             </div>

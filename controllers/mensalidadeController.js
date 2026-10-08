@@ -346,32 +346,33 @@ const mensalidadeController = {
   },
 
   // GET /mensalidades/:id/checkout-pro — Checkout Pro oficial do Mercado Pago
+  // Com ?json=1 retorna { preferenceId, publicKey } para abrir modal no frontend
   checkoutPro: async (req, res) => {
     try {
       const mens = await Mensalidade.findByPk(req.params.id);
       if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
       if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
       if (mens.status === 'pago') {
+        if (req.query.json) return res.json({ erro: 'already_paid' });
         req.session.warning = 'Esta mensalidade já está paga.';
         return res.redirect('/mensalidades/' + mens.id);
       }
 
       if (!mercadoPagoService.isConfigured()) {
-        req.session.warning = 'ℹ️ Para usar o Checkout Pro do Mercado Pago diretamente no portal, defina MP_ACCESS_TOKEN no arquivo .env. Você também pode pagar utilizando os botões de Pix, Cartão ou Boleto.';
+        if (req.query.json) return res.json({ erro: 'not_configured' });
+        req.session.warning = 'ℹ️ Para usar o Checkout Pro defina MP_ACCESS_TOKEN no arquivo .env.';
         return res.redirect('/mensalidades/' + mens.id + '/pagar');
       }
 
       const baseUrl = `${req.protocol}://${req.get('host')}`;
       const prefRes = await mercadoPagoService.criarPreferenciaCheckoutPro({
         mensalidade: mens,
-        aluno: {
-          nome: mens.aluno_nome,
-          email: mens.aluno_email
-        },
+        aluno: { nome: mens.aluno_nome, email: mens.aluno_email },
         baseUrl
       });
 
       if (!prefRes.sucesso) {
+        if (req.query.json) return res.json({ erro: prefRes.mensagem });
         req.session.error = prefRes.mensagem;
         return res.redirect('/mensalidades/' + mens.id + '/pagar');
       }
@@ -381,13 +382,23 @@ const mensalidadeController = {
         payment_url: prefRes.initPoint || prefRes.sandboxInitPoint
       }, { where: { id: mens.id } });
 
+      // Modo AJAX → retorna JSON para o frontend abrir o modal do MP
+      if (req.query.json) {
+        return res.json({
+          preferenceId: prefRes.preferenceId,
+          publicKey: mercadoPagoService.getPublicKey(),
+          sandboxMode: (process.env.MP_ACCESS_TOKEN || '').startsWith('TEST-')
+        });
+      }
+
+      // Fallback: redireciona direto para o link do MP
       const urlDestino = (process.env.MP_ACCESS_TOKEN || '').startsWith('TEST-') && prefRes.sandboxInitPoint
         ? prefRes.sandboxInitPoint
         : prefRes.initPoint;
-
       return res.redirect(urlDestino);
     } catch (err) {
-      console.error('Erro ao redirecionar para Checkout Pro:', err);
+      console.error('Erro no Checkout Pro:', err);
+      if (req.query.json) return res.json({ erro: err.message });
       req.session.error = 'Erro ao conectar com Mercado Pago: ' + err.message;
       res.redirect('/mensalidades/' + req.params.id + '/pagar');
     }

@@ -174,8 +174,9 @@
           <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center">
             <% if(m.status!=='pago'){ %>
               <% if(isAdmin){ %>
+                <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm" style="display:inline-flex;align-items:center;gap:4px;font-weight:600" title="Registrar Pagamento em Dinheiro (Baixa Manual)"><i class="bi bi-cash-coin"></i> Baixa (Dinheiro)</a>
                 <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
-                <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm btn-icon" title="Registrar Pagamento em Dinheiro"><i class="bi bi-cash-coin"></i></a>
+                <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
               <% } else { %>
                 <a href="/mensalidades/<%= m.id %>/pagar" class="btn btn-success btn-sm" style="font-weight:700;display:inline-flex;align-items:center;gap:3px;padding:4px 8px;font-size:11px" title="Ver opções de pagamento">
                   <i class="bi bi-wallet2"></i> Pagar

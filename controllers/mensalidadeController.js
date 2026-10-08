@@ -172,6 +172,10 @@ const mensalidadeController = {
         req.session.warning = 'Esta mensalidade já está paga.';
         return res.redirect('/mensalidades/' + mens.id);
       }
+      // Administrador registra recebimento físico em dinheiro
+      if (req.session.usuario && req.session.usuario.perfil === 'admin') {
+        return res.redirect('/mensalidades/' + mens.id + '/baixa-manual');
+      }
       const mpConfigured = mercadoPagoService.isConfigured();
       res.render('mensalidades/pagar', { title: 'Pagar Mensalidade', mens, mpConfigured });
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }

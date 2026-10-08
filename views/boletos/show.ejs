@@ -35,81 +35,43 @@
     <% } %>
   </div>
 
-  <!-- Boleto -->
-  <div class="boleto-container">
-    <!-- Cabeçalho -->
-    <div class="boleto-header">
-      <div style="font-size:24px">🎵</div>
-      <div>
-        <div style="font-size:18px;font-weight:700">SEM — Sistema Escola Musical</div>
-        <div style="font-size:12px;opacity:.8">Boleto de Cobrança</div>
-      </div>
-      <div style="margin-left:auto;text-align:right">
-        <div style="font-size:10px;opacity:.7">Status</div>
-        <div style="font-weight:700;font-size:14px">
-          <% if(boleto.status==='pago'){ %>✅ PAGO<% }else if(boleto.status==='vencido'){ %>⚠️ VENCIDO<% }else{ %>🔵 EM ABERTO<% } %>
-        </div>
+  <!-- Boleto: redireciona para o PDF oficial do Mercado Pago -->
+  <div style="background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:32px;text-align:center">
+    <div style="font-size:56px;margin-bottom:12px">🎵</div>
+    <h2 style="color:var(--text-primary);margin-bottom:6px">Boleto Gerado com Sucesso!</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px">Escola Musical SEM</p>
+
+    <!-- Status badge -->
+    <div style="display:inline-block;padding:6px 20px;border-radius:50px;font-weight:700;font-size:14px;margin-bottom:24px;
+      <% if(boleto.status==='pago'){ %>background:var(--success-light);color:var(--success)<% }else if(boleto.status==='vencido'){ %>background:var(--danger-light);color:var(--danger)<% }else{ %>background:var(--info-light);color:var(--info)<% } %>">
+      <% if(boleto.status==='pago'){ %>✅ PAGO<% }else if(boleto.status==='vencido'){ %>⚠️ VENCIDO<% }else{ %>🔵 EM ABERTO<% } %>
+    </div>
+
+    <!-- Dados resumidos -->
+    <div style="background:var(--primary-light);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px;text-align:left">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">Pagador</span><strong><%= boleto.aluno_nome %></strong></div>
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">RA</span><strong><%= boleto.aluno_ra %></strong></div>
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">Valor</span><strong style="color:var(--primary);font-size:18px"><%= new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(boleto.valor) %></strong></div>
+        <div><span style="font-size:11px;color:var(--text-muted);display:block">Vencimento</span><strong><%= new Date(boleto.vencimento).toLocaleDateString('pt-BR') %></strong></div>
+        <% if(boleto.descricao){ %><div style="grid-column:span 2"><span style="font-size:11px;color:var(--text-muted);display:block">Referente a</span><strong><%= boleto.descricao %></strong></div><% } %>
       </div>
     </div>
 
-    <div class="boleto-body">
-      <!-- Dados do aluno -->
-      <div class="form-row form-row-2" style="margin-bottom:20px">
-        <div class="boleto-field"><label>Pagador</label><span><%= boleto.aluno_nome %></span></div>
-        <div class="boleto-field"><label>RA</label><span><%= boleto.aluno_ra %></span></div>
-        <% if (boleto.aluno_cpf) { %>
-        <div class="boleto-field"><label>CPF</label><span><%= boleto.aluno_cpf %></span></div>
-        <% } %>
-        <div class="boleto-field"><label>Referente a</label><span><%= boleto.descricao %></span></div>
+    <% if (boleto.pdf_url) { %>
+      <!-- Link real do Mercado Pago -->
+      <a href="<%= boleto.pdf_url %>" target="_blank" class="btn btn-primary" style="width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:700;margin-bottom:12px">
+        <i class="bi bi-file-earmark-pdf-fill"></i> Abrir Boleto Oficial (Mercado Pago)
+      </a>
+      <p style="font-size:12px;color:var(--text-muted)">Clique acima para visualizar e pagar o boleto oficial emitido pelo Mercado Pago.</p>
+    <% } else { %>
+      <div style="background:var(--warning-light);border:1px solid var(--warning);border-radius:10px;padding:14px;font-size:13px;color:var(--text-secondary)">
+        <i class="bi bi-info-circle"></i> O link do boleto ainda não está disponível. Aguarde alguns instantes e recarregue a página.
       </div>
-
-      <hr style="border:none;border-top:2px dashed #e2e8f0;margin:16px 0">
-
-      <!-- Dados financeiros -->
-      <div class="form-row form-row-3" style="margin-bottom:20px">
-        <div class="boleto-field">
-          <label>Valor</label>
-          <span style="font-size:24px;font-weight:800;color:var(--primary)">
-            <%= new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(boleto.valor) %>
-          </span>
-        </div>
-        <div class="boleto-field">
-          <label>Vencimento</label>
-          <span style="font-size:16px;font-weight:700"><%= new Date(boleto.vencimento).toLocaleDateString('pt-BR') %></span>
-        </div>
-        <div class="boleto-field">
-          <label>Emissão</label>
-          <span><%= new Date(boleto.created_at || Date.now()).toLocaleDateString('pt-BR') %></span>
-        </div>
-      </div>
-
-      <!-- Instruções -->
-      <div style="background:#f8fafc;padding:14px;border-radius:8px;font-size:12px;color:#64748b;margin-bottom:20px">
-        <p><strong>Instruções:</strong></p>
-        <ul style="margin:8px 0 0 16px;line-height:2">
-          <li>Pagável em qualquer banco, lotérica ou internet banking</li>
-          <li>Não receber após o vencimento sem autorização</li>
-          <li>Em caso de dúvidas, entre em contato com a administração</li>
-        </ul>
-      </div>
-
-      <!-- Beneficiário -->
-      <div class="boleto-field" style="margin-bottom:8px">
-        <label>Beneficiário</label>
-        <span>Escola Musical — SEM</span>
-      </div>
-    </div>
-
-    <!-- Código de barras simulado -->
-    <div class="boleto-barcode">
-      <div style="font-size:32px;letter-spacing:2px;color:#1a1a2e">
-        ||| || | || ||||| || | |||||| || | ||||| ||
-      </div>
-      <div class="boleto-code"><%= boleto.codigo %></div>
-    </div>
+    <% } %>
   </div>
 
-  <p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:16px">
+  <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:16px">
     SEM — Sistema Escola Musical · Gerado em <%= new Date().toLocaleDateString('pt-BR') %>
   </p>
 </div>

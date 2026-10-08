@@ -38,9 +38,9 @@ const boletoController = {
     }
   },
 
-  // POST /boletos/gerar/:mensalidadeId — Redireciona para Checkout Pro oficial do Mercado Pago
+  // POST /boletos/gerar/:mensalidadeId — Redireciona para Checkout Pro oficial do Mercado Pago (modo Boleto)
   gerar: async (req, res) => {
-    return res.redirect('/mensalidades/' + req.params.mensalidadeId + '/checkout-pro');
+    return res.redirect('/mensalidades/' + req.params.mensalidadeId + '/checkout-pro?metodo=boleto');
   },
 
   // GET /boletos/:id — Visualiza/imprime boleto

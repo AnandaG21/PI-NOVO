@@ -90,13 +90,13 @@
           </div>
           <% } else { %>
           <div class="pay-options-group" style="margin-top:16px">
-            <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+            <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
               <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
             </button>
-            <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+            <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
               <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
             </button>
-            <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+            <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
               <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
             </button>
           </div>
@@ -117,13 +117,13 @@
         </div>
         <% } else { %>
         <div class="pay-options-group" style="margin-top:16px">
-          <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+          <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
             <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
           </button>
-          <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+          <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
             <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
           </button>
-          <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+          <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
             <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
           </button>
         </div>

@@ -186,7 +186,7 @@ const mercadoPagoService = {
    * Cria preferência do Checkout Pro do Mercado Pago
    * Permite que o usuário pague no ambiente seguro do Mercado Pago com Cartão, Pix ou Boleto.
    */
-  async criarPreferenciaCheckoutPro({ mensalidade, aluno, baseUrl }) {
+  async criarPreferenciaCheckoutPro({ mensalidade, aluno, baseUrl, metodo }) {
     const client = getClient();
     if (!client) {
       return {
@@ -221,6 +221,32 @@ const mercadoPagoService = {
         },
         external_reference: String(mensalidade.id)
       };
+
+      // Filtra o método de pagamento para abrir direto no escolhido
+      if (metodo === 'pix') {
+        body.payment_methods = {
+          excluded_payment_types: [
+            { id: 'credit_card' },
+            { id: 'debit_card' },
+            { id: 'ticket' }
+          ]
+        };
+      } else if (metodo === 'boleto') {
+        body.payment_methods = {
+          excluded_payment_types: [
+            { id: 'credit_card' },
+            { id: 'debit_card' },
+            { id: 'bank_transfer' }
+          ]
+        };
+      } else if (metodo === 'cartao') {
+        body.payment_methods = {
+          excluded_payment_types: [
+            { id: 'ticket' },
+            { id: 'bank_transfer' }
+          ]
+        };
+      }
 
       if (baseUrl && !baseUrl.includes('localhost') && !baseUrl.includes('127.0.0.1')) {
         body.notification_url = `${baseUrl}/webhook/mercadopago`;

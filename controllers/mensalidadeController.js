@@ -181,14 +181,14 @@ const mensalidadeController = {
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
-  // POST /mensalidades/:id/pix — Redireciona para o Checkout Pro oficial do Mercado Pago
+  // POST /mensalidades/:id/pix — Redireciona para o Checkout Pro oficial do Mercado Pago (modo Pix)
   gerarPix: async (req, res) => {
-    return res.redirect('/mensalidades/' + req.params.id + '/checkout-pro');
+    return res.redirect('/mensalidades/' + req.params.id + '/checkout-pro?metodo=pix');
   },
 
-  // GET /mensalidades/:id/cartao — Redireciona para o Checkout Pro oficial do Mercado Pago
+  // GET /mensalidades/:id/cartao — Redireciona para o Checkout Pro oficial do Mercado Pago (modo Cartão)
   formCartao: async (req, res) => {
-    return res.redirect('/mensalidades/' + req.params.id + '/checkout-pro');
+    return res.redirect('/mensalidades/' + req.params.id + '/checkout-pro?metodo=cartao');
   },
 
   // POST /mensalidades/:id/cartao — Processa pagamento com cartão (simulado)
@@ -320,7 +320,8 @@ const mensalidadeController = {
       const prefRes = await mercadoPagoService.criarPreferenciaCheckoutPro({
         mensalidade: mens,
         aluno: { nome: mens.aluno_nome, email: mens.aluno_email },
-        baseUrl
+        baseUrl,
+        metodo: req.query.metodo || null
       });
 
       if (!prefRes.sucesso) {

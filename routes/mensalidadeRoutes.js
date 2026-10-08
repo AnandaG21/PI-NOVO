@@ -12,9 +12,14 @@ router.get("/:id", adminAlunoOuResponsavel, c.visualizar);
 router.get("/:id/editar", apenasAdmin, c.editar);
 router.put("/:id", apenasAdmin, c.atualizar);
 
-// ─── Fluxo Digital: Pix / Boleto / Cartão (aluno, responsável ou admin) ───
+// ─── Fluxo Digital: Pix / Boleto / Cartão / Mercado Pago ───
 router.get("/:id/pagar", adminAlunoOuResponsavel, c.formPagar);
 router.post("/:id/pix", adminAlunoOuResponsavel, c.gerarPix);
+router.get("/:id/checkout-pro", adminAlunoOuResponsavel, c.checkoutPro);
+router.get("/:id/retorno-mp", adminAlunoOuResponsavel, c.retornoMp);
+router.get("/:id/verificar-status", adminAlunoOuResponsavel, c.verificarStatus);
+router.get("/:id/cartao", adminAlunoOuResponsavel, c.formCartao);
+router.post("/:id/cartao", adminAlunoOuResponsavel, c.processarCartao);
 router.post("/:id/confirmar", adminAlunoOuResponsavel, c.confirmarPagamento);
 
 // ─── Fluxo Físico: Dinheiro → Baixa Manual (somente admin) ───────────────

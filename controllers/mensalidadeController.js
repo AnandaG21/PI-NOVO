@@ -4,6 +4,7 @@ const Matricula = require('../models/matricula');
 const Aluno = require('../models/aluno');
 const db = require('../utils/db');
 const Responsavel = require('../models/responsavel');
+const mercadoPagoService = require('../services/mercadoPagoService');
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -171,11 +172,12 @@ const mensalidadeController = {
         req.session.warning = 'Esta mensalidade já está paga.';
         return res.redirect('/mensalidades/' + mens.id);
       }
-      res.render('mensalidades/pagar', { title: 'Pagar Mensalidade', mens });
+      const mpConfigured = mercadoPagoService.isConfigured();
+      res.render('mensalidades/pagar', { title: 'Pagar Mensalidade', mens, mpConfigured });
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
-  // POST /mensalidades/:id/pix — Gera código Pix simulado
+  // POST /mensalidades/:id/pix — Gera código Pix via Mercado Pago API (com fallback seguro)
   gerarPix: async (req, res) => {
     try {
       const mens = await Mensalidade.findByPk(req.params.id);
@@ -185,10 +187,124 @@ const mensalidadeController = {
         req.session.warning = 'Esta mensalidade já está paga.';
         return res.redirect('/mensalidades/' + mens.id);
       }
-      const codigoPix = gerarCodigoPix(mens);
-      await Mensalidade.update({ gateway_ref: codigoPix, metodo_pagamento: 'pix' }, { where: { id: mens.id } });
-      res.render('mensalidades/pix', { title: 'Pagar via Pix', mens, codigoPix });
-    } catch (err) { console.error(err); req.session.error = 'Erro ao gerar Pix: ' + err.message; res.redirect('/mensalidades'); }
+
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const resPix = await mercadoPagoService.gerarPix({
+        mensalidade: mens,
+        aluno: {
+          nome: mens.aluno_nome,
+          cpf: mens.aluno_cpf,
+          email: mens.aluno_email
+        },
+        payerEmail: req.session.usuario ? req.session.usuario.email : null,
+        baseUrl
+      });
+
+      await Mensalidade.update({
+        gateway_ref: resPix.paymentId,
+        pix_copia_cola: resPix.copiaECola,
+        pix_qrcode_base64: resPix.qrCodeBase64,
+        metodo_pagamento: 'pix'
+      }, { where: { id: mens.id } });
+
+      res.render('mensalidades/pix', {
+        title: 'Pagar via Pix — Mercado Pago',
+        mens,
+        codigoPix: resPix.copiaECola,
+        qrCodeBase64: resPix.qrCodeBase64,
+        ticketUrl: resPix.ticketUrl,
+        gateway: resPix.gateway,
+        mpConfigured: mercadoPagoService.isConfigured()
+      });
+    } catch (err) {
+      console.error(err);
+      req.session.error = 'Erro ao gerar Pix: ' + err.message;
+      res.redirect('/mensalidades');
+    }
+  },
+
+  // GET /mensalidades/:id/cartao — Tela de pagamento com cartão
+  formCartao: async (req, res) => {
+    try {
+      const mens = await Mensalidade.findByPk(req.params.id);
+      if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
+      if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
+      if (mens.status === 'pago') {
+        req.session.warning = 'Esta mensalidade já está paga.';
+        return res.redirect('/mensalidades/' + mens.id);
+      }
+      res.render('mensalidades/cartao', { title: 'Pagar com Cartão', mens });
+    } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
+  },
+
+  // POST /mensalidades/:id/cartao — Processa pagamento com cartão (simulado)
+  processarCartao: async (req, res) => {
+    try {
+      const mens = await Mensalidade.findByPk(req.params.id);
+      if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
+      if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
+      if (mens.status === 'pago') {
+        req.session.warning = 'Esta mensalidade já está paga.';
+        return res.redirect('/mensalidades/' + mens.id);
+      }
+
+      const { numero_cartao, nome_cartao, validade, cvv, tipo_cartao, parcelas } = req.body;
+
+      // Validações no servidor
+      const numLimpo = (numero_cartao || '').replace(/\s/g, '');
+      if (numLimpo.length < 13 || numLimpo.length > 19) {
+        req.session.error = 'Número do cartão inválido.';
+        return res.redirect('/mensalidades/' + mens.id + '/cartao');
+      }
+      if (!nome_cartao || nome_cartao.trim().length < 3) {
+        req.session.error = 'Nome do titular inválido.';
+        return res.redirect('/mensalidades/' + mens.id + '/cartao');
+      }
+      if (!validade || !/^\d{2}\/\d{2}$/.test(validade)) {
+        req.session.error = 'Data de validade inválida.';
+        return res.redirect('/mensalidades/' + mens.id + '/cartao');
+      }
+      if (!cvv || cvv.length < 3) {
+        req.session.error = 'CVV inválido.';
+        return res.redirect('/mensalidades/' + mens.id + '/cartao');
+      }
+
+      // Detectar bandeira
+      let bandeira = 'cartao';
+      if (/^4/.test(numLimpo)) bandeira = 'visa';
+      else if (/^5[1-5]/.test(numLimpo) || /^2[2-7]/.test(numLimpo)) bandeira = 'mastercard';
+      else if (/^(636|504|509|650|6516|6550)/.test(numLimpo)) bandeira = 'elo';
+
+      const metodo = tipo_cartao === 'debito' ? 'cartao_debito' : 'cartao_credito';
+      const numParcelas = tipo_cartao === 'debito' ? 1 : parseInt(parcelas) || 1;
+      const hoje = new Date().toISOString().slice(0, 10);
+      const ultimos4 = numLimpo.slice(-4);
+
+      // Gera referência da transação simulada
+      const transRef = 'TXN' + Date.now().toString(36).toUpperCase();
+
+      await Mensalidade.update({
+        status: 'pago',
+        data_pagamento: hoje,
+        valor_pago: parseFloat(mens.valor),
+        metodo_pagamento: metodo,
+        gateway_ref: transRef,
+        observacoes: `Pagamento ${metodo === 'cartao_debito' ? 'Débito' : 'Crédito'} ${bandeira.toUpperCase()} final ${ultimos4}` +
+                     (numParcelas > 1 ? ` em ${numParcelas}x` : '') +
+                     ` — Transação ${transRef} em ${hoje}`
+      }, { where: { id: mens.id } });
+
+      // Atualiza boleto vinculado, se existir
+      await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
+
+      req.session.success = `✅ Pagamento via ${metodo === 'cartao_debito' ? 'Débito' : 'Crédito'} aprovado! Cartão ${bandeira.toUpperCase()} final ${ultimos4}` +
+                            (numParcelas > 1 ? ` — ${numParcelas}x sem juros` : '');
+      res.redirect('/mensalidades/' + mens.id);
+    } catch (err) {
+      console.error(err);
+      req.session.error = 'Erro ao processar pagamento com cartão: ' + err.message;
+      res.redirect('/mensalidades/' + req.params.id + '/cartao');
+    }
   },
 
   // POST /mensalidades/:id/confirmar — Confirma pagamento digital (simula webhook)
@@ -222,6 +338,158 @@ const mensalidadeController = {
       console.error(err);
       req.session.error = 'Erro ao confirmar pagamento: ' + err.message;
       res.redirect('/mensalidades');
+    }
+  },
+
+  // GET /mensalidades/:id/checkout-pro — Checkout Pro oficial do Mercado Pago
+  checkoutPro: async (req, res) => {
+    try {
+      const mens = await Mensalidade.findByPk(req.params.id);
+      if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
+      if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
+      if (mens.status === 'pago') {
+        req.session.warning = 'Esta mensalidade já está paga.';
+        return res.redirect('/mensalidades/' + mens.id);
+      }
+
+      if (!mercadoPagoService.isConfigured()) {
+        req.session.warning = 'ℹ️ Para usar o Checkout Pro do Mercado Pago diretamente no portal, defina MP_ACCESS_TOKEN no arquivo .env. Você também pode pagar utilizando os botões de Pix, Cartão ou Boleto.';
+        return res.redirect('/mensalidades/' + mens.id + '/pagar');
+      }
+
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const prefRes = await mercadoPagoService.criarPreferenciaCheckoutPro({
+        mensalidade: mens,
+        aluno: {
+          nome: mens.aluno_nome,
+          email: mens.aluno_email
+        },
+        baseUrl
+      });
+
+      if (!prefRes.sucesso) {
+        req.session.error = prefRes.mensagem;
+        return res.redirect('/mensalidades/' + mens.id + '/pagar');
+      }
+
+      await Mensalidade.update({
+        gateway_ref: prefRes.preferenceId,
+        payment_url: prefRes.initPoint || prefRes.sandboxInitPoint
+      }, { where: { id: mens.id } });
+
+      const urlDestino = (process.env.MP_ACCESS_TOKEN || '').startsWith('TEST-') && prefRes.sandboxInitPoint
+        ? prefRes.sandboxInitPoint
+        : prefRes.initPoint;
+
+      return res.redirect(urlDestino);
+    } catch (err) {
+      console.error('Erro ao redirecionar para Checkout Pro:', err);
+      req.session.error = 'Erro ao conectar com Mercado Pago: ' + err.message;
+      res.redirect('/mensalidades/' + req.params.id + '/pagar');
+    }
+  },
+
+  // GET /mensalidades/:id/retorno-mp — Redirecionamento de retorno após pagamento no Mercado Pago
+  retornoMp: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, collection_status, payment_id } = req.query;
+      const mens = await Mensalidade.findByPk(id);
+      if (!mens) { req.session.error = 'Mensalidade não encontrada.'; return res.redirect('/mensalidades'); }
+
+      const statusAprovado = status === 'approved' || collection_status === 'approved';
+      if (statusAprovado && mens.status !== 'pago') {
+        const hoje = new Date().toISOString().slice(0, 10);
+        await Mensalidade.update({
+          status: 'pago',
+          data_pagamento: hoje,
+          valor_pago: parseFloat(mens.valor),
+          metodo_pagamento: 'mercadopago',
+          gateway_ref: payment_id ? String(payment_id) : mens.gateway_ref,
+          observacoes: `Pagamento aprovado via Mercado Pago (Ref: ${payment_id || 'Checkout'}) em ${hoje}`
+        }, { where: { id: mens.id } });
+
+        await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
+        req.session.success = '🎉 Pagamento aprovado com sucesso pelo Mercado Pago!';
+      } else if (status === 'pending') {
+        req.session.info = '⏳ Seu pagamento no Mercado Pago está sendo processado.';
+      } else {
+        req.session.warning = 'O pagamento ainda não foi concluído ou foi cancelado no Mercado Pago.';
+      }
+
+      res.redirect('/mensalidades/' + mens.id);
+    } catch (err) {
+      console.error('Erro no retorno do Mercado Pago:', err);
+      res.redirect('/mensalidades/' + req.params.id);
+    }
+  },
+
+  // GET /mensalidades/:id/verificar-status — API para checagem em tempo real (Pix / Webhook polling)
+  verificarStatus: async (req, res) => {
+    try {
+      const mens = await Mensalidade.findByPk(req.params.id);
+      if (!mens) return res.status(404).json({ error: 'Mensalidade não encontrada' });
+
+      if (mens.status === 'pago') {
+        return res.json({ pago: true, status: 'pago', redirect: '/mensalidades/' + mens.id });
+      }
+
+      // Se tiver ID de pagamento no Mercado Pago, consulta na API do MP
+      if (mens.gateway_ref && !String(mens.gateway_ref).startsWith('MP-SIM-') && !String(mens.gateway_ref).startsWith('TXN')) {
+        const mpData = await mercadoPagoService.consultarPagamento(mens.gateway_ref);
+        if (mpData && mpData.status === 'approved') {
+          const hoje = new Date().toISOString().slice(0, 10);
+          await Mensalidade.update({
+            status: 'pago',
+            data_pagamento: hoje,
+            valor_pago: parseFloat(mens.valor),
+            metodo_pagamento: mpData.payment_method_id || 'pix',
+            observacoes: `Aprovado via Mercado Pago API em ${hoje}`
+          }, { where: { id: mens.id } });
+
+          await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
+          return res.json({ pago: true, status: 'pago', redirect: '/mensalidades/' + mens.id });
+        }
+      }
+
+      return res.json({ pago: false, status: mens.status });
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  },
+
+  // POST /webhook/mercadopago — Webhook oficial para notificações IPN
+  webhookMp: async (req, res) => {
+    try {
+      const { type, data, action } = req.body || {};
+      const paymentId = data?.id || req.query['data.id'] || req.query.id;
+
+      if ((type === 'payment' || action?.includes('payment')) && paymentId) {
+        const mpPayment = await mercadoPagoService.consultarPagamento(paymentId);
+        if (mpPayment && mpPayment.status === 'approved') {
+          const mensId = mpPayment.external_reference;
+          if (mensId) {
+            const mens = await Mensalidade.findByPk(mensId);
+            if (mens && mens.status !== 'pago') {
+              const hoje = new Date().toISOString().slice(0, 10);
+              await Mensalidade.update({
+                status: 'pago',
+                data_pagamento: hoje,
+                valor_pago: parseFloat(mens.valor),
+                metodo_pagamento: mpPayment.payment_method_id || 'mercadopago',
+                gateway_ref: String(paymentId),
+                observacoes: `Aprovado via Webhook Mercado Pago em ${hoje}`
+              }, { where: { id: mens.id } });
+              await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
+              console.log(`✅ [Webhook MP] Mensalidade #${mensId} marcada como paga!`);
+            }
+          }
+        }
+      }
+      return res.status(200).send('OK');
+    } catch (err) {
+      console.error('❌ [Webhook MP] Erro:', err.message);
+      return res.status(200).send('OK');
     }
   },
 

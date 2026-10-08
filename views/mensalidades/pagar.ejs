@@ -4,7 +4,7 @@
 
 <div class="page-header">
   <div>
-    <h1><i class="bi bi-phone" style="color:var(--primary)"></i> Pagar Mensalidade</h1>
+    <h1><i class="bi bi-wallet2" style="color:var(--primary)"></i> Pagar Mensalidade</h1>
     <p class="text-muted fs-sm">Escolha a forma de pagamento</p>
   </div>
   <a href="/mensalidades" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
@@ -39,17 +39,44 @@
     <div class="card-body">
       <p class="text-muted" style="margin-bottom:20px;font-size:13px">Selecione como deseja pagar esta mensalidade:</p>
 
-      <!-- PIX -->
+      <!-- MERCADO PAGO CHECKOUT PRO -->
+      <a href="/mensalidades/<%= mens.id %>/checkout-pro" style="text-decoration:none;display:block;margin-bottom:12px">
+        <div class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#009ee3,#007eb5);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,158,227,.28);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+          <span style="font-size:26px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;width:38px;height:38px"><i class="bi bi-handbag-fill" style="color:#009ee3;font-size:20px"></i></span>
+          <div style="text-align:left">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span>Checkout Oficial Mercado Pago</span>
+              <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Oficial</span>
+            </div>
+            <div style="font-size:12px;font-weight:400;opacity:.9">Conta MP, Cartão até 12x, Pix ou Boleto no ambiente Mercado Pago</div>
+          </div>
+          <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+        </div>
+      </a>
+
+      <!-- PIX (Mercado Pago) -->
       <form action="/mensalidades/<%= mens.id %>/pix" method="POST" style="margin-bottom:12px">
         <button type="submit" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#00c48c,#00a878);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,196,140,.25);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
           <span style="font-size:28px">📱</span>
           <div style="text-align:left">
             <div>Pagar via PIX</div>
-            <div style="font-size:12px;font-weight:400;opacity:.85">QR Code + código copia e cola</div>
+            <div style="font-size:12px;font-weight:400;opacity:.85">QR Code oficial + código copia e cola · Aprovação instantânea</div>
           </div>
           <i class="bi bi-chevron-right" style="margin-left:auto"></i>
         </button>
       </form>
+
+      <!-- CARTÃO DE CRÉDITO/DÉBITO -->
+      <a href="/mensalidades/<%= mens.id %>/cartao" style="text-decoration:none;display:block;margin-bottom:12px">
+        <div class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#6f42c1,#5a32a3);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(111,66,193,.25);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+          <span style="font-size:28px">💳</span>
+          <div style="text-align:left">
+            <div>Pagar com Cartão</div>
+            <div style="font-size:12px;font-weight:400;opacity:.85">Crédito ou débito · Parcele em até 3x sem juros</div>
+          </div>
+          <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+        </div>
+      </a>
 
       <!-- BOLETO -->
       <form action="/boletos/gerar/<%= mens.id %>" method="POST" style="margin-bottom:12px">
@@ -57,7 +84,7 @@
           <span style="font-size:28px">🏦</span>
           <div style="text-align:left">
             <div>Gerar Boleto Bancário</div>
-            <div style="font-size:12px;font-weight:400;opacity:.85">Pague em banco, lotérica ou app</div>
+            <div style="font-size:12px;font-weight:400;opacity:.85">Pague em banco, lotérica ou app · Vencimento em até 3 dias</div>
           </div>
           <i class="bi bi-chevron-right" style="margin-left:auto"></i>
         </button>
@@ -74,6 +101,15 @@
         <i class="bi bi-chevron-right" style="margin-left:auto"></i>
       </a>
       <% } %>
+
+      <!-- Segurança -->
+      <div style="margin-top:20px;text-align:center;padding:12px;background:#f8fafc;border-radius:10px">
+        <div style="display:flex;justify-content:center;gap:16px;align-items:center;font-size:12px;color:#94a3b8">
+          <span><i class="bi bi-shield-lock-fill" style="color:#22c55e"></i> SSL 256-bit</span>
+          <span><i class="bi bi-lock-fill" style="color:#22c55e"></i> Dados seguros</span>
+          <span><i class="bi bi-patch-check-fill" style="color:#22c55e"></i> Criptografado</span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

@@ -2,12 +2,12 @@ const db = require('../utils/db');
 
 class Boleto {
   static async create(data) {
-    const { mensalidade_id, aluno_id, codigo, valor, vencimento, descricao, status = 'aberto' } = data;
+    const { mensalidade_id, aluno_id, codigo, valor, vencimento, descricao, pdf_url, gateway_ref, status = 'aberto' } = data;
     const sql = `
-      INSERT INTO boletos (mensalidade_id, aluno_id, codigo, valor, vencimento, descricao, status)
-      VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id
+      INSERT INTO boletos (mensalidade_id, aluno_id, codigo, valor, vencimento, descricao, pdf_url, gateway_ref, status)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id
     `;
-    const [rows] = await db.query(sql, [mensalidade_id, aluno_id, codigo, valor, vencimento, descricao||null, status]);
+    const [rows] = await db.query(sql, [mensalidade_id, aluno_id, codigo, valor, vencimento, descricao||null, pdf_url||null, gateway_ref||null, status]);
     return { ...data, id: rows[0].id };
   }
 
@@ -54,7 +54,7 @@ class Boleto {
   }
 
   static async update(data, options) {
-    const allowed = ['status'];
+    const allowed = ['status', 'pdf_url', 'gateway_ref'];
     const fields = []; const params = [];
     for (const k of allowed) {
       if (data[k] !== undefined) { params.push(data[k]); fields.push(`${k} = $${params.length}`); }

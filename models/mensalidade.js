@@ -42,6 +42,8 @@ class Mensalidade {
   static async findByPk(id) {
     const [rows] = await db.query(`
       SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra, a.email as aluno_email,
+             a.cpf as aluno_cpf, a.endereco as aluno_endereco, a.numero as aluno_numero,
+             a.bairro as aluno_bairro, a.cidade as aluno_cidade, a.estado as aluno_estado, a.cep as aluno_cep,
              mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome
       FROM mensalidades ms
       INNER JOIN alunos a ON ms.aluno_id = a.id
@@ -54,7 +56,11 @@ class Mensalidade {
   }
 
   static async update(data, options) {
-    const allowed = ['data_pagamento','valor_pago','metodo_pagamento','status','observacoes','vencimento','valor','gateway_ref'];
+    const allowed = [
+      'data_pagamento', 'valor_pago', 'metodo_pagamento', 'status',
+      'observacoes', 'vencimento', 'valor', 'gateway_ref',
+      'pix_copia_cola', 'pix_qrcode_base64', 'payment_url'
+    ];
     const fields = []; const params = [];
     for (const k of allowed) {
       if (data[k] !== undefined) { params.push(data[k]); fields.push(`${k} = $${params.length}`); }

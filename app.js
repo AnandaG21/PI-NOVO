@@ -80,6 +80,9 @@ app.use((req, res, next) => {
 // Portal público da Escola de Música
 app.use('/', siteRoutes);
 
+// Webhook oficial Mercado Pago (público, chamado pelo Mercado Pago)
+app.post('/webhook/mercadopago', require('./controllers/mensalidadeController').webhookMp);
+
 // Acesso ao sistema acadêmico
 app.use('/', authRoutes);
 app.use('/dashboard', authMiddleware.verificarAutenticacao, dashboardRoutes);

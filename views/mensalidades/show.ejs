@@ -58,6 +58,9 @@
             <span>
               <% if(mens.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:700"><i class="bi bi-qr-code"></i> PIX</span>
               <% }else if(mens.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:700"><i class="bi bi-upc-scan"></i> Boleto</span>
+              <% }else if(mens.metodo_pagamento==='cartao_credito'){ %><span style="color:#6f42c1;font-weight:700"><i class="bi bi-credit-card"></i> Cartão de Crédito</span>
+              <% }else if(mens.metodo_pagamento==='cartao_debito'){ %><span style="color:#6f42c1;font-weight:700"><i class="bi bi-credit-card-2-back"></i> Cartão de Débito</span>
+              <% }else if(mens.metodo_pagamento && mens.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:700"><i class="bi bi-credit-card"></i> Cartão</span>
               <% }else if(mens.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:700"><i class="bi bi-cash"></i> Dinheiro (Baixa Manual)</span>
               <% }else if(mens.metodo_pagamento){ %><%= mens.metodo_pagamento %>
               <% }else{ %>—<% } %>

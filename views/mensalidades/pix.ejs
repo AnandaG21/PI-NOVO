@@ -55,77 +55,95 @@
 
   <!-- Painel direito: QR Code + confirmação -->
   <div>
-    <!-- QR Code simulado -->
+    <!-- QR Code -->
     <div class="card mb-3" style="text-align:center">
-      <div class="card-header"><h5><i class="bi bi-qr-code"></i> QR Code PIX</h5></div>
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+        <h5 style="margin:0"><i class="bi bi-qr-code"></i> QR Code PIX</h5>
+        <span class="badge" style="background:#009ee3;color:#fff;font-size:11px"><i class="bi bi-shield-check"></i> Mercado Pago</span>
+      </div>
       <div class="card-body">
         <div style="display:inline-block;padding:16px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;margin-bottom:12px">
-          <!-- SVG QR Code simulado (padrão visual) -->
-          <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
-            <rect width="180" height="180" fill="white"/>
-            <!-- Cantos QR -->
-            <rect x="10" y="10" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
-            <rect x="17" y="17" width="36" height="36" fill="#1a1a2e"/>
-            <rect x="120" y="10" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
-            <rect x="127" y="17" width="36" height="36" fill="#1a1a2e"/>
-            <rect x="10" y="120" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
-            <rect x="17" y="127" width="36" height="36" fill="#1a1a2e"/>
-            <!-- Módulos centrais simulados -->
-            <rect x="70" y="10" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="80" y="10" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="90" y="10" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="70" y="18" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="90" y="18" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="80" y="26" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="70" y="34" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="80" y="34" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="90" y="34" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="70" y="42" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="90" y="42" width="6" height="6" fill="#1a1a2e"/>
-            <!-- Centro -->
-            <rect x="66" y="66" width="48" height="48" rx="4" fill="#00c48c" opacity=".15"/>
-            <text x="90" y="97" text-anchor="middle" font-size="22" font-family="sans-serif">🎵</text>
-            <!-- Módulos extras -->
-            <rect x="10" y="70" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="18" y="70" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="10" y="78" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="18" y="86" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="10" y="86" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="18" y="78" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="130" y="70" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="138" y="70" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="146" y="78" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="130" y="86" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="138" y="86" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="146" y="70" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="120" y="80" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="120" y="88" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="70" y="120" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="78" y="128" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="86" y="120" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="94" y="128" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="102" y="120" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="110" y="120" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="118" y="128" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="70" y="136" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="86" y="136" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="102" y="136" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="118" y="136" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="70" y="144" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="78" y="144" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="86" y="144" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="110" y="144" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="118" y="144" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="94" y="152" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="102" y="152" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="110" y="152" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="70" y="160" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="86" y="160" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="102" y="160" width="6" height="6" fill="#1a1a2e"/>
-            <rect x="118" y="160" width="6" height="6" fill="#1a1a2e"/>
-          </svg>
+          <% if (typeof qrCodeBase64 !== 'undefined' && qrCodeBase64) { %>
+            <img src="data:image/png;base64,<%= qrCodeBase64 %>" alt="QR Code Pix Oficial Mercado Pago" style="width:200px;height:200px;display:block;margin:0 auto">
+          <% } else { %>
+            <!-- SVG QR Code padrão/demonstração -->
+            <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="180" height="180" fill="white"/>
+              <!-- Cantos QR -->
+              <rect x="10" y="10" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+              <rect x="17" y="17" width="36" height="36" fill="#1a1a2e"/>
+              <rect x="120" y="10" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+              <rect x="127" y="17" width="36" height="36" fill="#1a1a2e"/>
+              <rect x="10" y="120" width="50" height="50" fill="none" stroke="#1a1a2e" stroke-width="5"/>
+              <rect x="17" y="127" width="36" height="36" fill="#1a1a2e"/>
+              <!-- Módulos centrais -->
+              <rect x="70" y="10" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="80" y="10" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="90" y="10" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="70" y="18" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="90" y="18" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="80" y="26" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="70" y="34" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="80" y="34" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="90" y="34" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="70" y="42" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="90" y="42" width="6" height="6" fill="#1a1a2e"/>
+              <!-- Centro -->
+              <rect x="66" y="66" width="48" height="48" rx="4" fill="#00c48c" opacity=".15"/>
+              <text x="90" y="97" text-anchor="middle" font-size="22" font-family="sans-serif">🎵</text>
+              <!-- Módulos extras -->
+              <rect x="10" y="70" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="18" y="70" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="10" y="78" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="18" y="86" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="10" y="86" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="18" y="78" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="130" y="70" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="138" y="70" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="146" y="78" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="130" y="86" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="138" y="86" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="146" y="70" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="120" y="80" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="120" y="88" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="70" y="120" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="78" y="128" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="86" y="120" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="94" y="128" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="102" y="120" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="110" y="120" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="118" y="128" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="70" y="136" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="86" y="136" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="102" y="136" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="118" y="136" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="70" y="144" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="78" y="144" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="86" y="144" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="110" y="144" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="118" y="144" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="94" y="152" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="102" y="152" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="110" y="152" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="70" y="160" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="86" y="160" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="102" y="160" width="6" height="6" fill="#1a1a2e"/>
+              <rect x="118" y="160" width="6" height="6" fill="#1a1a2e"/>
+            </svg>
+          <% } %>
         </div>
-        <p style="font-size:12px;color:#64748b">Use o app do seu banco para escanear</p>
+        <p style="font-size:12px;color:#64748b;margin-bottom:6px">Abra o app do seu banco ou Mercado Pago e aponte a câmera</p>
+        <div id="status-live" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#00a878;background:#f0fdf9;padding:4px 10px;border-radius:20px;font-weight:600">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#00c48c;animation:pulse 1.5s infinite"></span>
+          Aguardando confirmação em tempo real...
+        </div>
+        <% if (typeof ticketUrl !== 'undefined' && ticketUrl) { %>
+          <div style="margin-top:10px">
+            <a href="<%= ticketUrl %>" target="_blank" class="btn btn-sm btn-outline-primary" style="font-size:12px">
+              <i class="bi bi-box-arrow-up-right"></i> Abrir comprovante oficial Mercado Pago
+            </a>
+          </div>
+        <% } %>
       </div>
     </div>
 
@@ -133,19 +151,27 @@
     <div class="card" style="border:2px solid #00c48c">
       <div class="card-body" style="text-align:center;padding:24px">
         <div style="font-size:13px;color:#64748b;margin-bottom:6px">Já realizou o pagamento?</div>
-        <p style="font-size:13px;color:#64748b;margin-bottom:20px">Após efetuar o Pix, clique abaixo para confirmar o recebimento.</p>
+        <p style="font-size:13px;color:#64748b;margin-bottom:20px">O sistema verifica automaticamente via API, ou você pode confirmar manualmente abaixo.</p>
         <form action="/mensalidades/<%= mens.id %>/confirmar" method="POST">
           <input type="hidden" name="metodo" value="pix">
           <button type="submit" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#00c48c,#00a878);color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,196,140,.35)" onclick="return confirm('Confirmar que o pagamento Pix foi realizado?')">
             <i class="bi bi-check-circle-fill"></i> Confirmar Pagamento PIX
           </button>
         </form>
-        <p style="font-size:11px;color:#94a3b8;margin-top:12px">O pagamento será confirmado automaticamente</p>
+        <p style="font-size:11px;color:#94a3b8;margin-top:12px">Notificação instantânea sincronizada com o Mercado Pago</p>
       </div>
     </div>
   </div>
 
 </div>
+
+<style>
+@keyframes pulse {
+  0% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.7; }
+}
+</style>
 
 <script>
 function copiarPix() {
@@ -159,6 +185,31 @@ function copiarPix() {
     document.getElementById('copy-msg').style.display = 'none';
   }, 3000);
 }
+
+// Checagem automática a cada 3 segundos via API
+const mensId = '<%= mens.id %>';
+const pollInterval = setInterval(async () => {
+  try {
+    const res = await fetch('/mensalidades/' + mensId + '/verificar-status');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.pago) {
+        clearInterval(pollInterval);
+        const liveEl = document.getElementById('status-live');
+        if (liveEl) {
+          liveEl.innerHTML = '✅ Pagamento confirmado! Redirecionando...';
+          liveEl.style.background = '#dcfce7';
+          liveEl.style.color = '#15803d';
+        }
+        setTimeout(() => {
+          window.location.href = data.redirect || ('/mensalidades/' + mensId);
+        }, 1200);
+      }
+    }
+  } catch (err) {
+    // Silencioso em caso de falha transitória de rede
+  }
+}, 3000);
 </script>
 
 <%- include('../partials/footer') %>

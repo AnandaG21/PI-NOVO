@@ -2,6 +2,7 @@ const Boleto = require('../models/boleto');
 const Mensalidade = require('../models/mensalidade');
 const db = require('../utils/db');
 const Responsavel = require('../models/responsavel');
+const mercadoPagoService = require('../services/mercadoPagoService');
 
 const boletoController = {
 
@@ -37,7 +38,7 @@ const boletoController = {
     }
   },
 
-  // POST /boletos/gerar/:mensalidadeId — Gera boleto a partir de mensalidade
+  // POST /boletos/gerar/:mensalidadeId — Gera boleto a partir de mensalidade (com suporte a Mercado Pago)
   gerar: async (req, res) => {
     try {
       const mensId = req.params.mensalidadeId;
@@ -58,7 +59,25 @@ const boletoController = {
         return res.redirect('/boletos/' + existing[0].id);
       }
 
-      const codigo = Boleto.gerarCodigo(mensId, mens.aluno_id);
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const resBoleto = await mercadoPagoService.gerarBoleto({
+        mensalidade: mens,
+        aluno: {
+          nome: mens.aluno_nome,
+          cpf: mens.aluno_cpf,
+          email: mens.aluno_email,
+          endereco: mens.aluno_endereco,
+          numero: mens.aluno_numero,
+          bairro: mens.aluno_bairro,
+          cidade: mens.aluno_cidade,
+          estado: mens.aluno_estado,
+          cep: mens.aluno_cep
+        },
+        payerEmail: req.session.usuario ? req.session.usuario.email : null,
+        baseUrl
+      });
+
+      const codigo = resBoleto.codigoBarras || Boleto.gerarCodigo(mensId, mens.aluno_id);
       const mesesNomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
       const descricao = `Mensalidade ${mesesNomes[mens.mes_referencia-1]}/${mens.ano_referencia} — ${mens.turma_nome || 'Turma'}`;
 
@@ -68,10 +87,19 @@ const boletoController = {
         codigo,
         valor: mens.valor,
         vencimento: mens.vencimento,
-        descricao
+        descricao,
+        pdf_url: resBoleto.pdfUrl,
+        gateway_ref: resBoleto.paymentId
       });
 
-      req.session.success = 'Boleto gerado com sucesso!';
+      await Mensalidade.update({
+        metodo_pagamento: 'boleto',
+        gateway_ref: resBoleto.paymentId || mens.gateway_ref
+      }, { where: { id: mensId } });
+
+      req.session.success = resBoleto.pdfUrl 
+        ? '✅ Boleto bancário emitido via Mercado Pago com sucesso!'
+        : '✅ Boleto bancário gerado com sucesso!';
       res.redirect('/boletos/' + boleto.id);
     } catch (err) {
       console.error(err);

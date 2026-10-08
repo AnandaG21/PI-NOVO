@@ -268,6 +268,10 @@ CREATE TABLE mensalidades (
   metodo_pagamento VARCHAR(30),
   status           VARCHAR(20) DEFAULT 'pendente' CHECK (status IN ('pendente', 'pago', 'vencido', 'cancelado')),
   observacoes      TEXT,
+  gateway_ref      VARCHAR(255),
+  pix_copia_cola   TEXT,
+  pix_qrcode_base64 TEXT,
+  payment_url      TEXT,
   created_at       TIMESTAMP DEFAULT NOW(),
   updated_at       TIMESTAMP DEFAULT NOW(),
   UNIQUE (matricula_id, mes_referencia, ano_referencia)
@@ -284,6 +288,8 @@ CREATE TABLE boletos (
   valor          NUMERIC(10,2) NOT NULL,
   vencimento     DATE NOT NULL,
   descricao      TEXT,
+  pdf_url        TEXT,
+  gateway_ref    VARCHAR(255),
   status         VARCHAR(20) DEFAULT 'aberto' CHECK (status IN ('aberto', 'pago', 'vencido', 'cancelado')),
   created_at     TIMESTAMP DEFAULT NOW()
 );

@@ -38,74 +38,9 @@ const boletoController = {
     }
   },
 
-  // POST /boletos/gerar/:mensalidadeId — Gera boleto a partir de mensalidade (com suporte a Mercado Pago)
+  // POST /boletos/gerar/:mensalidadeId — Redireciona para Checkout Pro oficial do Mercado Pago
   gerar: async (req, res) => {
-    try {
-      const mensId = req.params.mensalidadeId;
-      const mens = await Mensalidade.findByPk(mensId);
-      if (!mens) { req.session.error = 'Mensalidade não encontrada.'; return res.redirect('/mensalidades'); }
-      const perfil = req.session.usuario.perfil;
-      const semAcesso = (perfil === 'aluno' && Number(mens.aluno_id) !== Number(req.session.aluno_id))
-        || (perfil === 'responsavel' && !await Responsavel.podeAcessarAluno(req.session.usuario.id, mens.aluno_id));
-      if (semAcesso) {
-        req.session.error = 'Acesso negado.';
-        return res.redirect('/mensalidades');
-      }
-
-      // Verifica se já existe boleto para esta mensalidade
-      const [existing] = await db.query('SELECT id FROM boletos WHERE mensalidade_id = $1', [mensId]);
-      if (existing.length > 0) {
-        req.session.warning = 'Boleto já gerado para esta mensalidade.';
-        return res.redirect('/boletos/' + existing[0].id);
-      }
-
-      const baseUrl = `${req.protocol}://${req.get('host')}`;
-      const resBoleto = await mercadoPagoService.gerarBoleto({
-        mensalidade: mens,
-        aluno: {
-          nome: mens.aluno_nome,
-          cpf: mens.aluno_cpf,
-          email: mens.aluno_email,
-          endereco: mens.aluno_endereco,
-          numero: mens.aluno_numero,
-          bairro: mens.aluno_bairro,
-          cidade: mens.aluno_cidade,
-          estado: mens.aluno_estado,
-          cep: mens.aluno_cep
-        },
-        payerEmail: req.session.usuario ? req.session.usuario.email : null,
-        baseUrl
-      });
-
-      const codigo = resBoleto.codigoBarras || Boleto.gerarCodigo(mensId, mens.aluno_id);
-      const mesesNomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-      const descricao = `Mensalidade ${mesesNomes[mens.mes_referencia-1]}/${mens.ano_referencia} — ${mens.turma_nome || 'Turma'}`;
-
-      const boleto = await Boleto.create({
-        mensalidade_id: mensId,
-        aluno_id: mens.aluno_id,
-        codigo,
-        valor: mens.valor,
-        vencimento: mens.vencimento,
-        descricao,
-        pdf_url: resBoleto.pdfUrl,
-        gateway_ref: resBoleto.paymentId
-      });
-
-      await Mensalidade.update({
-        metodo_pagamento: 'boleto',
-        gateway_ref: resBoleto.paymentId || mens.gateway_ref
-      }, { where: { id: mensId } });
-
-      req.session.success = resBoleto.pdfUrl 
-        ? '✅ Boleto bancário emitido via Mercado Pago com sucesso!'
-        : '✅ Boleto bancário gerado com sucesso!';
-      res.redirect('/boletos/' + boleto.id);
-    } catch (err) {
-      console.error(err);
-      req.session.error = 'Erro ao gerar boleto: ' + err.message;
-      res.redirect('/mensalidades');
-    }
+    return res.redirect('/mensalidades/' + req.params.mensalidadeId + '/checkout-pro');
   },
 
   // GET /boletos/:id — Visualiza/imprime boleto

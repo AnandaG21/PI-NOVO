@@ -219,11 +219,11 @@ const mercadoPagoService = {
           failure: `${baseUrl}/mensalidades/${mensalidade.id}/retorno-mp?status=failure`,
           pending: `${baseUrl}/mensalidades/${mensalidade.id}/retorno-mp?status=pending`
         },
-        auto_return: 'approved',
         external_reference: String(mensalidade.id)
       };
 
-      if (baseUrl && !baseUrl.includes('localhost')) {
+      if (baseUrl && !baseUrl.includes('localhost') && !baseUrl.includes('127.0.0.1')) {
+        body.auto_return = 'approved';
         body.notification_url = `${baseUrl}/webhook/mercadopago`;
       }
 

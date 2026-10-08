@@ -39,47 +39,49 @@
     <div class="card-body">
       <p class="text-muted" style="margin-bottom:20px;font-size:13px">Selecione como deseja pagar esta mensalidade:</p>
 
-      <!-- CARTÃO / PIX / BOLETO via Mercado Pago (abre modal) -->
-      <button id="btn-mp-checkout" onclick="abrirCheckoutMP()" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#009ee3,#007eb5);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,158,227,.28);transition:all .2s;margin-bottom:12px" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-        <span style="font-size:26px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;width:38px;height:38px"><i class="bi bi-handbag-fill" style="color:#009ee3;font-size:20px"></i></span>
+      <!-- CARTÃO via Mercado Pago (abre modal) -->
+      <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#009ee3,#007eb5);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,158,227,.28);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        <span style="font-size:24px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;width:38px;height:38px"><i class="bi bi-credit-card-2-front" style="color:#009ee3;font-size:20px"></i></span>
         <div style="text-align:left">
           <div style="display:flex;align-items:center;gap:6px">
-            <span>Pagar com Mercado Pago</span>
-            <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Oficial</span>
+            <span>Pagar com Cartão (Crédito / Débito)</span>
+            <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Mercado Pago</span>
           </div>
-          <div style="font-size:12px;font-weight:400;opacity:.9">Cartão, Pix, Boleto, Conta MP — ambiente seguro Mercado Pago</div>
+          <div style="font-size:12px;font-weight:400;opacity:.9">Até 12x no cartão · Aprovação imediata</div>
         </div>
         <i class="bi bi-chevron-right" style="margin-left:auto"></i>
       </button>
 
-      <!-- PIX direto (via nossa API) -->
-      <form action="/mensalidades/<%= mens.id %>/pix" method="POST" style="margin-bottom:12px">
-        <button type="submit" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#00c48c,#00a878);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,196,140,.25);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-          <span style="font-size:28px">📱</span>
-          <div style="text-align:left">
-            <div>Pagar via PIX</div>
-            <div style="font-size:12px;font-weight:400;opacity:.85">QR Code + código copia e cola · Aprovação instantânea</div>
+      <!-- PIX via Mercado Pago (abre modal) -->
+      <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#00c48c,#00a878);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,196,140,.25);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        <span style="font-size:26px">📱</span>
+        <div style="text-align:left">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>Pagar via PIX</span>
+            <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Mercado Pago</span>
           </div>
-          <i class="bi bi-chevron-right" style="margin-left:auto"></i>
-        </button>
-      </form>
+          <div style="font-size:12px;font-weight:400;opacity:.85">QR Code oficial · Aprovação instantânea</div>
+        </div>
+        <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+      </button>
 
-      <!-- BOLETO -->
-      <form action="/boletos/gerar/<%= mens.id %>" method="POST" style="margin-bottom:12px">
-        <button type="submit" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#6c757d,#495057);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(108,117,125,.25);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-          <span style="font-size:28px">🏦</span>
-          <div style="text-align:left">
-            <div>Gerar Boleto Bancário</div>
-            <div style="font-size:12px;font-weight:400;opacity:.85">Pague em banco, lotérica ou app · Vencimento em até 3 dias</div>
+      <!-- BOLETO via Mercado Pago (abre modal) -->
+      <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>')" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#475569,#334155);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(71,85,105,.25);transition:all .2s;margin-bottom:12px;cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        <span style="font-size:26px">🏦</span>
+        <div style="text-align:left">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span>Gerar Boleto Bancário</span>
+            <span style="background:rgba(255,255,255,.2);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600">Mercado Pago</span>
           </div>
-          <i class="bi bi-chevron-right" style="margin-left:auto"></i>
-        </button>
-      </form>
+          <div style="font-size:12px;font-weight:400;opacity:.85">Pague em qualquer banco, lotérica ou app</div>
+        </div>
+        <i class="bi bi-chevron-right" style="margin-left:auto"></i>
+      </button>
 
       <!-- DINHEIRO: apenas admin -->
       <% if (isAdmin) { %>
       <a href="/mensalidades/<%= mens.id %>/baixa-manual" class="btn btn-lg" style="width:100%;background:linear-gradient(135deg,#28a745,#1e7e34);color:#fff;border:none;padding:16px;display:flex;align-items:center;gap:14px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(40,167,69,.25);transition:all .2s;text-decoration:none;margin-bottom:12px" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-        <span style="font-size:28px">💵</span>
+        <span style="font-size:26px">💵</span>
         <div style="text-align:left">
           <div>Registrar Pagamento em Dinheiro</div>
           <div style="font-size:12px;font-weight:400;opacity:.85">Baixa manual — exclusivo para administradores</div>
@@ -99,80 +101,6 @@
     </div>
   </div>
 </div>
-
-<!-- Container onde o Checkout Bricks do Mercado Pago é renderizado -->
-<div id="mp-checkout-container" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;border-radius:20px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.3)">
-    <button onclick="fecharCheckoutMP()" style="position:absolute;top:14px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:#64748b;z-index:1">✕</button>
-    <div id="mp-checkout-brick" style="padding:8px"></div>
-    <div id="mp-loading" style="text-align:center;padding:40px">
-      <div style="width:48px;height:48px;border:4px solid #e2e8f0;border-top-color:#009ee3;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px"></div>
-      <p style="color:#64748b;font-size:14px">Carregando checkout seguro...</p>
-    </div>
-  </div>
-</div>
-
-<style>
-  @keyframes spin { to { transform:rotate(360deg); } }
-</style>
-
-<!-- SDK do Mercado Pago -->
-<script src="https://sdk.mercadopago.com/js/v2"></script>
-<script>
-const mensId = '<%= mens.id %>';
-let mpInstance = null;
-let brickController = null;
-
-async function abrirCheckoutMP() {
-  // Mostra o container
-  const container = document.getElementById('mp-checkout-container');
-  container.style.display = 'flex';
-
-  // Se já inicializado, apenas mostra
-  if (brickController) return;
-
-  try {
-    // Busca preferenceId + publicKey do backend
-    const res = await fetch(`/mensalidades/${mensId}/checkout-pro?json=1`);
-    const data = await res.json();
-
-    if (data.erro) {
-      fecharCheckoutMP();
-      alert('Erro ao carregar checkout: ' + data.erro);
-      return;
-    }
-
-    // Inicializa o SDK do Mercado Pago
-    mpInstance = new MercadoPago(data.publicKey);
-
-    // Esconde o loading
-    document.getElementById('mp-loading').style.display = 'none';
-
-    // Abre o Checkout Pro como modal usando o método preferido do SDK v2
-    brickController = mpInstance.checkout({
-      preference: { id: data.preferenceId },
-      render: {
-        container: '#mp-checkout-brick',
-        label: 'Pagar com Mercado Pago'
-      }
-    });
-
-  } catch (err) {
-    fecharCheckoutMP();
-    alert('Erro ao conectar com Mercado Pago. Tente novamente.');
-    console.error(err);
-  }
-}
-
-function fecharCheckoutMP() {
-  document.getElementById('mp-checkout-container').style.display = 'none';
-}
-
-// Fecha ao clicar no fundo
-document.getElementById('mp-checkout-container').addEventListener('click', function(e) {
-  if (e.target === this) fecharCheckoutMP();
-});
-</script>
 
 <%- include('../partials/footer') %>
 

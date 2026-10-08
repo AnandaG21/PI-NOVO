@@ -181,64 +181,14 @@ const mensalidadeController = {
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
-  // POST /mensalidades/:id/pix — Gera código Pix via Mercado Pago API (com fallback seguro)
+  // POST /mensalidades/:id/pix — Redireciona para o Checkout Pro oficial do Mercado Pago
   gerarPix: async (req, res) => {
-    try {
-      const mens = await Mensalidade.findByPk(req.params.id);
-      if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
-      if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
-      if (mens.status === 'pago') {
-        req.session.warning = 'Esta mensalidade já está paga.';
-        return res.redirect('/mensalidades/' + mens.id);
-      }
-
-      const baseUrl = `${req.protocol}://${req.get('host')}`;
-      const resPix = await mercadoPagoService.gerarPix({
-        mensalidade: mens,
-        aluno: {
-          nome: mens.aluno_nome,
-          cpf: mens.aluno_cpf,
-          email: mens.aluno_email
-        },
-        payerEmail: req.session.usuario ? req.session.usuario.email : null,
-        baseUrl
-      });
-
-      await Mensalidade.update({
-        gateway_ref: resPix.paymentId,
-        pix_copia_cola: resPix.copiaECola,
-        pix_qrcode_base64: resPix.qrCodeBase64,
-        metodo_pagamento: 'pix'
-      }, { where: { id: mens.id } });
-
-      res.render('mensalidades/pix', {
-        title: 'Pagar via Pix — Mercado Pago',
-        mens,
-        codigoPix: resPix.copiaECola,
-        qrCodeBase64: resPix.qrCodeBase64,
-        ticketUrl: resPix.ticketUrl,
-        gateway: resPix.gateway,
-        mpConfigured: mercadoPagoService.isConfigured()
-      });
-    } catch (err) {
-      console.error(err);
-      req.session.error = 'Erro ao gerar Pix: ' + err.message;
-      res.redirect('/mensalidades');
-    }
+    return res.redirect('/mensalidades/' + req.params.id + '/checkout-pro');
   },
 
-  // GET /mensalidades/:id/cartao — Tela de pagamento com cartão
+  // GET /mensalidades/:id/cartao — Redireciona para o Checkout Pro oficial do Mercado Pago
   formCartao: async (req, res) => {
-    try {
-      const mens = await Mensalidade.findByPk(req.params.id);
-      if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
-      if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
-      if (mens.status === 'pago') {
-        req.session.warning = 'Esta mensalidade já está paga.';
-        return res.redirect('/mensalidades/' + mens.id);
-      }
-      res.render('mensalidades/cartao', { title: 'Pagar com Cartão', mens });
-    } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
+    return res.redirect('/mensalidades/' + req.params.id + '/checkout-pro');
   },
 
   // POST /mensalidades/:id/cartao — Processa pagamento com cartão (simulado)
@@ -387,6 +337,8 @@ const mensalidadeController = {
         return res.json({
           preferenceId: prefRes.preferenceId,
           publicKey: mercadoPagoService.getPublicKey(),
+          initPoint: prefRes.initPoint,
+          sandboxInitPoint: prefRes.sandboxInitPoint,
           sandboxMode: (process.env.MP_ACCESS_TOKEN || '').startsWith('TEST-')
         });
       }

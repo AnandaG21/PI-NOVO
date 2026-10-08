@@ -14,5 +14,79 @@
   atualizarRelogio();
   setInterval(atualizarRelogio, 60000);
 </script>
+
+<!-- SDK oficial do Mercado Pago v2 -->
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script>
+let mpCarregando = false;
+
+async function abrirCheckoutMP(mensId) {
+  if (!mensId) return;
+  if (mpCarregando) return;
+  mpCarregando = true;
+
+  let overlay = document.getElementById('mp-loading-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'mp-loading-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(3px);z-index:99999;display:flex;align-items:center;justify-content:center;color:#1e293b;font-family:inherit;';
+    overlay.innerHTML = `
+      <div style="background:#fff;padding:26px 32px;border-radius:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.3);max-width:340px;width:90%">
+        <div style="width:42px;height:42px;border:4px solid #e2e8f0;border-top-color:#009ee3;border-radius:50%;animation:mpSpin 0.9s linear infinite;margin:0 auto 14px"></div>
+        <div style="font-weight:700;font-size:16px;color:#0f172a;margin-bottom:6px">Mercado Pago</div>
+        <div style="font-size:13px;color:#64748b">Abrindo opções de pagamento (Pix, Cartão, Boleto)...</div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  } else {
+    overlay.style.display = 'flex';
+  }
+
+  try {
+    const res = await fetch('/mensalidades/' + mensId + '/checkout-pro?json=1');
+    const data = await res.json();
+
+    if (data.erro) {
+      if (overlay) overlay.style.display = 'none';
+      mpCarregando = false;
+      if (data.erro === 'already_paid') {
+        alert('Esta mensalidade já está paga!');
+        window.location.reload();
+      } else {
+        alert('Erro ao carregar checkout: ' + (data.erro || 'Tente novamente.'));
+      }
+      return;
+    }
+
+    if (!data.publicKey || !data.preferenceId) {
+      if (data.initPoint) {
+        window.location.href = data.initPoint;
+        return;
+      }
+      throw new Error('Dados de pagamento não retornados.');
+    }
+
+    const mp = new MercadoPago(data.publicKey, { locale: 'pt-BR' });
+    mp.checkout({
+      preference: { id: data.preferenceId },
+      autoOpen: true
+    });
+
+    setTimeout(() => {
+      if (overlay) overlay.style.display = 'none';
+      mpCarregando = false;
+    }, 2000);
+
+  } catch (err) {
+    console.error('Erro ao abrir checkout MP:', err);
+    if (overlay) overlay.style.display = 'none';
+    mpCarregando = false;
+    window.location.href = '/mensalidades/' + mensId + '/checkout-pro';
+  }
+}
+</script>
+<style>
+@keyframes mpSpin { to { transform: rotate(360deg); } }
+</style>
 </body>
 </html>

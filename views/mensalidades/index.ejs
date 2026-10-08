@@ -160,19 +160,15 @@
               <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
             <% } else { %>
               <div class="pay-options-group">
-                <form action="/mensalidades/<%= m.id %>/pix" method="POST" style="margin:0;display:inline">
-                  <button type="submit" class="pay-btn-opt" title="Pagar com Pix">
-                    <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
-                  </button>
-                </form>
-                <a href="/mensalidades/<%= m.id %>/cartao" class="pay-btn-opt" title="Pagar com Cartão">
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+                  <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
+                </button>
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
                   <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
-                </a>
-                <form action="/boletos/gerar/<%= m.id %>" method="POST" style="margin:0;display:inline">
-                  <button type="submit" class="pay-btn-opt" title="Gerar Boleto Bancário">
-                    <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
-                  </button>
-                </form>
+                </button>
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+                  <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
+                </button>
               </div>
             <% } %>
           <% } else { %>

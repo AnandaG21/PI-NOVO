@@ -329,10 +329,14 @@ const mensalidadeController = {
         return res.redirect('/mensalidades/' + mens.id + '/pagar');
       }
 
-      await Mensalidade.update({
-        gateway_ref: prefRes.preferenceId,
-        payment_url: prefRes.initPoint || prefRes.sandboxInitPoint
-      }, { where: { id: mens.id } });
+      try {
+        await Mensalidade.update({
+          gateway_ref: prefRes.preferenceId,
+          payment_url: prefRes.initPoint || prefRes.sandboxInitPoint
+        }, { where: { id: mens.id } });
+      } catch (dbErr) {
+        console.warn('⚠️ Não foi possível salvar gateway_ref na mensalidade:', dbErr.message);
+      }
 
       // Modo AJAX → retorna JSON para o frontend abrir o modal do MP
       if (req.query.json) {

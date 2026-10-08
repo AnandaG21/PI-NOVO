@@ -44,11 +44,24 @@ const db = {
 
   pool,
 
-  // Testa a conexão com o banco
+  // Testa a conexão com o banco e garante colunas necessárias
   testConnection: async () => {
     try {
       const [rows] = await db.query('SELECT NOW() as now');
       console.log('✅ Conexão com PostgreSQL estabelecida:', rows[0].now);
+
+      // Garante colunas de integração financeira na tabela mensalidades
+      try {
+        await pool.query(`
+          ALTER TABLE mensalidades ADD COLUMN IF NOT EXISTS gateway_ref VARCHAR(255);
+          ALTER TABLE mensalidades ADD COLUMN IF NOT EXISTS payment_url TEXT;
+          ALTER TABLE mensalidades ADD COLUMN IF NOT EXISTS pix_copia_cola TEXT;
+          ALTER TABLE mensalidades ADD COLUMN IF NOT EXISTS pix_qrcode_base64 TEXT;
+        `);
+      } catch (colErr) {
+        // Silencioso se não tiver permissão de ALTER TABLE
+      }
+
       return true;
     } catch (error) {
       console.error('❌ Falha ao conectar ao PostgreSQL:', error.message);

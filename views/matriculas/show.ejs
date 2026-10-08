@@ -111,9 +111,21 @@
                 <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
                 <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm btn-icon" title="Registrar Pagamento em Dinheiro"><i class="bi bi-cash-coin"></i></a>
               <% } else { %>
-                <a href="/mensalidades/<%= m.id %>/pagar" class="btn btn-primary btn-sm btn-icon" title="Pagar Online"><i class="bi bi-phone"></i></a>
-                <form action="/boletos/gerar/<%= m.id %>" method="POST" style="display:inline">
-                  <button class="btn btn-secondary btn-sm btn-icon" title="Gerar Boleto"><i class="bi bi-upc-scan"></i></button>
+                <a href="/mensalidades/<%= m.id %>/pagar" class="btn btn-success btn-sm" style="font-weight:700;display:inline-flex;align-items:center;gap:3px;padding:4px 8px;font-size:11px" title="Ver opções de pagamento">
+                  <i class="bi bi-wallet2"></i> Pagar
+                </a>
+                <form action="/mensalidades/<%= m.id %>/pix" method="POST" style="display:inline;margin:0">
+                  <button type="submit" class="btn btn-sm" style="background:#00c48c;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:3px;padding:4px 7px;font-size:11px;border:none" title="Pagar via Pix">
+                    <i class="bi bi-qr-code"></i> Pix
+                  </button>
+                </form>
+                <a href="/mensalidades/<%= m.id %>/cartao" class="btn btn-sm" style="background:#6f42c1;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:3px;padding:4px 7px;font-size:11px" title="Pagar com Cartão">
+                  <i class="bi bi-credit-card"></i> Cartão
+                </a>
+                <form action="/boletos/gerar/<%= m.id %>" method="POST" style="display:inline;margin:0">
+                  <button class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:3px;padding:4px 7px;font-size:11px" title="Gerar Boleto">
+                    <i class="bi bi-upc-scan"></i> Boleto
+                  </button>
                 </form>
               <% } %>
             <% } %>

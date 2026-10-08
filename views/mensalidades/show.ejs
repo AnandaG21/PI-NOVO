@@ -9,8 +9,8 @@
   </div>
   <div style="display:flex;gap:10px">
     <% if(mens.status !== 'pago'){ %>
-      <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-primary"><i class="bi bi-phone"></i> Pagar Online</a>
-      <% if(isAdmin){ %><a href="/mensalidades/<%= mens.id %>/baixa-manual" class="btn btn-success"><i class="bi bi-cash-coin"></i> Baixa Manual</a><% } %>
+      <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-success" style="font-weight:700"><i class="bi bi-wallet2"></i> Pagar Mensalidade</a>
+      <% if(isAdmin){ %><a href="/mensalidades/<%= mens.id %>/baixa-manual" class="btn btn-outline-success"><i class="bi bi-cash-coin"></i> Baixa Manual</a><% } %>
     <% } %>
     <a href="/mensalidades" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
   </div>
@@ -78,9 +78,24 @@
         <div style="font-size:22px;font-weight:800;color:var(--danger)">VENCIDA</div>
         <p style="color:#64748b;font-size:13px;margin-top:8px">Esta mensalidade está em atraso. Entre em contato com a escola.</p>
         <% if(mens.status !== 'pago'){ %>
-        <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-primary" style="margin-top:16px">
-          <i class="bi bi-phone"></i> Pagar Agora
-        </a>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+          <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-success" style="font-weight:700">
+            <i class="bi bi-wallet2"></i> Pagar Agora
+          </a>
+          <form action="/mensalidades/<%= mens.id %>/pix" method="POST" style="display:inline;margin:0">
+            <button type="submit" class="btn" style="background:#00c48c;color:#fff;font-weight:600;border:none">
+              <i class="bi bi-qr-code"></i> PIX
+            </button>
+          </form>
+          <a href="/mensalidades/<%= mens.id %>/cartao" class="btn" style="background:#6f42c1;color:#fff;font-weight:600">
+            <i class="bi bi-credit-card"></i> Cartão
+          </a>
+          <form action="/boletos/gerar/<%= mens.id %>" method="POST" style="display:inline;margin:0">
+            <button type="submit" class="btn btn-secondary">
+              <i class="bi bi-upc-scan"></i> Boleto
+            </button>
+          </form>
+        </div>
         <% } %>
       </div>
 
@@ -89,9 +104,24 @@
         <div style="font-size:56px;margin-bottom:8px">🕐</div>
         <div style="font-size:22px;font-weight:800;color:var(--warning)">PENDENTE</div>
         <p style="color:#64748b;font-size:13px;margin-top:8px">Aguardando pagamento até <%= formatarData(mens.vencimento) %>.</p>
-        <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-primary" style="margin-top:16px">
-          <i class="bi bi-phone"></i> Pagar Agora
-        </a>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+          <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-success" style="font-weight:700">
+            <i class="bi bi-wallet2"></i> Pagar Agora
+          </a>
+          <form action="/mensalidades/<%= mens.id %>/pix" method="POST" style="display:inline;margin:0">
+            <button type="submit" class="btn" style="background:#00c48c;color:#fff;font-weight:600;border:none">
+              <i class="bi bi-qr-code"></i> PIX
+            </button>
+          </form>
+          <a href="/mensalidades/<%= mens.id %>/cartao" class="btn" style="background:#6f42c1;color:#fff;font-weight:600">
+            <i class="bi bi-credit-card"></i> Cartão
+          </a>
+          <form action="/boletos/gerar/<%= mens.id %>" method="POST" style="display:inline;margin:0">
+            <button type="submit" class="btn btn-secondary">
+              <i class="bi bi-upc-scan"></i> Boleto
+            </button>
+          </form>
+        </div>
       </div>
       <% } %>
 

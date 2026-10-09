@@ -63,123 +63,297 @@
   </form>
 </div></div>
 
-<!-- Tabela -->
-<div class="card"><div class="card-body" style="padding:0">
-  <% if(mensalidades.length===0){ %>
-  <div class="empty-state"><div class="empty-icon">💰</div><h5>Nenhuma mensalidade encontrada</h5></div>
-  <% }else{ %>
-  <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
-    <thead>
-      <tr>
-        <th style="text-align:center;border-right:1px solid var(--border)">Mês/Ano</th>
-        <th style="text-align:center;border-right:1px solid var(--border)">Valor</th>
-        <th style="text-align:center;border-right:1px solid var(--border)">Vencimento</th>
-        <th style="text-align:center;border-right:1px solid var(--border)">Pago em</th>
-        <th style="text-align:center;border-right:1px solid var(--border)">Método</th>
-        <th style="text-align:center;border-right:1px solid var(--border)">Status</th>
-        <th style="text-align:center">Ações</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% let grupoAtual = null; %>
-      <% mensalidades.forEach(m=>{ %>
-      <% const grupoKey = m.aluno_id + '-' + m.matricula_id; %>
-      <% if(grupoKey !== grupoAtual){ grupoAtual = grupoKey; %>
-      <!-- Linha de cabeçalho do grupo -->
-      <tr style="background:#e6f4ea !important;border-top:2px solid var(--border)">
-        <td colspan="7" style="padding:10px 16px;border-right:none">
-          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-            <!-- Avatar / inicial -->
-            <div style="width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0">
-              <%= m.aluno_nome.charAt(0).toUpperCase() %>
-            </div>
-            <!-- Nome e RA -->
-            <div>
-              <% if(isAdmin){ %>
-                <a href="/alunos/<%= m.aluno_id %>" style="font-weight:700;font-size:14px;color:var(--text-primary)"><%= m.aluno_nome %></a>
-              <% } else { %>
-                <span style="font-weight:700;font-size:14px"><%= m.aluno_nome %></span>
-              <% } %>
-              <span class="badge badge-secondary" style="margin-left:6px;font-size:11px"><%= m.aluno_ra %></span>
-            </div>
-            <!-- Separador -->
-            <span style="color:var(--border);font-size:18px">|</span>
-            <!-- Matrícula -->
-            <div style="font-size:12px;color:var(--text-secondary)">
+<!-- Lista de Alunos (Formato Accordion) -->
+<% 
+  // Agrupa as mensalidades por aluno / matrícula
+  const gruposMap = new Map();
+  mensalidades.forEach(m => {
+    const key = m.aluno_id + '_' + m.matricula_id;
+    if (!gruposMap.has(key)) {
+      gruposMap.set(key, {
+        aluno_id: m.aluno_id,
+        aluno_nome: m.aluno_nome,
+        aluno_ra: m.aluno_ra,
+        aluno_foto: m.aluno_foto || null,
+        matricula_id: m.matricula_id,
+        matricula_numero: m.matricula_numero,
+        turma_nome: m.turma_nome,
+        curso_nome: m.curso_nome,
+        itens: [],
+        total_pagas: 0,
+        total_pendentes: 0,
+        total_vencidas: 0,
+        valor_total: 0
+      });
+    }
+    const g = gruposMap.get(key);
+    g.itens.push(m);
+    g.valor_total += parseFloat(m.valor || 0);
+    if (m.status === 'pago') g.total_pagas++;
+    else if (m.status === 'vencido') g.total_vencidas++;
+    else g.total_pendentes++;
+  });
+  const listaGrupos = Array.from(gruposMap.values());
+%>
+
+<% if (listaGrupos.length === 0) { %>
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state"><div class="empty-icon">💰</div><h5>Nenhuma mensalidade encontrada</h5></div>
+  </div>
+</div>
+<% } else { %>
+
+<!-- Barra de Ações do Accordion -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px">
+  <div style="font-weight:700;color:var(--text-primary);font-size:14px;display:flex;align-items:center;gap:6px">
+    <i class="bi bi-people-fill" style="color:var(--primary);font-size:16px"></i>
+    <span><strong><%= listaGrupos.length %></strong> aluno<%= listaGrupos.length > 1 ? 's' : '' %> encontrado<%= listaGrupos.length > 1 ? 's' : '' %></span>
+  </div>
+  <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-all" onclick="toggleAllAccordions()" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 14px;font-weight:600">
+    <i class="bi bi-arrows-expand" id="icon-toggle-all"></i>
+    <span id="text-toggle-all">Expandir Todos</span>
+  </button>
+</div>
+
+<!-- Accordions dos Alunos -->
+<div class="aluno-accordion-container">
+  <% listaGrupos.forEach((g, idx) => { %>
+  <div class="card mb-3 aluno-accordion-item" id="accordion-item-<%= idx %>" style="border-radius:16px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,66,34,0.04);overflow:hidden;transition:all 0.2s ease">
+    
+    <!-- Cabeçalho do Aluno (Clicável) -->
+    <div class="aluno-accordion-header" onclick="toggleAlunoAccordion(<%= idx %>)" style="padding:14px 20px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:16px;transition:background 0.2s">
+      
+      <!-- Lado Esquerdo: Foto/Avatar + Nome e Matrícula -->
+      <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0">
+        <% if (g.aluno_foto) { %>
+          <img src="<%= g.aluno_foto %>" alt="<%= g.aluno_nome %>" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #fed7aa;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.06)">
+        <% } else { %>
+          <div style="width:42px;height:42px;border-radius:50%;background:#fff0df;color:var(--primary);border:2px solid #fed7aa;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0">
+            <%= g.aluno_nome.charAt(0).toUpperCase() %>
+          </div>
+        <% } %>
+
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <% if(isAdmin){ %>
+              <a href="/alunos/<%= g.aluno_id %>" onclick="event.stopPropagation()" style="font-weight:700;font-size:15px;color:var(--text-primary);text-decoration:none">
+                <%= g.aluno_nome %>
+              </a>
+            <% } else { %>
+              <span style="font-weight:700;font-size:15px;color:var(--text-primary)"><%= g.aluno_nome %></span>
+            <% } %>
+            <span style="background:#f1f5f9;color:#475569;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid #e2e8f0"><%= g.aluno_ra %></span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="display:inline-flex;align-items:center;gap:4px">
+              <i class="bi bi-music-note-beamed" style="color:var(--primary)"></i> <%= g.turma_nome %> &bull; <%= g.curso_nome %>
+            </span>
+            <span style="color:#cbd5e1">&bull;</span>
+            <span style="color:#64748b">
               <i class="bi bi-card-list"></i>
               <% if(isAdmin){ %>
-                <a href="/matriculas/<%= m.matricula_id %>" style="color:var(--text-secondary)"><%= m.matricula_numero %></a>
+                <a href="/matriculas/<%= g.matricula_id %>" onclick="event.stopPropagation()" style="color:#64748b;text-decoration:none"><%= g.matricula_numero %></a>
               <% } else { %>
-                <%= m.matricula_numero %>
+                <%= g.matricula_numero %>
               <% } %>
-            </div>
-            <!-- Turma / Curso -->
-            <div style="font-size:12px;color:var(--text-secondary)">
-              <i class="bi bi-music-note-beamed"></i> <%= m.turma_nome %> — <%= m.curso_nome %>
-            </div>
+            </span>
           </div>
-        </td>
-      </tr>
-      <% } %>
-      <!-- Linha de dados da mensalidade -->
-      <tr>
-        <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong></td>
-        <td style="text-align:center;border-right:1px solid var(--border);font-weight:600"><%= formatarMoeda(m.valor) %></td>
-        <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarData(m.vencimento) %></td>
-        <td style="text-align:center;border-right:1px solid var(--border)"><%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %></td>
-        <td style="text-align:center;border-right:1px solid var(--border)">
-          <% if(m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
-          <% }else if(m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
-          <% }else if(m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
-          <% }else if(m.metodo_pagamento==='cartao_credito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Crédito</span>
-          <% }else if(m.metodo_pagamento==='cartao_debito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card-2-back"></i> Débito</span>
-          <% }else if(m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
-          <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
-        </td>
-        <td style="text-align:center;border-right:1px solid var(--border)">
-          <% if(m.status==='pago'){ %>
-            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#1a9e6e">
-              <span style="width:10px;height:10px;border-radius:50%;background:#22c77e;display:inline-block;box-shadow:0 0 6px rgba(34,199,126,.5)"></span>Pago
-            </span>
-          <% }else if(m.status==='vencido'){ %>
-            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#dc2626">
-              <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 6px rgba(239,68,68,.5)"></span>Vencido
-            </span>
-          <% }else{ %>
-            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#b45309">
-              <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;box-shadow:0 0 6px rgba(245,158,11,.5)"></span>Pendente
+        </div>
+      </div>
+
+      <!-- Lado Direito: Resumo das Mensalidades + Setinha -->
+      <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <% if (g.total_vencidas > 0) { %>
+            <span style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
+              <i class="bi bi-exclamation-triangle-fill"></i> <%= g.total_vencidas %> vencida<%= g.total_vencidas > 1 ? 's' : '' %>
             </span>
           <% } %>
-        </td>
-        <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center">
-          <% if(m.status!=='pago'){ %>
-            <% if(isAdmin){ %>
-              <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm" style="display:inline-flex;align-items:center;gap:4px;font-weight:600" title="Registrar Pagamento em Dinheiro (Baixa Manual)"><i class="bi bi-cash-coin"></i> Baixa (Dinheiro)</a>
-              <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
-              <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
-            <% } else { %>
-              <div class="pay-options-group">
-                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
-                  <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
-                </button>
-                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
-                  <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
-                </button>
-                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
-                  <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
-                </button>
-              </div>
-            <% } %>
-          <% } else { %>
-            <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
+          <% if (g.total_pendentes > 0) { %>
+            <span style="background:#fef3c7;color:#d97706;border:1px solid #fde68a;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
+              <i class="bi bi-clock-fill"></i> <%= g.total_pendentes %> pendente<%= g.total_pendentes > 1 ? 's' : '' %>
+            </span>
           <% } %>
-        </td>
-      </tr>
-      <% }) %>
-    </tbody>
-  </table>
-  <% } %>
-</div></div>
+          <% if (g.total_pagas > 0) { %>
+            <span style="background:#dcfce7;color:#16a34a;border:1px solid #bbf7d0;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
+              <i class="bi bi-check-circle-fill"></i> <%= g.total_pagas %> paga<%= g.total_pagas > 1 ? 's' : '' %>
+            </span>
+          <% } %>
+          <span style="background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">
+            <%= g.itens.length %> mens.
+          </span>
+        </div>
+
+        <!-- Botão com a Setinha que gira -->
+        <div id="chevron-<%= idx %>" style="width:34px;height:34px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;transition:all 0.25s ease;flex-shrink:0">
+          <i class="bi bi-chevron-down" style="font-size:14px;font-weight:bold;transition:transform 0.25s ease"></i>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tabela expansível de mensalidades deste aluno -->
+    <div id="accordion-body-<%= idx %>" style="display:none;border-top:1px solid var(--border);background:#fafafa">
+      <div style="overflow-x:auto">
+        <table class="table mb-0" style="table-layout:fixed;width:100%;border-collapse:collapse;background:#ffffff">
+          <thead>
+            <tr style="background:#f8fafc">
+              <th style="text-align:center;border-right:1px solid var(--border);width:13%;font-size:12px;color:#64748b;font-weight:700">MÊS/ANO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:13%;font-size:12px;color:#64748b;font-weight:700">VALOR</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:14%;font-size:12px;color:#64748b;font-weight:700">VENCIMENTO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:14%;font-size:12px;color:#64748b;font-weight:700">PAGO EM</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:13%;font-size:12px;color:#64748b;font-weight:700">MÉTODO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:12%;font-size:12px;color:#64748b;font-weight:700">STATUS</th>
+              <th style="text-align:center;width:21%;font-size:12px;color:#64748b;font-weight:700">AÇÕES</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% g.itens.forEach(m => { %>
+            <tr>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border);font-weight:600">
+                <%= formatarMoeda(m.valor) %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <%= formatarData(m.vencimento) %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <% if(m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
+                <% }else if(m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
+                <% }else if(m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
+                <% }else if(m.metodo_pagamento==='cartao_credito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Crédito</span>
+                <% }else if(m.metodo_pagamento==='cartao_debito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card-2-back"></i> Débito</span>
+                <% }else if(m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
+                <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
+              </td>
+              <td style="text-align:center;border-right:1px solid var(--border)">
+                <% if(m.status==='pago'){ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#16a34a">
+                    <i class="bi bi-check-circle-fill"></i> Pago
+                  </span>
+                <% }else if(m.status==='vencido'){ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#dc2626">
+                    <i class="bi bi-exclamation-circle-fill"></i> Vencido
+                  </span>
+                <% }else{ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#d97706">
+                    <i class="bi bi-clock-fill"></i> Pendente
+                  </span>
+                <% } %>
+              </td>
+              <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center;padding:10px 8px">
+                <% if(m.status!=='pago'){ %>
+                  <% if(isAdmin){ %>
+                    <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm" style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:12px;padding:4px 8px" title="Registrar Pagamento em Dinheiro (Baixa Manual)">
+                      <i class="bi bi-cash-coin"></i> Baixa (Dinheiro)
+                    </a>
+                    <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
+                    <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
+                  <% } else { %>
+                    <div class="pay-options-group">
+                      <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+                        <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
+                      </button>
+                      <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+                        <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
+                      </button>
+                      <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+                        <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
+                      </button>
+                    </div>
+                  <% } %>
+                <% } else { %>
+                  <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+  <% }) %>
+</div>
+
+<script>
+function toggleAlunoAccordion(idx) {
+  const body = document.getElementById('accordion-body-' + idx);
+  const chevron = document.getElementById('chevron-' + idx);
+  const item = document.getElementById('accordion-item-' + idx);
+  if (!body || !chevron) return;
+
+  const isHidden = body.style.display === 'none';
+  if (isHidden) {
+    body.style.display = 'block';
+    chevron.style.transform = 'rotate(180deg)';
+    chevron.style.background = 'var(--primary-light, #fff0df)';
+    chevron.style.color = 'var(--primary, #ef7434)';
+    item.style.borderColor = 'var(--primary, #ef7434)';
+  } else {
+    body.style.display = 'none';
+    chevron.style.transform = 'rotate(0deg)';
+    chevron.style.background = '#f8fafc';
+    chevron.style.color = '#475569';
+    item.style.borderColor = 'var(--border)';
+  }
+}
+
+let todosAbertos = false;
+function toggleAllAccordions() {
+  todosAbertos = !todosAbertos;
+  const cards = document.querySelectorAll('.aluno-accordion-item');
+  cards.forEach((item, idx) => {
+    const body = document.getElementById('accordion-body-' + idx);
+    const chevron = document.getElementById('chevron-' + idx);
+    if (!body || !chevron) return;
+
+    if (todosAbertos) {
+      body.style.display = 'block';
+      chevron.style.transform = 'rotate(180deg)';
+      chevron.style.background = 'var(--primary-light, #fff0df)';
+      chevron.style.color = 'var(--primary, #ef7434)';
+      item.style.borderColor = 'var(--primary, #ef7434)';
+    } else {
+      body.style.display = 'none';
+      chevron.style.transform = 'rotate(0deg)';
+      chevron.style.background = '#f8fafc';
+      chevron.style.color = '#475569';
+      item.style.borderColor = 'var(--border)';
+    }
+  });
+
+  const icon = document.getElementById('icon-toggle-all');
+  const text = document.getElementById('text-toggle-all');
+  if (icon && text) {
+    if (todosAbertos) {
+      icon.className = 'bi bi-arrows-collapse';
+      text.textContent = 'Recolher Todos';
+    } else {
+      icon.className = 'bi bi-arrows-expand';
+      text.textContent = 'Expandir Todos';
+    }
+  }
+}
+</script>
+
+<style>
+.aluno-accordion-header:hover {
+  background: #fdfbf7 !important;
+}
+.aluno-accordion-item:hover {
+  box-shadow: 0 4px 16px rgba(92, 66, 34, 0.08) !important;
+}
+</style>
+
+<% } %>
 
 <!-- ═══════════ MODAL: GERAR MENSALIDADE (admin) ═══════════ -->
 <% if (isAdmin) { %>

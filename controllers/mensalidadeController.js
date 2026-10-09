@@ -35,7 +35,7 @@ const mensalidadeController = {
       const perfil = req.session.usuario.perfil;
 
       let sql = `
-        SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra,
+        SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra, a.foto_url as aluno_foto,
                mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome
         FROM mensalidades ms
         JOIN alunos a ON ms.aluno_id = a.id

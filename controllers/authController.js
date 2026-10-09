@@ -182,6 +182,7 @@ const authController = {
     }
     return res.render('auth/trocar-senha', {
       title: 'Trocar Senha — SEM',
+      usuario: req.session.usuario,
       error: req.session.error || null,
       success: req.session.success || null,
     });

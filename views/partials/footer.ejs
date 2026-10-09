@@ -17,29 +17,64 @@
 
 <!-- SDK oficial do Mercado Pago v2 -->
 <script src="https://sdk.mercadopago.com/js/v2"></script>
+
+<!-- Estilos para o modal do Mercado Pago ser fullscreen/responsivo -->
+<style>
+@keyframes mpSpin { to { transform: rotate(360deg); } }
+
+/* Força o container do MP a ser fullscreen */
+#mercadopago-checkout,
+.mercadopago-checkout-bricks__wrapper,
+[id^="mercadopago"],
+.checkout-overlay,
+.cho-container {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  z-index: 999999 !important;
+}
+
+/* Iframe do MP — ocupa toda a tela */
+#mercadopago-checkout iframe,
+.cho-container iframe,
+[id^="mercadopago"] iframe {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  border: none !important;
+  border-radius: 0 !important;
+  z-index: 999999 !important;
+}
+
+/* Overlay do MP caso use overlay próprio */
+.mercadopago-checkout-bricks__overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999998 !important;
+}
+</style>
+
 <script>
 let mpCarregando = false;
 
-async function abrirCheckoutMP(mensId, metodo = '') {
-  if (!mensId) return;
-  if (mpCarregando) return;
-  mpCarregando = true;
-
-  let textoMetodo = 'Abrindo opções de pagamento...';
-  if (metodo === 'pix') textoMetodo = 'Carregando QR Code e Pix Copia e Cola...';
-  else if (metodo === 'boleto') textoMetodo = 'Gerando Boleto Bancário oficial...';
-  else if (metodo === 'cartao') textoMetodo = 'Carregando pagamento seguro por Cartão...';
-
+function mostrarLoadingMP(textoMetodo) {
   let overlay = document.getElementById('mp-loading-overlay');
   if (!overlay) {
     overlay = document.createElement('div');
     overlay.id = 'mp-loading-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(3px);z-index:99999;display:flex;align-items:center;justify-content:center;color:#1e293b;font-family:inherit;';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:999997;display:flex;align-items:center;justify-content:center;font-family:inherit;';
     overlay.innerHTML = `
-      <div style="background:#fff;padding:26px 32px;border-radius:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.3);max-width:340px;width:90%">
-        <div style="width:42px;height:42px;border:4px solid #e2e8f0;border-top-color:#009ee3;border-radius:50%;animation:mpSpin 0.9s linear infinite;margin:0 auto 14px"></div>
-        <div style="font-weight:700;font-size:16px;color:#0f172a;margin-bottom:6px">Mercado Pago</div>
-        <div id="mp-loading-subtext" style="font-size:13px;color:#64748b">${textoMetodo}</div>
+      <div style="background:#fff;padding:28px 32px;border-radius:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.35);max-width:320px;width:88%;">
+        <img src="https://http2.mlstatic.com/frontend-assets/ui-navigation/5.21.22/mercadopago/logo__large@2x.png" alt="Mercado Pago" style="height:28px;margin-bottom:18px;opacity:0.9">
+        <div style="width:40px;height:40px;border:4px solid #e2e8f0;border-top-color:#009ee3;border-radius:50%;animation:mpSpin 0.8s linear infinite;margin:0 auto 14px"></div>
+        <div id="mp-loading-subtext" style="font-size:14px;color:#475569;font-weight:500">${textoMetodo}</div>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -48,53 +83,107 @@ async function abrirCheckoutMP(mensId, metodo = '') {
     if (sub) sub.textContent = textoMetodo;
     overlay.style.display = 'flex';
   }
+  return overlay;
+}
+
+function esconderLoadingMP() {
+  const overlay = document.getElementById('mp-loading-overlay');
+  if (overlay) overlay.style.display = 'none';
+}
+
+async function abrirCheckoutMP(mensId, metodo = '') {
+  if (!mensId) return;
+  if (mpCarregando) return;
+  mpCarregando = true;
+
+  const textos = {
+    pix:    'Gerando QR Code Pix...',
+    boleto: 'Gerando Boleto Bancário...',
+    cartao: 'Carregando pagamento por Cartão...'
+  };
+  const overlay = mostrarLoadingMP(textos[metodo] || 'Abrindo Mercado Pago...');
 
   try {
     const url = '/mensalidades/' + mensId + '/checkout-pro?json=1' + (metodo ? '&metodo=' + encodeURIComponent(metodo) : '');
     const res = await fetch(url);
+    if (!res.ok) throw new Error('Resposta inválida do servidor (' + res.status + ')');
     const data = await res.json();
 
     if (data.erro) {
-      if (overlay) overlay.style.display = 'none';
+      esconderLoadingMP();
       mpCarregando = false;
       if (data.erro === 'already_paid') {
         alert('Esta mensalidade já está paga!');
         window.location.reload();
       } else {
-        alert('Erro ao carregar checkout: ' + (data.erro || 'Tente novamente.'));
+        alert('Erro: ' + data.erro);
       }
       return;
     }
 
-    if (!data.publicKey || !data.preferenceId) {
-      if (data.initPoint) {
-        window.location.href = data.initPoint;
-        return;
+    // Se servidor indicou para não usar modal (token produção), redireciona direto
+    if (!data.useModal) {
+      const link = data.sandboxMode ? data.sandboxInitPoint : data.initPoint;
+      if (link) {
+        window.location.href = link;
+      } else {
+        esconderLoadingMP();
+        mpCarregando = false;
+        alert('Não foi possível abrir o pagamento. Tente novamente.');
       }
-      throw new Error('Dados de pagamento não retornados.');
+      return;
     }
 
+    // Sem publicKey ou preferenceId — redireciona direto para o link do MP
+    if (!data.publicKey || !data.preferenceId) {
+      const link = data.initPoint || data.sandboxInitPoint;
+      if (link) {
+        window.location.href = link;
+      } else {
+        esconderLoadingMP();
+        mpCarregando = false;
+        alert('Não foi possível abrir o pagamento. Tente novamente.');
+      }
+      return;
+    }
+
+    // Abre modal do Mercado Pago SDK (sandbox apenas) — fullscreen via CSS acima
     const mp = new MercadoPago(data.publicKey, { locale: 'pt-BR' });
     mp.checkout({
       preference: { id: data.preferenceId },
-      autoOpen: true
+      autoOpen: true,
+      render: {
+        container: null,
+        label: 'Pagar'
+      }
     });
 
-    setTimeout(() => {
-      if (overlay) overlay.style.display = 'none';
-      mpCarregando = false;
-    }, 2000);
+    // Aguarda o iframe aparecer e ajusta para fullscreen
+    let tentativas = 0;
+    const ajustarFullscreen = setInterval(() => {
+      const iframe = document.querySelector('[id^="mercadopago"] iframe, .cho-container iframe, #mercadopago-checkout iframe');
+      if (iframe) {
+        iframe.style.cssText = 'position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;border:none!important;border-radius:0!important;z-index:999999!important;';
+        const parent = iframe.parentElement;
+        if (parent) {
+          parent.style.cssText = 'position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:none!important;border-radius:0!important;z-index:999999!important;overflow:hidden!important;';
+        }
+        clearInterval(ajustarFullscreen);
+      }
+      tentativas++;
+      if (tentativas > 40) clearInterval(ajustarFullscreen);
+    }, 150);
+
+    setTimeout(() => { esconderLoadingMP(); mpCarregando = false; }, 2500);
 
   } catch (err) {
     console.error('Erro ao abrir checkout MP:', err);
-    if (overlay) overlay.style.display = 'none';
+    esconderLoadingMP();
     mpCarregando = false;
+    // Fallback: abre direto na página do MP
     window.location.href = '/mensalidades/' + mensId + '/checkout-pro' + (metodo ? '?metodo=' + encodeURIComponent(metodo) : '');
   }
 }
 </script>
-<style>
-@keyframes mpSpin { to { transform: rotate(360deg); } }
-</style>
 </body>
 </html>

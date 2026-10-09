@@ -341,12 +341,17 @@ const mensalidadeController = {
 
       // Modo AJAX → retorna JSON para o frontend abrir o modal do MP
       if (req.query.json) {
+        const isSandbox = (process.env.MP_ACCESS_TOKEN || '').startsWith('TEST-');
+        const publicKey = mercadoPagoService.getPublicKey();
+        // Usa modal SDK apenas em sandbox (TEST-); em produção redireciona direto
+        const useModal = isSandbox && !!publicKey;
         return res.json({
           preferenceId: prefRes.preferenceId,
-          publicKey: mercadoPagoService.getPublicKey(),
+          publicKey,
           initPoint: prefRes.initPoint,
           sandboxInitPoint: prefRes.sandboxInitPoint,
-          sandboxMode: (process.env.MP_ACCESS_TOKEN || '').startsWith('TEST-')
+          sandboxMode: isSandbox,
+          useModal
         });
       }
 

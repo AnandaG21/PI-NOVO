@@ -216,8 +216,8 @@ const mercadoPagoService = {
         },
         back_urls: {
           success: `${baseUrl}/mensalidades/${mensalidade.id}/retorno-mp?status=success`,
-          failure: `${baseUrl}/mensalidades/${mensalidade.id}/retorno-mp?status=failure`,
-          pending: `${baseUrl}/mensalidades/${mensalidade.id}/retorno-mp?status=pending`
+          failure: `${baseUrl}/dashboard`,
+          pending: `${baseUrl}/dashboard`
         },
         external_reference: String(mensalidade.id)
       };

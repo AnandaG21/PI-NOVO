@@ -1,12 +1,13 @@
 /**
  * Serviço de E-mail — SEM (Sistema Escola Musical)
- * Suporta: SendGrid (produção) | SMTP/nodemailer (Gmail, Outlook, etc.) | console (dev)
+ * Suporta: Resend (Recomendado Vercel) | SendGrid (Vercel) | SMTP/nodemailer | console (dev)
  */
 require('dotenv').config();
 
 // ─── Detecta qual provedor usar ─────────────────────────────────────────────
-const USE_SENDGRID = !!process.env.SENDGRID_API_KEY;
-const USE_SMTP     = !USE_SENDGRID && !!process.env.EMAIL_USER;
+const USE_RESEND   = !!process.env.RESEND_API_KEY;
+const USE_SENDGRID = !USE_RESEND && !!process.env.SENDGRID_API_KEY;
+const USE_SMTP     = !USE_RESEND && !USE_SENDGRID && !!process.env.EMAIL_USER;
 const IS_DEV       = process.env.NODE_ENV !== 'production';
 
 let sgMail  = null;
@@ -18,22 +19,52 @@ if (USE_SENDGRID) {
 } else if (USE_SMTP) {
   const nodemailer = require('nodemailer');
   nodemailerTransport = nodemailer.createTransport({
-    host:   process.env.EMAIL_HOST   || 'smtp.gmail.com',
+    host:   process.env.EMAIL_HOST   || 'smtp-mail.outlook.com',
     port:   parseInt(process.env.EMAIL_PORT) || 587,
     secure: process.env.EMAIL_SECURE === 'true',
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
     },
+    tls: {
+      ciphers: 'SSLv3',
+      rejectUnauthorized: false,
+    },
   });
 }
 
 // ─── Remetente padrão ────────────────────────────────────────────────────────
-const FROM_EMAIL = process.env.EMAIL_FROM || process.env.EMAIL_USER || 'noreply@escolamusical.com.br';
+const FROM_EMAIL = process.env.EMAIL_FROM || process.env.EMAIL_USER || 'onboarding@resend.dev';
 const FROM_NAME  = process.env.EMAIL_FROM_NAME || 'SEM — Escola de Música';
 
 // ─── Função principal de envio ───────────────────────────────────────────────
 async function enviarEmail({ to, subject, html, text }) {
+  // 1. Provedor Resend (HTTP REST API — Funciona 100% no Vercel Serverless)
+  if (USE_RESEND) {
+    const resendFrom = process.env.RESEND_FROM || `${FROM_NAME} <onboarding@resend.dev>`;
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: resendFrom,
+        to: [to],
+        subject,
+        html,
+        text: text || html.replace(/<[^>]+>/g, ''),
+      }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(`Erro Resend (${response.status}): ${data.message || JSON.stringify(data)}`);
+    }
+    console.log(`📧 [Resend] E-mail enviado para: ${to} (ID: ${data.id})`);
+    return;
+  }
+
   const msg = {
     from: `"${FROM_NAME}" <${FROM_EMAIL}>`,
     to,
@@ -42,12 +73,14 @@ async function enviarEmail({ to, subject, html, text }) {
     text: text || html.replace(/<[^>]+>/g, ''),
   };
 
+  // 2. Provedor SendGrid (HTTP REST API — Funciona no Vercel)
   if (USE_SENDGRID) {
     await sgMail.send({ ...msg, from: { email: FROM_EMAIL, name: FROM_NAME } });
     console.log(`📧 [SendGrid] E-mail enviado para: ${to}`);
     return;
   }
 
+  // 3. Provedor SMTP / Nodemailer (servidor tradicional / VPS)
   if (USE_SMTP) {
     await nodemailerTransport.sendMail(msg);
     console.log(`📧 [SMTP] E-mail enviado para: ${to}`);

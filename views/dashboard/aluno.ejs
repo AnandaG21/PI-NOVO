@@ -53,11 +53,11 @@
 <!-- Mensalidades pendentes -->
 <div class="card">
   <div class="card-header" style="background:#e6f4ea !important;display:flex;justify-content:space-between;align-items:center">
-    <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-cash-stack"></i> Mensalidades Pendentes</h5>
+    <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-cash-stack"></i> Minhas Mensalidades</h5>
   </div>
   <div class="card-body" style="padding:0">
     <% if (mensalidadesPendentes.length === 0) { %>
-    <div class="empty-state"><h5 style="color:#000000">Em dia!</h5><p style="color:#000000">Nenhuma mensalidade pendente.</p></div>
+    <div class="empty-state"><p style="color:#000000">Nenhuma mensalidade cadastrada.</p></div>
     <% } else { %>
     <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
       <thead>
@@ -86,24 +86,33 @@
             <%= formatarData(m.vencimento) %>
           </td>
           <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
-            <% if(m.status==='vencido'){ %>
+            <% if(m.status==='pago'){ %>
+              <span style="color:#16a34a;font-weight:700"><i class="bi bi-check-circle-fill"></i> Pago</span>
+            <% }else if(m.status==='vencido'){ %>
               <span style="color:#dc2626;font-weight:600">Vencido</span>
             <% }else{ %>
               <span style="color:#d97706;font-weight:600">Pendente</span>
             <% } %>
           </td>
           <td style="text-align:center">
-            <div class="pay-options-group">
-              <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
-                <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
-              </button>
-              <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
-                <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
-              </button>
-              <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
-                <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
-              </button>
-            </div>
+            <% if(m.status === 'pago'){ %>
+              <span style="color:#16a34a;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px;background:#e6f4ea;padding:4px 12px;border-radius:20px;border:1px solid #b7eb8f">
+                <i class="bi bi-patch-check-fill" style="color:#16a34a;font-size:15px"></i>
+                <%= m.data_pagamento ? ('Pago em ' + formatarData(m.data_pagamento)) : 'Pago' %>
+              </span>
+            <% } else { %>
+              <div class="pay-options-group">
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+                  <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
+                </button>
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+                  <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
+                </button>
+                <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+                  <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
+                </button>
+              </div>
+            <% } %>
           </td>
         </tr>
         <% }) %>

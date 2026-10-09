@@ -184,6 +184,12 @@ async function abrirCheckoutMP(mensId, metodo = '') {
     window.location.href = '/mensalidades/' + mensId + '/checkout-pro' + (metodo ? '?metodo=' + encodeURIComponent(metodo) : '');
   }
 }
+
+// Limpa o loading quando o usuário volta via botão "voltar" do browser (bfcache)
+window.addEventListener('pageshow', function (e) {
+  esconderLoadingMP();
+  mpCarregando = false;
+});
 </script>
 </body>
 </html>

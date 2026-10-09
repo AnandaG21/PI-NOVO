@@ -6,24 +6,24 @@
   }
 
   .topbar-user-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
     cursor: pointer;
     background: none;
     border: none;
-    padding: 4px 10px 4px 4px;
-    border-radius: 30px;
-    transition: background 0.2s;
+    padding: 0;
+    border-radius: 999px;
     font-family: inherit;
   }
 
-  .topbar-user-btn:hover { background: rgba(0,0,0,0.05); }
-
-  .topbar-user-btn .caret {
-    font-size: 12px;
-    color: #62827e;
-    transition: transform 0.2s;
+  .topbar-user .caret {
+    font-size: 13px;
+    color: #ffffff;
+    margin-left: 2px;
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.2s ease;
+    opacity: 0.95;
   }
 
   .topbar-user-btn[aria-expanded="true"] .caret {
@@ -106,8 +106,8 @@
               </div>
             <% } %>
             <span class="topbar-username"><%= uNome %></span>
+            <i class="bi bi-chevron-down caret"></i>
           </div>
-          <i class="bi bi-chevron-down caret"></i>
         </button>
 
         <div class="topbar-dropdown" id="userDropdown">

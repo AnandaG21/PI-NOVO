@@ -16,7 +16,7 @@ const authMiddleware = {
       // Se for aluno, garante que foto e ID do aluno estão sincronizados
       if (req.session.usuario.perfil === 'aluno' && req.session.usuarioFoto === undefined) {
         try {
-          const Aluno = require('../models/Aluno');
+          const Aluno = require('../models/aluno');
           const aluno = await Aluno.findOne({ where: { usuario_id: req.session.usuario.id } });
           if (aluno) {
             req.session.aluno_id = aluno.id;

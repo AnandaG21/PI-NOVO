@@ -86,11 +86,11 @@ async function abrirCheckoutMP(mensId, metodo = '') {
   mpCarregando = true;
 
   const textos = {
-    pix:    'Gerando QR Code Pix...',
-    boleto: 'Gerando Boleto Bancário...',
-    cartao: 'Carregando pagamento por Cartão...'
+    pix:    'Abrindo pagamento Pix no Mercado Pago...',
+    boleto: 'Abrindo emissão de Boleto no Mercado Pago...',
+    cartao: 'Abrindo pagamento com Cartão no Mercado Pago...'
   };
-  const overlay = mostrarLoadingMP(textos[metodo] || 'Abrindo Mercado Pago...');
+  const overlay = mostrarLoadingMP(textos[metodo] || 'Conectando ao Mercado Pago...');
 
   try {
     const url = '/mensalidades/' + mensId + '/checkout-pro?json=1' + (metodo ? '&metodo=' + encodeURIComponent(metodo) : '');
@@ -104,72 +104,28 @@ async function abrirCheckoutMP(mensId, metodo = '') {
       if (data.erro === 'already_paid') {
         alert('Esta mensalidade já está paga!');
         window.location.reload();
+      } else if (data.erro === 'not_configured') {
+        alert('A integração com Mercado Pago precisa do token configurado.');
       } else {
-        alert('Erro: ' + data.erro);
+        alert('Erro ao conectar ao Mercado Pago: ' + data.erro);
       }
       return;
     }
 
-    // Se servidor indicou para não usar modal (token produção), redireciona direto
-    if (!data.useModal) {
-      const link = data.sandboxMode ? data.sandboxInitPoint : data.initPoint;
-      if (link) {
-        window.location.href = link;
-      } else {
-        esconderLoadingMP();
-        mpCarregando = false;
-        alert('Não foi possível abrir o pagamento. Tente novamente.');
-      }
-      return;
+    // Abre direto o link oficial do Mercado Pago no método escolhido
+    const link = (data.sandboxMode && data.sandboxInitPoint) ? data.sandboxInitPoint : (data.initPoint || data.sandboxInitPoint);
+    if (link) {
+      window.location.href = link;
+    } else {
+      esconderLoadingMP();
+      mpCarregando = false;
+      alert('Não foi possível obter o link do Mercado Pago. Tente novamente.');
     }
-
-    // Sem publicKey ou preferenceId — redireciona direto para o link do MP
-    if (!data.publicKey || !data.preferenceId) {
-      const link = data.initPoint || data.sandboxInitPoint;
-      if (link) {
-        window.location.href = link;
-      } else {
-        esconderLoadingMP();
-        mpCarregando = false;
-        alert('Não foi possível abrir o pagamento. Tente novamente.');
-      }
-      return;
-    }
-
-    // Abre modal do Mercado Pago SDK (sandbox apenas) — fullscreen via CSS acima
-    const mp = new MercadoPago(data.publicKey, { locale: 'pt-BR' });
-    mp.checkout({
-      preference: { id: data.preferenceId },
-      autoOpen: true,
-      render: {
-        container: null,
-        label: 'Pagar'
-      }
-    });
-
-    // Aguarda o iframe aparecer e ajusta para fullscreen
-    let tentativas = 0;
-    const ajustarFullscreen = setInterval(() => {
-      const iframe = document.querySelector('[id^="mercadopago"] iframe, .cho-container iframe, #mercadopago-checkout iframe');
-      if (iframe) {
-        iframe.style.cssText = 'position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;border:none!important;border-radius:0!important;z-index:999999!important;';
-        const parent = iframe.parentElement;
-        if (parent) {
-          parent.style.cssText = 'position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:none!important;border-radius:0!important;z-index:999999!important;overflow:hidden!important;';
-        }
-        clearInterval(ajustarFullscreen);
-      }
-      tentativas++;
-      if (tentativas > 40) clearInterval(ajustarFullscreen);
-    }, 150);
-
-    setTimeout(() => { esconderLoadingMP(); mpCarregando = false; }, 2500);
-
   } catch (err) {
     console.error('Erro ao abrir checkout MP:', err);
     esconderLoadingMP();
     mpCarregando = false;
-    // Fallback: abre direto na página do MP
+    // Fallback: redireciona diretamente via rota GET
     window.location.href = '/mensalidades/' + mensId + '/checkout-pro' + (metodo ? '?metodo=' + encodeURIComponent(metodo) : '');
   }
 }

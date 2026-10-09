@@ -322,10 +322,19 @@ const mensalidadeController = {
 
       const host = req.get('host') || 'localhost:3000';
       const protocol = host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https';
-      const baseUrl = `${protocol}://${host}`;
       const prefRes = await mercadoPagoService.criarPreferenciaCheckoutPro({
         mensalidade: mens,
-        aluno: { nome: mens.aluno_nome, email: mens.aluno_email },
+        aluno: {
+          nome: mens.aluno_nome,
+          email: mens.aluno_email || (req.session?.usuario?.email) || 'aluno@escolamusical.com.br',
+          cpf: mens.aluno_cpf,
+          endereco: mens.aluno_endereco,
+          numero: mens.aluno_numero,
+          bairro: mens.aluno_bairro,
+          cidade: mens.aluno_cidade,
+          estado: mens.aluno_estado,
+          cep: mens.aluno_cep
+        },
         baseUrl,
         metodo: req.query.metodo || null
       });
@@ -345,19 +354,17 @@ const mensalidadeController = {
         console.warn('⚠️ Não foi possível salvar gateway_ref na mensalidade:', dbErr.message);
       }
 
-      // Modo AJAX → retorna JSON para o frontend abrir o modal do MP
+      // Modo AJAX → retorna JSON com link direto para o Mercado Pago
       if (req.query.json) {
         const isSandbox = (process.env.MP_ACCESS_TOKEN || '').startsWith('TEST-');
         const publicKey = mercadoPagoService.getPublicKey();
-        // Usa modal SDK apenas em sandbox (TEST-); em produção redireciona direto
-        const useModal = isSandbox && !!publicKey;
         return res.json({
           preferenceId: prefRes.preferenceId,
           publicKey,
           initPoint: prefRes.initPoint,
           sandboxInitPoint: prefRes.sandboxInitPoint,
           sandboxMode: isSandbox,
-          useModal
+          useModal: false
         });
       }
 

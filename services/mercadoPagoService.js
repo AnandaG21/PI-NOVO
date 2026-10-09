@@ -1,3 +1,4 @@
+require('dotenv').config();
 const { MercadoPagoConfig, Payment, Preference } = require('mercadopago');
 
 /**
@@ -200,6 +201,11 @@ const mercadoPagoService = {
       const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
       const desc = `Mensalidade ${meses[(mensalidade.mes_referencia || 1) - 1]}/${mensalidade.ano_referencia} — Escola Musical SEM`;
 
+      const nomePartes = (aluno.nome || 'Aluno SEM').trim().split(' ');
+      const firstName = nomePartes[0] || 'Aluno';
+      const lastName = nomePartes.slice(1).join(' ') || 'Musical';
+      const cpfLimpo = (aluno.cpf || '11144477735').replace(/\D/g, '');
+
       const body = {
         items: [
           {
@@ -211,14 +217,25 @@ const mercadoPagoService = {
           }
         ],
         payer: {
-          name: aluno.nome || 'Aluno',
-          email: aluno.email || 'aluno@escolamusical.com.br'
+          name: firstName,
+          surname: lastName,
+          email: aluno.email || 'aluno@escolamusical.com.br',
+          identification: {
+            type: 'CPF',
+            number: cpfLimpo.length === 11 ? cpfLimpo : '11144477735'
+          },
+          address: {
+            zip_code: (aluno.cep || '01001000').replace(/\D/g, '').padEnd(8, '0').slice(0, 8),
+            street_name: aluno.endereco || 'Avenida Principal',
+            street_number: String(aluno.numero || '100')
+          }
         },
         back_urls: {
           success: `${baseUrl}/mensalidades/${mensalidade.id}/retorno-mp?status=success`,
           failure: `${baseUrl}/dashboard`,
           pending: `${baseUrl}/dashboard`
         },
+        auto_return: 'approved',
         external_reference: String(mensalidade.id)
       };
 
@@ -229,7 +246,8 @@ const mercadoPagoService = {
             { id: 'credit_card' },
             { id: 'debit_card' },
             { id: 'ticket' }
-          ]
+          ],
+          installments: 1
         };
       } else if (metodo === 'boleto') {
         body.payment_methods = {
@@ -237,14 +255,16 @@ const mercadoPagoService = {
             { id: 'credit_card' },
             { id: 'debit_card' },
             { id: 'bank_transfer' }
-          ]
+          ],
+          installments: 1
         };
       } else if (metodo === 'cartao') {
         body.payment_methods = {
           excluded_payment_types: [
             { id: 'ticket' },
             { id: 'bank_transfer' }
-          ]
+          ],
+          installments: 12
         };
       }
 

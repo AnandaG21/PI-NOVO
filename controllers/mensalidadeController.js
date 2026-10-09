@@ -253,7 +253,8 @@ const mensalidadeController = {
 
       req.session.success = `✅ Pagamento via ${metodo === 'cartao_debito' ? 'Débito' : 'Crédito'} aprovado! Cartão ${bandeira.toUpperCase()} final ${ultimos4}` +
                             (numParcelas > 1 ? ` — ${numParcelas}x sem juros` : '');
-      res.redirect('/mensalidades/' + mens.id);
+      const isAlunoOuResp = req.session?.usuario?.perfil === 'aluno' || req.session?.usuario?.perfil === 'responsavel';
+      res.redirect(isAlunoOuResp ? '/dashboard' : '/mensalidades/' + mens.id);
     } catch (err) {
       console.error(err);
       req.session.error = 'Erro ao processar pagamento com cartão: ' + err.message;
@@ -269,7 +270,7 @@ const mensalidadeController = {
       if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
       if (mens.status === 'pago') {
         req.session.warning = 'Esta mensalidade já está paga.';
-        return res.redirect('/mensalidades/' + mens.id);
+        return res.redirect((req.session?.usuario?.perfil === 'aluno' || req.session?.usuario?.perfil === 'responsavel') ? '/dashboard' : '/mensalidades/' + mens.id);
       }
 
       const metodo = req.body.metodo || mens.metodo_pagamento || 'pix';
@@ -287,7 +288,8 @@ const mensalidadeController = {
       await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
 
       req.session.success = `✅ Pagamento via ${metodo.toUpperCase()} confirmado com sucesso!`;
-      res.redirect('/mensalidades/' + mens.id);
+      const isAlunoOuResp = req.session?.usuario?.perfil === 'aluno' || req.session?.usuario?.perfil === 'responsavel';
+      res.redirect(isAlunoOuResp ? '/dashboard' : '/mensalidades/' + mens.id);
     } catch (err) {
       console.error(err);
       req.session.error = 'Erro ao confirmar pagamento: ' + err.message;
@@ -374,9 +376,15 @@ const mensalidadeController = {
       const { id } = req.params;
       const { status, collection_status, payment_id } = req.query;
       const mens = await Mensalidade.findByPk(id);
-      if (!mens) { req.session.error = 'Mensalidade não encontrada.'; return res.redirect('/mensalidades'); }
+      const isAlunoOuResp = req.session?.usuario?.perfil === 'aluno' || req.session?.usuario?.perfil === 'responsavel';
+      const redirectDest = isAlunoOuResp ? '/dashboard' : '/mensalidades/' + (mens ? mens.id : id);
 
-      const statusAprovado = status === 'approved' || collection_status === 'approved';
+      if (!mens) { 
+        req.session.error = 'Mensalidade não encontrada.'; 
+        return res.redirect(redirectDest); 
+      }
+
+      const statusAprovado = status === 'approved' || collection_status === 'approved' || status === 'success';
       if (statusAprovado && mens.status !== 'pago') {
         const hoje = new Date().toISOString().slice(0, 10);
         await Mensalidade.update({
@@ -396,10 +404,11 @@ const mensalidadeController = {
         req.session.warning = 'O pagamento ainda não foi concluído ou foi cancelado no Mercado Pago.';
       }
 
-      res.redirect('/mensalidades/' + mens.id);
+      return res.redirect(redirectDest);
     } catch (err) {
       console.error('Erro no retorno do Mercado Pago:', err);
-      res.redirect('/mensalidades/' + req.params.id);
+      const isAlunoOuResp = req.session?.usuario?.perfil === 'aluno' || req.session?.usuario?.perfil === 'responsavel';
+      return res.redirect(isAlunoOuResp ? '/dashboard' : '/mensalidades/' + req.params.id);
     }
   },
 
@@ -409,8 +418,11 @@ const mensalidadeController = {
       const mens = await Mensalidade.findByPk(req.params.id);
       if (!mens) return res.status(404).json({ error: 'Mensalidade não encontrada' });
 
+      const isAlunoOuResp = req.session?.usuario?.perfil === 'aluno' || req.session?.usuario?.perfil === 'responsavel';
+      const redirectDest = isAlunoOuResp ? '/dashboard' : '/mensalidades/' + mens.id;
+
       if (mens.status === 'pago') {
-        return res.json({ pago: true, status: 'pago', redirect: '/mensalidades/' + mens.id });
+        return res.json({ pago: true, status: 'pago', redirect: redirectDest });
       }
 
       // Se tiver ID de pagamento no Mercado Pago, consulta na API do MP
@@ -427,7 +439,7 @@ const mensalidadeController = {
           }, { where: { id: mens.id } });
 
           await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
-          return res.json({ pago: true, status: 'pago', redirect: '/mensalidades/' + mens.id });
+          return res.json({ pago: true, status: 'pago', redirect: redirectDest });
         }
       }
 

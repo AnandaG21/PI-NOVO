@@ -45,10 +45,26 @@
 
 <!-- Filtros -->
 <div class="card mb-3"><div class="card-body" style="padding:14px 20px">
-  <form method="GET" action="/mensalidades" class="filter-bar">
-    <% if (isAdmin) { %><div class="search-bar"><i class="bi bi-search search-icon"></i><input type="text" name="search" value="<%= filtros.search %>" placeholder="Buscar aluno..."></div><% } %>
+  <form method="GET" action="/mensalidades" class="filter-bar" id="form-filtros-mensalidades">
+    <% if (isAdmin) { %>
+      <div class="search-bar">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" name="search" id="input-busca-aluno" value="<%= filtros.search %>" placeholder="Digite o nome do aluno..." oninput="filtrarEmTempoReal()" autocomplete="off">
+      </div>
+    <% } %>
+
+    <!-- Filtro por Cursos -->
+    <select name="curso_id" id="filtro-curso" class="form-select" style="width:auto" onchange="filtrarEmTempoReal()">
+      <option value="">Todos os cursos</option>
+      <% if (typeof cursos !== 'undefined' && cursos && cursos.length) { %>
+        <% cursos.forEach(c => { %>
+          <option value="<%= c.id %>" <%= filtros.curso_id == c.id ? 'selected' : '' %>><%= c.nome %></option>
+        <% }) %>
+      <% } %>
+    </select>
+
     <select name="status" class="form-select" style="width:auto">
-      <option value="">Todos</option>
+      <option value="">Todos os status</option>
       <option value="pago" <%= filtros.status==='pago'?'selected':'' %>>Pago</option>
       <option value="pendente" <%= filtros.status==='pendente'?'selected':'' %>>Pendente</option>
       <option value="vencido" <%= filtros.status==='vencido'?'selected':'' %>>Vencido</option>
@@ -78,6 +94,7 @@
         matricula_id: m.matricula_id,
         matricula_numero: m.matricula_numero,
         turma_nome: m.turma_nome,
+        curso_id: m.curso_id || '',
         curso_nome: m.curso_nome,
         itens: [],
         total_pagas: 0,
@@ -108,7 +125,7 @@
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px">
   <div style="font-weight:700;color:var(--text-primary);font-size:14px;display:flex;align-items:center;gap:6px">
     <i class="bi bi-people-fill" style="color:var(--primary);font-size:16px"></i>
-    <span><strong><%= listaGrupos.length %></strong> aluno<%= listaGrupos.length > 1 ? 's' : '' %> encontrado<%= listaGrupos.length > 1 ? 's' : '' %></span>
+    <span id="contador-alunos-encontrados"><strong><%= listaGrupos.length %></strong> aluno<%= listaGrupos.length > 1 ? 's' : '' %> encontrado<%= listaGrupos.length > 1 ? 's' : '' %></span>
   </div>
   <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-all" onclick="toggleAllAccordions()" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 14px;font-weight:600">
     <i class="bi bi-arrows-expand" id="icon-toggle-all"></i>
@@ -116,13 +133,26 @@
   </button>
 </div>
 
+<!-- Feedback caso a busca em tempo real não retorne nada -->
+<div id="busca-vazia-feedback" class="card mb-3" style="display:none;border-radius:16px">
+  <div class="card-body">
+    <div class="empty-state" style="padding:28px 20px"><div class="empty-icon">🔍</div><h5>Nenhum aluno encontrado para esse filtro</h5><p class="text-muted">Tente outro nome ou altere o filtro de curso.</p></div>
+  </div>
+</div>
+
 <!-- Accordions dos Alunos -->
 <div class="aluno-accordion-container">
-  <% listaGrupos.forEach((g, idx) => { %>
-  <div class="card mb-3 aluno-accordion-item" id="accordion-item-<%= idx %>" style="border-radius:16px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,66,34,0.04);overflow:hidden;transition:all 0.2s ease">
+  <% listaGrupos.forEach((g) => { %>
+  <div class="card mb-3 aluno-accordion-item" 
+       data-nome="<%= g.aluno_nome.toLowerCase() %>" 
+       data-ra="<%= (g.aluno_ra || '').toLowerCase() %>" 
+       data-curso-id="<%= g.curso_id %>"
+       data-curso-nome="<%= (g.curso_nome || '').toLowerCase() %>"
+       data-turma-nome="<%= (g.turma_nome || '').toLowerCase() %>"
+       style="border-radius:16px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,66,34,0.04);overflow:hidden;transition:all 0.2s ease">
     
     <!-- Cabeçalho do Aluno (Clicável) -->
-    <div class="aluno-accordion-header" onclick="toggleAlunoAccordion(<%= idx %>)" style="padding:14px 20px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:16px;transition:background 0.2s">
+    <div class="aluno-accordion-header" onclick="toggleAlunoAccordion(this)" style="padding:14px 20px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:16px;transition:background 0.2s">
       
       <!-- Lado Esquerdo: Foto/Avatar + Nome e Matrícula -->
       <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0">
@@ -162,31 +192,16 @@
         </div>
       </div>
 
-      <!-- Lado Direito: Resumo das Mensalidades + Setinha -->
+      <!-- Lado Direito: Apenas VENCIDAS (se houver) + Setinha -->
       <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-          <% if (g.total_vencidas > 0) { %>
-            <span style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
-              <i class="bi bi-exclamation-triangle-fill"></i> <%= g.total_vencidas %> vencida<%= g.total_vencidas > 1 ? 's' : '' %>
-            </span>
-          <% } %>
-          <% if (g.total_pendentes > 0) { %>
-            <span style="background:#fef3c7;color:#d97706;border:1px solid #fde68a;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
-              <i class="bi bi-clock-fill"></i> <%= g.total_pendentes %> pendente<%= g.total_pendentes > 1 ? 's' : '' %>
-            </span>
-          <% } %>
-          <% if (g.total_pagas > 0) { %>
-            <span style="background:#dcfce7;color:#16a34a;border:1px solid #bbf7d0;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
-              <i class="bi bi-check-circle-fill"></i> <%= g.total_pagas %> paga<%= g.total_pagas > 1 ? 's' : '' %>
-            </span>
-          <% } %>
-          <span style="background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">
-            <%= g.itens.length %> mens.
+        <% if (g.total_vencidas > 0) { %>
+          <span style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px">
+            <i class="bi bi-exclamation-triangle-fill"></i> <%= g.total_vencidas %> vencida<%= g.total_vencidas > 1 ? 's' : '' %>
           </span>
-        </div>
+        <% } %>
 
         <!-- Botão com a Setinha que gira -->
-        <div id="chevron-<%= idx %>" style="width:34px;height:34px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;transition:all 0.25s ease;flex-shrink:0">
+        <div class="accordion-chevron-box" style="width:34px;height:34px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;color:#475569;transition:all 0.25s ease;flex-shrink:0">
           <i class="bi bi-chevron-down" style="font-size:14px;font-weight:bold;transition:transform 0.25s ease"></i>
         </div>
       </div>
@@ -194,7 +209,7 @@
     </div>
 
     <!-- Tabela expansível de mensalidades deste aluno -->
-    <div id="accordion-body-<%= idx %>" style="display:none;border-top:1px solid var(--border);background:#fafafa">
+    <div class="aluno-accordion-body" style="display:none;border-top:1px solid var(--border);background:#fafafa">
       <div style="overflow-x:auto">
         <table class="table mb-0" style="table-layout:fixed;width:100%;border-collapse:collapse;background:#ffffff">
           <thead>
@@ -284,24 +299,29 @@
 </div>
 
 <script>
-function toggleAlunoAccordion(idx) {
-  const body = document.getElementById('accordion-body-' + idx);
-  const chevron = document.getElementById('chevron-' + idx);
-  const item = document.getElementById('accordion-item-' + idx);
-  if (!body || !chevron) return;
+function toggleAlunoAccordion(header) {
+  const item = header.closest('.aluno-accordion-item');
+  if (!item) return;
+  const body = item.querySelector('.aluno-accordion-body');
+  const chevronBox = item.querySelector('.accordion-chevron-box');
+  if (!body) return;
 
   const isHidden = body.style.display === 'none';
   if (isHidden) {
     body.style.display = 'block';
-    chevron.style.transform = 'rotate(180deg)';
-    chevron.style.background = 'var(--primary-light, #fff0df)';
-    chevron.style.color = 'var(--primary, #ef7434)';
+    if (chevronBox) {
+      chevronBox.style.transform = 'rotate(180deg)';
+      chevronBox.style.background = 'var(--primary-light, #fff0df)';
+      chevronBox.style.color = 'var(--primary, #ef7434)';
+    }
     item.style.borderColor = 'var(--primary, #ef7434)';
   } else {
     body.style.display = 'none';
-    chevron.style.transform = 'rotate(0deg)';
-    chevron.style.background = '#f8fafc';
-    chevron.style.color = '#475569';
+    if (chevronBox) {
+      chevronBox.style.transform = 'rotate(0deg)';
+      chevronBox.style.background = '#f8fafc';
+      chevronBox.style.color = '#475569';
+    }
     item.style.borderColor = 'var(--border)';
   }
 }
@@ -310,22 +330,26 @@ let todosAbertos = false;
 function toggleAllAccordions() {
   todosAbertos = !todosAbertos;
   const cards = document.querySelectorAll('.aluno-accordion-item');
-  cards.forEach((item, idx) => {
-    const body = document.getElementById('accordion-body-' + idx);
-    const chevron = document.getElementById('chevron-' + idx);
-    if (!body || !chevron) return;
+  cards.forEach(item => {
+    const body = item.querySelector('.aluno-accordion-body');
+    const chevronBox = item.querySelector('.accordion-chevron-box');
+    if (!body) return;
 
     if (todosAbertos) {
       body.style.display = 'block';
-      chevron.style.transform = 'rotate(180deg)';
-      chevron.style.background = 'var(--primary-light, #fff0df)';
-      chevron.style.color = 'var(--primary, #ef7434)';
+      if (chevronBox) {
+        chevronBox.style.transform = 'rotate(180deg)';
+        chevronBox.style.background = 'var(--primary-light, #fff0df)';
+        chevronBox.style.color = 'var(--primary, #ef7434)';
+      }
       item.style.borderColor = 'var(--primary, #ef7434)';
     } else {
       body.style.display = 'none';
-      chevron.style.transform = 'rotate(0deg)';
-      chevron.style.background = '#f8fafc';
-      chevron.style.color = '#475569';
+      if (chevronBox) {
+        chevronBox.style.transform = 'rotate(0deg)';
+        chevronBox.style.background = '#f8fafc';
+        chevronBox.style.color = '#475569';
+      }
       item.style.borderColor = 'var(--border)';
     }
   });
@@ -340,6 +364,44 @@ function toggleAllAccordions() {
       icon.className = 'bi bi-arrows-expand';
       text.textContent = 'Expandir Todos';
     }
+  }
+}
+
+function filtrarEmTempoReal() {
+  const buscaInput = document.getElementById('input-busca-aluno');
+  const termo = buscaInput ? buscaInput.value.trim().toLowerCase() : '';
+  const cursoSelect = document.getElementById('filtro-curso');
+  const cursoId = cursoSelect ? cursoSelect.value : '';
+
+  const cards = document.querySelectorAll('.aluno-accordion-item');
+  let visiveis = 0;
+
+  cards.forEach(card => {
+    const nome = card.dataset.nome || '';
+    const ra = card.dataset.ra || '';
+    const cId = card.dataset.cursoId || '';
+    const cursoNome = card.dataset.cursoNome || '';
+    const turmaNome = card.dataset.turmaNome || '';
+
+    const bateBusca = !termo || nome.includes(termo) || ra.includes(termo) || cursoNome.includes(termo) || turmaNome.includes(termo);
+    const bateCurso = !cursoId || cId === cursoId;
+
+    if (bateBusca && bateCurso) {
+      card.style.display = '';
+      visiveis++;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+
+  const contadorEl = document.getElementById('contador-alunos-encontrados');
+  if (contadorEl) {
+    contadorEl.innerHTML = '<strong>' + visiveis + '</strong> aluno' + (visiveis > 1 ? 's' : '') + ' encontrado' + (visiveis > 1 ? 's' : '');
+  }
+
+  const feedbackEl = document.getElementById('busca-vazia-feedback');
+  if (feedbackEl) {
+    feedbackEl.style.display = (visiveis === 0 && cards.length > 0) ? 'block' : 'none';
   }
 }
 </script>

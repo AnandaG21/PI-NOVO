@@ -2,6 +2,7 @@ const Mensalidade = require('../models/mensalidade');
 const Boleto = require('../models/boleto');
 const Matricula = require('../models/matricula');
 const Aluno = require('../models/aluno');
+const Curso = require('../models/curso');
 const db = require('../utils/db');
 const Responsavel = require('../models/responsavel');
 const mercadoPagoService = require('../services/mercadoPagoService');
@@ -31,12 +32,12 @@ const mensalidadeController = {
   listar: async (req, res) => {
     try {
       await Mensalidade.atualizarVencidas();
-      const { status, aluno_id, mes, ano, search } = req.query;
+      const { status, aluno_id, mes, ano, search, curso_id } = req.query;
       const perfil = req.session.usuario.perfil;
 
       let sql = `
         SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra, a.foto_url as aluno_foto,
-               mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome
+               mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome, c.id as curso_id
         FROM mensalidades ms
         JOIN alunos a ON ms.aluno_id = a.id
         JOIN matriculas mt ON ms.matricula_id = mt.id
@@ -48,6 +49,7 @@ const mensalidadeController = {
 
       if (status) { params.push(status); sql += ` AND ms.status = $${params.length}`; }
       if (perfil === 'admin' && aluno_id) { params.push(aluno_id); sql += ` AND ms.aluno_id = $${params.length}`; }
+      if (curso_id) { params.push(curso_id); sql += ` AND c.id = $${params.length}`; }
       if (perfil === 'aluno') { params.push(req.session.aluno_id); sql += ` AND ms.aluno_id = $${params.length}`; }
       if (perfil === 'responsavel') {
         params.push(req.session.usuario.id);
@@ -83,6 +85,8 @@ const mensalidadeController = {
           ? await Responsavel.alunosDoUsuario(req.session.usuario.id)
           : [];
 
+      const cursos = await Curso.findAll({ where: { status: 'ativo' } });
+
       // Matrículas ativas para o modal de gerar mensalidade (admin)
       let matriculas = [];
       if (perfil === 'admin') {
@@ -100,8 +104,8 @@ const mensalidadeController = {
       }
 
       res.render('mensalidades/index', {
-        title: 'Mensalidades', mensalidades, resumo, alunos, matriculas,
-        filtros: { status: status || '', aluno_id: aluno_id || '', mes: mes || '', ano: ano || new Date().getFullYear(), search: search || '' }
+        title: 'Mensalidades', mensalidades, resumo, alunos, matriculas, cursos,
+        filtros: { status: status || '', aluno_id: aluno_id || '', curso_id: curso_id || '', mes: mes || '', ano: ano || new Date().getFullYear(), search: search || '' }
       });
     } catch (err) {
       console.error(err);

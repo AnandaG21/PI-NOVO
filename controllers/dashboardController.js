@@ -130,8 +130,9 @@ const dashboardController = {
           FROM mensalidades ms
           JOIN matriculas mt ON ms.matricula_id = mt.id
           JOIN turmas t ON mt.turma_id = t.id
-          WHERE ms.aluno_id = $1
-          ORDER BY ms.ano_referencia ASC, ms.mes_referencia ASC, ms.vencimento ASC
+          WHERE ms.aluno_id = $1 AND ms.status IN ('pendente','vencido')
+          ORDER BY ms.vencimento
+          LIMIT 6
         `, [alunoId]);
 
         const [alunoInfo] = await db.query(`SELECT nome, foto_url FROM alunos WHERE id = $1`, [alunoId]);

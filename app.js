@@ -72,6 +72,21 @@ app.use((req, res, next) => {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
   };
   res.locals.mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+  // Nome curto (primeiro + último) e foto do usuário logado para o navbar
+  if (req.session && req.session.usuario) {
+    const partes = (req.session.usuario.nome || '').trim().split(' ').filter(Boolean);
+    res.locals.usuarioNome = partes.length > 1
+      ? partes[0] + ' ' + partes[partes.length - 1]
+      : partes[0] || '';
+    res.locals.usuarioPerfil = req.session.usuario.perfil || '';
+    res.locals.usuarioFoto = req.session.usuarioFoto || null;
+  } else {
+    res.locals.usuarioNome = '';
+    res.locals.usuarioPerfil = '';
+    res.locals.usuarioFoto = null;
+  }
+
   next();
 });
 

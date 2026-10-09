@@ -11,6 +11,27 @@
         <i class="bi bi-clock"></i>
         <span id="clock"></span>
       </span>
+
+      <% 
+        const uNome = (typeof usuarioNome !== 'undefined' && usuarioNome) ? usuarioNome : (typeof locals !== 'undefined' && locals.usuarioNome ? locals.usuarioNome : '');
+        const uFoto = (typeof usuarioFoto !== 'undefined' && usuarioFoto) ? usuarioFoto : (typeof locals !== 'undefined' && locals.usuarioFoto ? locals.usuarioFoto : null);
+      %>
+      <% if (uNome) { %>
+      <div class="topbar-user" title="<%= uNome %>">
+        <% if (uFoto) { %>
+          <img src="<%= uFoto %>" alt="<%= uNome %>" class="topbar-avatar" onerror="this.onerror=null; if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; this.style.display='none';">
+          <div class="topbar-avatar topbar-avatar-initials" style="display:none">
+            <%= uNome.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase() %>
+          </div>
+        <% } else { %>
+          <div class="topbar-avatar topbar-avatar-initials">
+            <%= uNome.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase() %>
+          </div>
+        <% } %>
+        <span class="topbar-username"><%= uNome %></span>
+      </div>
+      <% } %>
+
       <form action="/logout" method="POST" style="margin:0">
         <button type="submit" class="btn btn-secondary btn-sm" title="Sair do sistema">
           <i class="bi bi-box-arrow-right"></i> Sair

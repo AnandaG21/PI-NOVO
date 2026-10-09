@@ -1,6 +1,11 @@
 <%- include('../partials/head', {title}) %>
 <%- include('../partials/sidebar') %>
-<%- include('../partials/navbar', {title}) %>
+<% 
+  const partesAluno = (typeof alunoNome !== 'undefined' && alunoNome ? alunoNome : (typeof usuarioNome !== 'undefined' ? usuarioNome : '')).trim().split(' ').filter(Boolean);
+  const nomeExibicao = partesAluno.length > 1 ? (partesAluno[0] + ' ' + partesAluno[partesAluno.length - 1]) : (partesAluno[0] || '');
+  const fotoExibicao = typeof alunoFoto !== 'undefined' && alunoFoto ? alunoFoto : (typeof usuarioFoto !== 'undefined' ? usuarioFoto : null);
+%>
+<%- include('../partials/navbar', {title, usuarioNome: nomeExibicao, usuarioFoto: fotoExibicao}) %>
 
 <div class="page-header mb-4">
   <div>
@@ -49,7 +54,6 @@
 <div class="card">
   <div class="card-header" style="background:#e6f4ea !important;display:flex;justify-content:space-between;align-items:center">
     <h5 style="color:#000000;font-weight:700;margin:0"><i class="bi bi-cash-stack"></i> Mensalidades Pendentes</h5>
-    <a href="/boletos" class="btn btn-secondary btn-sm" style="color:#000000;border-color:#cbd5e1;background:#ffffff">Meus Boletos</a>
   </div>
   <div class="card-body" style="padding:0">
     <% if (mensalidadesPendentes.length === 0) { %>

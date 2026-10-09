@@ -584,6 +584,54 @@ body {
 .topbar-right .btn-secondary { color:#fff; background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.5); }
 .topbar-right .btn-secondary:hover { color:var(--primary-dark); background:#fff; border-color:#fff; }
 .topbar-right .text-muted { color:#fff !important; }
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+}
+.topbar-user:hover {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+.topbar-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: block;
+  flex-shrink: 0;
+}
+.topbar-avatar-initials {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--primary, #ef7434);
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.5px;
+}
+.topbar-username {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
 .page-title { font-size: 18px; font-weight: 800; }
 .content { padding: 28px 30px 36px; }
 .page-header h1 { font-size: 25px; font-weight: 900; }

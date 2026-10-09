@@ -5,13 +5,39 @@
 const authMiddleware = {
 
   // Verifica se o usuário está autenticado
-  verificarAutenticacao: (req, res, next) => {
+  verificarAutenticacao: async (req, res, next) => {
     if (req.session && req.session.usuario) {
       req.user = req.session.usuario;
       if (req.session.usuario.trocar_senha) {
         req.session.warning = 'Defina uma nova senha para continuar usando o sistema.';
         return res.redirect('/alterar-senha');
       }
+
+      // Se for aluno, garante que foto e ID do aluno estão sincronizados
+      if (req.session.usuario.perfil === 'aluno' && req.session.usuarioFoto === undefined) {
+        try {
+          const Aluno = require('../models/Aluno');
+          const aluno = await Aluno.findOne({ where: { usuario_id: req.session.usuario.id } });
+          if (aluno) {
+            req.session.aluno_id = aluno.id;
+            req.session.usuarioFoto = aluno.foto_url || null;
+            if (aluno.nome) req.session.usuario.nome = aluno.nome;
+          } else {
+            req.session.usuarioFoto = null;
+          }
+        } catch (e) {
+          req.session.usuarioFoto = null;
+        }
+      }
+
+      // Formata nome (primeiro + último) e foto para o header
+      const partes = (req.session.usuario.nome || '').trim().split(' ').filter(Boolean);
+      res.locals.usuarioNome = partes.length > 1
+        ? partes[0] + ' ' + partes[partes.length - 1]
+        : partes[0] || '';
+      res.locals.usuarioPerfil = req.session.usuario.perfil || '';
+      res.locals.usuarioFoto = req.session.usuarioFoto || null;
+
       return next();
     }
     req.session.urlOriginal = req.originalUrl;

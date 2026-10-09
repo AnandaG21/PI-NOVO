@@ -93,7 +93,11 @@ const authController = {
       // Se aluno, busca dados do aluno
       if (usuario.perfil === 'aluno') {
         const aluno = await Aluno.findOne({ where: { usuario_id: usuario.id } });
-        if (aluno) req.session.aluno_id = aluno.id;
+        if (aluno) {
+          req.session.aluno_id = aluno.id;
+          req.session.usuarioFoto = aluno.foto_url || null;
+          req.session.usuario.nome = aluno.nome || usuario.nome;
+        }
       }
 
       if (usuario.trocar_senha) {

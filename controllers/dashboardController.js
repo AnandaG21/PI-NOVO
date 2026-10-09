@@ -135,10 +135,26 @@ const dashboardController = {
           LIMIT 6
         `, [alunoId]);
 
+        const [alunoInfo] = await db.query(`SELECT nome, foto_url FROM alunos WHERE id = $1`, [alunoId]);
+        const alunoNome = alunoInfo[0]?.nome || req.session.usuario.nome || '';
+        const alunoFoto = alunoInfo[0]?.foto_url || null;
+
+        if (req.session && req.session.usuario) {
+          req.session.usuarioFoto = alunoFoto;
+          if (alunoNome) req.session.usuario.nome = alunoNome;
+          const partes = (alunoNome || '').trim().split(' ').filter(Boolean);
+          res.locals.usuarioNome = partes.length > 1
+            ? partes[0] + ' ' + partes[partes.length - 1]
+            : partes[0] || '';
+          res.locals.usuarioFoto = alunoFoto;
+        }
+
         return res.render('dashboard/aluno', {
           title: 'Meu Painel — SEM',
           minhasMatriculas,
-          mensalidadesPendentes
+          mensalidadesPendentes,
+          alunoNome,
+          alunoFoto
         });
       }
 

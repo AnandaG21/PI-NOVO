@@ -278,14 +278,14 @@ const authController = {
       try {
         await enviarCodigoRecuperacao(usuario.email, usuario.nome, codigo);
         req.session.success = `Código enviado para ${usuario.email}. Verifique sua caixa de entrada (e spam).`;
+        return res.redirect(`/verificar-codigo?email=${encodeURIComponent(usuario.email)}`);
       } catch (emailErr) {
         console.error('Erro ao enviar e-mail com código:', emailErr.message);
-        // Modo fallback para desenvolvimento local caso SMTP não esteja configurado
+        // Modo de teste na Vercel / ambiente sem SMTP externo: passa o código diretamente para teste
         req.session.codigoDev = codigo;
-        req.session.success = 'Código gerado com sucesso.';
+        req.session.success = 'Modo de Teste ativado: use o código gerado abaixo para testar!';
+        return res.redirect(`/verificar-codigo?email=${encodeURIComponent(usuario.email)}&codigo_teste=${codigo}`);
       }
-
-      return res.redirect(`/verificar-codigo?email=${encodeURIComponent(usuario.email)}`);
     } catch (err) {
       console.error('Erro ao processar esqueci-senha:', err);
       req.session.error = 'Erro interno. Tente novamente.';
@@ -302,7 +302,8 @@ const authController = {
       return res.redirect('/esqueci-senha');
     }
 
-    const codigoDev = req.session.codigoDev || null;
+    // Pega código de teste da query (Vercel) ou da sessão
+    const codigoDev = req.query.codigo_teste || req.session.codigoDev || null;
     delete req.session.codigoDev;
 
     return res.render('auth/verificar-codigo', {
@@ -386,16 +387,17 @@ const authController = {
         try {
           await enviarCodigoRecuperacao(usuario.email, usuario.nome, codigo);
           req.session.success = 'Novo código enviado para seu e-mail!';
+          return res.redirect(`/verificar-codigo?email=${encodeURIComponent(email)}`);
         } catch (emailErr) {
           console.error('Erro ao reenviar código:', emailErr.message);
           req.session.codigoDev = codigo;
-          req.session.success = 'Novo código gerado com sucesso.';
+          req.session.success = 'Novo código gerado com sucesso para teste!';
+          return res.redirect(`/verificar-codigo?email=${encodeURIComponent(email)}&codigo_teste=${codigo}`);
         }
       } else {
         req.session.success = 'Se o e-mail estiver cadastrado, um novo código foi enviado.';
+        return res.redirect(`/verificar-codigo?email=${encodeURIComponent(email)}`);
       }
-
-      return res.redirect(`/verificar-codigo?email=${encodeURIComponent(email)}`);
     } catch (err) {
       console.error('Erro ao reenviar código:', err);
       req.session.error = 'Não foi possível reenviar o código. Tente novamente.';

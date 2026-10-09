@@ -362,10 +362,15 @@
       <% } %>
 
       <% if (typeof codigoDev !== 'undefined' && codigoDev) { %>
-        <div class="dev-box">
-          <i class="bi bi-info-circle-fill"></i>
-          <strong>Código para teste:</strong>
-          <span class="dev-code"><%= codigoDev %></span>
+        <div class="dev-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <i class="bi bi-info-circle-fill"></i>
+            <strong>Modo de Teste:</strong>
+            <span class="dev-code"><%= codigoDev %></span>
+          </div>
+          <button type="button" onclick="preencherCodigo('<%= codigoDev %>')" style="background:var(--laranja);color:#fff;border:none;padding:6px 14px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+            <i class="bi bi-check2-circle"></i> Preencher
+          </button>
         </div>
       <% } %>
 
@@ -411,6 +416,14 @@
   </main>
 
   <script>
+    function preencherCodigo(val) {
+      const input = document.getElementById('codigo');
+      if (input && val) {
+        input.value = val;
+        input.focus();
+      }
+    }
+
     // Apenas números no campo de código
     const codigoInput = document.getElementById('codigo');
     if (codigoInput) {

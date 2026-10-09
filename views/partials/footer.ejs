@@ -3,17 +3,6 @@
 </div><!-- /layout -->
 
 <script src="/js/main.js"></script>
-<script>
-  // Relógio ao vivo
-  function atualizarRelogio() {
-    const el = document.getElementById('clock');
-    if (el) {
-      el.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    }
-  }
-  atualizarRelogio();
-  setInterval(atualizarRelogio, 60000);
-</script>
 
 <!-- SDK oficial do Mercado Pago v2 -->
 <script src="https://sdk.mercadopago.com/js/v2"></script>

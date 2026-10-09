@@ -236,6 +236,18 @@
       transform: translateY(0);
     }
 
+    .forgot-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--texto-suave);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .forgot-link:hover { color: var(--laranja); }
+
     .alert {
       margin-bottom: 20px;
       padding: 12px 18px;
@@ -356,6 +368,10 @@
           <span>Entrar</span>
           <i class="bi bi-chevron-right"></i>
         </button>
+
+        <a href="/esqueci-senha" class="forgot-link">
+          <i class="bi bi-question-circle"></i> Esqueci minha senha
+        </a>
       </form>
     </section>
   </main>

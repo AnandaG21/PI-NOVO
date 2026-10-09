@@ -112,9 +112,11 @@ const authMiddleware = {
     res.locals.success = req.session.success || null;
     res.locals.error   = req.session.error   || null;
     res.locals.warning = req.session.warning || null;
+    res.locals.resetLink = req.session.resetLink || null;
     delete req.session.success;
     delete req.session.error;
     delete req.session.warning;
+    delete req.session.resetLink;
 
     next();
   }

@@ -62,6 +62,16 @@ const db = {
         // Silencioso se não tiver permissão de ALTER TABLE
       }
 
+      // Garante colunas de reset de senha na tabela usuarios
+      try {
+        await pool.query(`
+          ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS reset_token VARCHAR(255);
+          ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS reset_token_expira TIMESTAMPTZ;
+        `);
+      } catch (colErr) {
+        // Silencioso se não tiver permissão de ALTER TABLE
+      }
+
       return true;
     } catch (error) {
       console.error('❌ Falha ao conectar ao PostgreSQL:', error.message);

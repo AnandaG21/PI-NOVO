@@ -1,3 +1,82 @@
+<style>
+  .topbar-user-menu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .topbar-user-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px 10px 4px 4px;
+    border-radius: 30px;
+    transition: background 0.2s;
+    font-family: inherit;
+  }
+
+  .topbar-user-btn:hover { background: rgba(0,0,0,0.05); }
+
+  .topbar-user-btn .caret {
+    font-size: 12px;
+    color: #62827e;
+    transition: transform 0.2s;
+  }
+
+  .topbar-user-btn[aria-expanded="true"] .caret {
+    transform: rotate(180deg);
+  }
+
+  .topbar-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 200px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(23,77,72,0.15);
+    border: 1px solid #e8f4f2;
+    z-index: 9999;
+    overflow: hidden;
+    animation: dropdownIn 0.18s ease;
+  }
+
+  @keyframes dropdownIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .topbar-dropdown.open { display: block; }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #174d48;
+    text-decoration: none;
+    transition: background 0.15s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+  }
+
+  .dropdown-item:hover { background: #f0fdf9; color: #1fa89b; }
+  .dropdown-item.danger:hover { background: #fff0ec; color: #c93b18; }
+  .dropdown-item i { font-size: 16px; }
+
+  .dropdown-divider { height: 1px; background: #f0f7f5; margin: 4px 0; }
+</style>
+
 <div class="main">
   <header class="topbar">
     <a class="topbar-logo" href="/dashboard" aria-label="Ir para o dashboard">
@@ -13,28 +92,66 @@
         const uFoto = (typeof usuarioFoto !== 'undefined' && usuarioFoto) ? usuarioFoto : (typeof locals !== 'undefined' && locals.usuarioFoto ? locals.usuarioFoto : null);
       %>
       <% if (uNome) { %>
-      <div class="topbar-user" title="<%= uNome %>">
-        <% if (uFoto) { %>
-          <img src="<%= uFoto %>" alt="<%= uNome %>" class="topbar-avatar" onerror="this.onerror=null; if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; this.style.display='none';">
-          <div class="topbar-avatar topbar-avatar-initials" style="display:none">
-            <%= uNome.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase() %>
+      <div class="topbar-user-menu">
+        <button class="topbar-user-btn" id="userMenuBtn" aria-expanded="false" aria-haspopup="true" title="Menu do usuário">
+          <div class="topbar-user">
+            <% if (uFoto) { %>
+              <img src="<%= uFoto %>" alt="<%= uNome %>" class="topbar-avatar" onerror="this.onerror=null; if(this.nextElementSibling) this.nextElementSibling.style.display='flex'; this.style.display='none';">
+              <div class="topbar-avatar topbar-avatar-initials" style="display:none">
+                <%= uNome.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase() %>
+              </div>
+            <% } else { %>
+              <div class="topbar-avatar topbar-avatar-initials">
+                <%= uNome.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase() %>
+              </div>
+            <% } %>
+            <span class="topbar-username"><%= uNome %></span>
           </div>
-        <% } else { %>
-          <div class="topbar-avatar topbar-avatar-initials">
-            <%= uNome.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase() %>
-          </div>
-        <% } %>
-        <span class="topbar-username"><%= uNome %></span>
-      </div>
-      <% } %>
+          <i class="bi bi-chevron-down caret"></i>
+        </button>
 
+        <div class="topbar-dropdown" id="userDropdown">
+          <a href="/trocar-senha" class="dropdown-item">
+            <i class="bi bi-shield-lock"></i> Trocar Senha
+          </a>
+          <div class="dropdown-divider"></div>
+          <form action="/logout" method="POST" style="margin:0">
+            <button type="submit" class="dropdown-item danger">
+              <i class="bi bi-box-arrow-right"></i> Sair do Sistema
+            </button>
+          </form>
+        </div>
+      </div>
+      <% } else { %>
       <form action="/logout" method="POST" style="margin:0">
         <button type="submit" class="btn btn-secondary btn-sm" title="Sair do sistema">
           <i class="bi bi-box-arrow-right"></i> Sair
         </button>
       </form>
+      <% } %>
     </div>
   </header>
 
   <div class="content">
     <%- include('alerts') %>
+
+<script>
+  (function() {
+    const btn = document.getElementById('userMenuBtn');
+    const dropdown = document.getElementById('userDropdown');
+    if (!btn || !dropdown) return;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = dropdown.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    });
+
+    document.addEventListener('click', () => {
+      dropdown.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+
+    dropdown.addEventListener('click', (e) => e.stopPropagation());
+  })();
+</script>

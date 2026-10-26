@@ -2,89 +2,259 @@
 <%- include('../partials/sidebar') %>
 <%- include('../partials/navbar', {title}) %>
 
+<%
+  // Calcular juros (2% ao mês + 0.033% ao dia de mora)
+  const hoje = new Date();
+  const venc  = new Date(mens.vencimento);
+  const estaVencido = venc < hoje && mens.status !== 'pago';
+  let diasAtraso = 0, valorJuros = 0, valorMulta = 0, valorTotal = parseFloat(mens.valor);
+  const TAXA_JUROS_MES = 0.02;   // 2% ao mês
+  const TAXA_MULTA     = 0.02;   // 2% de multa única
+  if (estaVencido) {
+    diasAtraso = Math.floor((hoje - venc) / (1000 * 60 * 60 * 24));
+    valorMulta  = valorTotal * TAXA_MULTA;
+    valorJuros  = valorTotal * (TAXA_JUROS_MES / 30) * diasAtraso;
+    valorTotal  = valorTotal + valorMulta + valorJuros;
+  }
+%>
+
 <div class="page-header">
   <div>
-    <h1><i class="bi bi-cash-coin" style="color:var(--success)"></i> Registrar Pagamento em Dinheiro</h1>
-    <p class="text-muted fs-sm">Baixa manual — exclusivo para administradores</p>
+    <h1><i class="bi bi-wallet2" style="color:var(--primary)"></i> Registrar Pagamento — Admin</h1>
+    <p class="text-muted fs-sm">Baixa manual de mensalidade na escola · Exclusivo para administradores</p>
   </div>
   <a href="/mensalidades" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
 </div>
 
+<div class="grid grid-2 mb-4">
 
-<!-- Alerta de contexto -->
-<div style="background:#fff4d9;border-left:4px solid var(--warning);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:flex-start;gap:12px">
-  <i class="bi bi-exclamation-triangle-fill" style="color:var(--warning);font-size:18px;flex-shrink:0;margin-top:2px"></i>
-  <div>
-    <strong>Baixa Manual</strong><br>
-    <span style="font-size:13px;color:#64748b">Use este formulário <strong>somente</strong> quando o pagamento foi recebido fisicamente em dinheiro. Para pagamentos digitais (Pix, Boleto, Cartão), o sistema registra automaticamente.</span>
-  </div>
-</div>
-
-<div class="grid grid-2">
-
-  <!-- Dados da mensalidade -->
-  <div class="card mb-3">
-    <div class="card-header"><h5>Dados da Mensalidade</h5></div>
+  <!-- ── Dados da mensalidade ─────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header"><h5><i class="bi bi-receipt"></i> Dados da Mensalidade</h5></div>
     <div class="card-body">
       <div class="info-grid">
         <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
         <div class="info-item"><label>RA</label><span class="badge badge-secondary"><%= mens.aluno_ra %></span></div>
-        <div class="info-item"><label>Mês/Ano</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
+        <div class="info-item"><label>Referência</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
         <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
-        <div class="info-item"><label>Valor</label><span style="font-size:20px;font-weight:700;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span></div>
-        <div class="info-item"><label>Vencimento</label>
+        <div class="info-item">
+          <label>Valor Original</label>
+          <span style="font-size:20px;font-weight:700;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span>
+        </div>
+        <div class="info-item">
+          <label>Vencimento</label>
           <span style="font-weight:600">
             <%= formatarData(mens.vencimento) %>
-            <% if(new Date(mens.vencimento) < new Date()){ %> <span class="badge badge-danger">Vencido</span><% } %>
+            <% if(estaVencido){ %><span class="badge badge-danger" style="margin-left:4px">Vencido</span><% } %>
           </span>
         </div>
       </div>
+
+      <% if (estaVencido) { %>
+      <!-- Cálculo de Juros e Multa -->
+      <div style="margin-top:18px;background:linear-gradient(135deg,#fff4e6,#fff1dc);border:1.5px solid #f59e0b;border-radius:12px;padding:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#f59e0b;font-size:18px"></i>
+          <strong style="color:#92400e">Mensalidade Vencida — Encargos por Atraso</strong>
+        </div>
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          <tr style="border-bottom:1px solid #fde68a">
+            <td style="padding:5px 0;color:#64748b">Dias em atraso</td>
+            <td style="text-align:right;font-weight:600"><%= diasAtraso %> dia<%= diasAtraso===1?'':'s' %></td>
+          </tr>
+          <tr style="border-bottom:1px solid #fde68a">
+            <td style="padding:5px 0;color:#64748b">Valor original</td>
+            <td style="text-align:right"><%= formatarMoeda(mens.valor) %></td>
+          </tr>
+          <tr style="border-bottom:1px solid #fde68a">
+            <td style="padding:5px 0;color:#64748b">Multa (2%)</td>
+            <td style="text-align:right;color:#dc2626">+ <%= formatarMoeda(valorMulta) %></td>
+          </tr>
+          <tr style="border-bottom:1px solid #fde68a">
+            <td style="padding:5px 0;color:#64748b">Juros (<%= diasAtraso %> dia<%= diasAtraso===1?'':'s' %> × 0,067%/dia)</td>
+            <td style="text-align:right;color:#dc2626">+ <%= formatarMoeda(valorJuros) %></td>
+          </tr>
+          <tr>
+            <td style="padding:8px 0 0;font-weight:700;font-size:15px">Total a pagar</td>
+            <td style="text-align:right;font-weight:800;font-size:18px;color:#b45309;padding-top:8px"><%= formatarMoeda(valorTotal) %></td>
+          </tr>
+        </table>
+        <p style="font-size:11px;color:#92400e;margin-top:10px;margin-bottom:0">
+          <i class="bi bi-info-circle"></i> Multa de 2% + juros de 2% ao mês (0,067%/dia). O administrador pode ajustar o valor cobrado se houver acordo.
+        </p>
+      </div>
+      <% } %>
     </div>
   </div>
 
-  <!-- Formulário de baixa -->
+  <!-- ── Formulário de Registro ──────────────────────────────── -->
   <div class="card">
-    <div class="card-header">
-      <h5><i class="bi bi-cash-coin"></i> Registrar Recebimento em Dinheiro</h5>
-    </div>
+    <div class="card-header"><h5><i class="bi bi-wallet2"></i> Forma de Pagamento Recebida</h5></div>
     <div class="card-body">
-      <form action="/mensalidades/<%= mens.id %>/baixa-manual" method="POST">
+      <form action="/mensalidades/<%= mens.id %>/baixa-manual" method="POST" id="formBaixaManual">
+
+        <!-- Seletor de método -->
+        <div class="form-group" style="margin-bottom:20px">
+          <label class="form-label">Método de Pagamento <span class="required">*</span></label>
+          <div id="metodosGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+
+            <label class="metodo-card" data-metodo="dinheiro">
+              <input type="radio" name="metodo_pagamento" value="dinheiro" required style="display:none">
+              <span style="font-size:22px">💵</span>
+              <div>
+                <div style="font-weight:700;font-size:13px">Dinheiro</div>
+                <div style="font-size:11px;opacity:.75">Espécie / Cédulas</div>
+              </div>
+            </label>
+
+            <label class="metodo-card" data-metodo="pix">
+              <input type="radio" name="metodo_pagamento" value="pix" style="display:none">
+              <span style="font-size:22px">📱</span>
+              <div>
+                <div style="font-weight:700;font-size:13px">Pix</div>
+                <div style="font-size:11px;opacity:.75">Transferência Pix</div>
+              </div>
+            </label>
+
+            <label class="metodo-card" data-metodo="cartao_credito">
+              <input type="radio" name="metodo_pagamento" value="cartao_credito" style="display:none">
+              <span style="font-size:22px">💳</span>
+              <div>
+                <div style="font-weight:700;font-size:13px">Cartão Crédito</div>
+                <div style="font-size:11px;opacity:.75">Máquina física</div>
+              </div>
+            </label>
+
+            <label class="metodo-card" data-metodo="cartao_debito">
+              <input type="radio" name="metodo_pagamento" value="cartao_debito" style="display:none">
+              <span style="font-size:22px">💳</span>
+              <div>
+                <div style="font-weight:700;font-size:13px">Cartão Débito</div>
+                <div style="font-size:11px;opacity:.75">Máquina física</div>
+              </div>
+            </label>
+
+            <label class="metodo-card" data-metodo="transferencia">
+              <input type="radio" name="metodo_pagamento" value="transferencia" style="display:none">
+              <span style="font-size:22px">🏦</span>
+              <div>
+                <div style="font-weight:700;font-size:13px">Transferência</div>
+                <div style="font-size:11px;opacity:.75">TED / DOC</div>
+              </div>
+            </label>
+
+            <label class="metodo-card" data-metodo="boleto">
+              <input type="radio" name="metodo_pagamento" value="boleto" style="display:none">
+              <span style="font-size:22px">🏧</span>
+              <div>
+                <div style="font-weight:700;font-size:13px">Boleto</div>
+                <div style="font-size:11px;opacity:.75">Pago no banco</div>
+              </div>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- Detalhes extras para cartão -->
+        <div id="detalhesCartao" style="display:none">
+          <div class="form-row form-row-2" style="margin-bottom:14px">
+            <div class="form-group">
+              <label class="form-label">Bandeira</label>
+              <select name="bandeira_cartao" class="form-select" id="bandeira_cartao">
+                <option value="">Selecione</option>
+                <option value="Visa">Visa</option>
+                <option value="Mastercard">Mastercard</option>
+                <option value="Elo">Elo</option>
+                <option value="Amex">Amex</option>
+                <option value="Hipercard">Hipercard</option>
+              </select>
+            </div>
+            <div class="form-group" id="grupoParcelasCredito" style="display:none">
+              <label class="form-label">Parcelas</label>
+              <select name="parcelas_cartao" class="form-select">
+                <% for(let i=1;i<=12;i++){ %><option value="<%= i %>"><%= i %>x</option><% } %>
+              </select>
+            </div>
+          </div>
+        </div>
 
         <div class="form-group">
           <label class="form-label">Data do Recebimento <span class="required">*</span></label>
           <input type="date" name="data_pagamento" class="form-control" required
             value="<%= new Date().toISOString().slice(0,10) %>">
-          <small class="text-muted">Data em que o dinheiro foi recebido fisicamente</small>
         </div>
 
         <div class="form-group">
           <label class="form-label">Valor Recebido (R$) <span class="required">*</span></label>
-          <input type="number" name="valor_pago" class="form-control" step="0.01" required
-            value="<%= parseFloat(mens.valor).toFixed(2) %>">
-          <small class="text-muted">Preencha o valor exato recebido em espécie</small>
+          <input type="number" name="valor_pago" id="valorPago" class="form-control" step="0.01" required
+            value="<%= valorTotal.toFixed(2) %>">
+          <% if(estaVencido){ %>
+          <small class="text-muted" style="color:#f59e0b!important">
+            <i class="bi bi-info-circle"></i>
+            Valor preenchido com juros/multa (<%= formatarMoeda(valorTotal) %>). Ajuste se houver desconto.
+          </small>
+          <% } else { %>
+          <small class="text-muted">Preencha o valor exato recebido</small>
+          <% } %>
         </div>
 
         <div class="form-group">
           <label class="form-label">Observações</label>
-          <textarea name="observacoes" class="form-control" rows="3"
-            placeholder="Ex: Pagamento recebido pela secretaria em 10/09/2026..."></textarea>
+          <textarea name="observacoes" class="form-control" rows="2"
+            placeholder="Ex: Recebido pela secretaria, parcialmente parcelado no crédito..."></textarea>
         </div>
 
         <!-- Confirmação -->
         <div style="background:#f0fdf9;border:2px solid var(--success);border-radius:12px;padding:14px;margin-bottom:16px">
           <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px">
             <input type="checkbox" id="confirmar-baixa" style="margin-top:3px;width:16px;height:16px;accent-color:var(--success)" required>
-            <span>Confirmo que recebi o pagamento em dinheiro fisicamente e estou registrando a baixa manualmente.</span>
+            <span>Confirmo que o pagamento foi recebido e estou registrando a baixa manualmente.</span>
           </label>
         </div>
 
         <button type="submit" class="btn btn-success btn-lg" style="width:100%">
-          <i class="bi bi-check-circle"></i> Confirmar Baixa Manual
+          <i class="bi bi-check-circle"></i> Confirmar Recebimento
         </button>
       </form>
     </div>
   </div>
-
 </div>
+
+<style>
+.metodo-card {
+  display:flex; align-items:center; gap:10px;
+  border:2px solid var(--border-color,#e2e8f0);
+  border-radius:12px; padding:12px 14px; cursor:pointer;
+  transition:all .2s; background:#fff; user-select:none;
+}
+.metodo-card:hover { border-color:var(--primary); background:var(--primary-light,#eff6ff); }
+.metodo-card.selecionado {
+  border-color:var(--primary); background:var(--primary-light,#eff6ff);
+  box-shadow:0 0 0 3px rgba(var(--primary-rgb,59,130,246),.15);
+}
+</style>
+
+<script>
+  const metodosCards = document.querySelectorAll('.metodo-card');
+  const detalhesCartao = document.getElementById('detalhesCartao');
+  const grupoParcelasCredito = document.getElementById('grupoParcelasCredito');
+  const bandeira = document.getElementById('bandeira_cartao');
+
+  metodosCards.forEach(card => {
+    card.addEventListener('click', () => {
+      metodosCards.forEach(c => c.classList.remove('selecionado'));
+      card.classList.add('selecionado');
+      card.querySelector('input[type=radio]').checked = true;
+      const metodo = card.dataset.metodo;
+      const isCartao = metodo === 'cartao_credito' || metodo === 'cartao_debito';
+      detalhesCartao.style.display = isCartao ? 'block' : 'none';
+      grupoParcelasCredito.style.display = metodo === 'cartao_credito' ? 'block' : 'none';
+      bandeira.required = isCartao;
+    });
+  });
+
+  // Pré-selecionar dinheiro
+  document.querySelector('[data-metodo="dinheiro"]').click();
+</script>
 
 <%- include('../partials/footer') %>

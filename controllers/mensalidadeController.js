@@ -176,7 +176,7 @@ const mensalidadeController = {
         req.session.warning = 'Esta mensalidade já está paga.';
         return res.redirect('/mensalidades/' + mens.id);
       }
-      // Administrador registra recebimento físico em dinheiro
+      // Admin vê tela de baixa manual com todos os métodos
       if (req.session.usuario && req.session.usuario.perfil === 'admin') {
         return res.redirect('/mensalidades/' + mens.id + '/baixa-manual');
       }
@@ -496,7 +496,7 @@ const mensalidadeController = {
     }
   },
 
-  // ─── FLUXO FÍSICO: Dinheiro → Baixa Manual (somente admin) ─────────────
+  // ─── FLUXO FÍSICO: Baixa Manual (admin) — todos os métodos ─────────────
 
   // GET /mensalidades/:id/baixa-manual
   formBaixaManual: async (req, res) => {
@@ -507,14 +507,15 @@ const mensalidadeController = {
         req.session.warning = 'Esta mensalidade já está paga.';
         return res.redirect('/mensalidades/' + mens.id);
       }
-      res.render('mensalidades/receber', { title: 'Baixa Manual — Dinheiro', mens });
+      res.render('mensalidades/receber', { title: 'Registrar Pagamento', mens });
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
-  // POST /mensalidades/:id/baixa-manual — Registra pagamento em dinheiro
+  // POST /mensalidades/:id/baixa-manual — Registra pagamento em qualquer método
   baixaManual: async (req, res) => {
     try {
-      const { data_pagamento, valor_pago, observacoes } = req.body;
+      const { data_pagamento, valor_pago, observacoes, metodo_pagamento,
+              bandeira_cartao, parcelas_cartao } = req.body;
       const mens = await Mensalidade.findByPk(req.params.id);
       if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
       if (mens.status === 'pago') {
@@ -522,18 +523,58 @@ const mensalidadeController = {
         return res.redirect('/mensalidades/' + mens.id);
       }
 
+      const metodo = metodo_pagamento || 'dinheiro';
+      const valorPagoFinal = parseFloat(valor_pago) || parseFloat(mens.valor);
+
+      // Calcular juros para registrar na observação se vencido
+      const hoje = new Date();
+      const venc = new Date(mens.vencimento);
+      const estaVencido = venc < hoje;
+      let obsJuros = '';
+      if (estaVencido) {
+        const diasAtraso = Math.floor((hoje - venc) / (1000 * 60 * 60 * 24));
+        const valorOriginal = parseFloat(mens.valor);
+        const valorMulta = valorOriginal * 0.02;
+        const valorJuros = valorOriginal * (0.02 / 30) * diasAtraso;
+        obsJuros = ` | Vencida há ${diasAtraso} dia(s): multa R$${valorMulta.toFixed(2)} + juros R$${valorJuros.toFixed(2)}`;
+      }
+
+      // Descrição completa do método
+      const metodosLabel = {
+        dinheiro: 'Dinheiro (espécie)',
+        pix: 'Pix',
+        cartao_credito: 'Cartão de Crédito',
+        cartao_debito: 'Cartão de Débito',
+        transferencia: 'Transferência bancária (TED/DOC)',
+        boleto: 'Boleto bancário'
+      };
+      const metodoLabel = metodosLabel[metodo] || metodo;
+      let detalhesCartao = '';
+      if (metodo === 'cartao_credito' && bandeira_cartao) {
+        const parc = parseInt(parcelas_cartao) || 1;
+        detalhesCartao = ` — ${bandeira_cartao}${parc > 1 ? ` em ${parc}x` : ''}`;
+      } else if (metodo === 'cartao_debito' && bandeira_cartao) {
+        detalhesCartao = ` — ${bandeira_cartao}`;
+      }
+
+      const hoje_iso = hoje.toISOString().slice(0, 10);
+      const obsBase = observacoes
+        ? observacoes
+        : `Baixa manual via ${metodoLabel}${detalhesCartao} registrada pelo administrador em ${hoje_iso}`;
+
       await Mensalidade.update({
-        data_pagamento,
-        valor_pago: parseFloat(valor_pago),
-        metodo_pagamento: 'dinheiro',
+        data_pagamento: data_pagamento || hoje_iso,
+        valor_pago: valorPagoFinal,
+        metodo_pagamento: metodo,
         status: 'pago',
-        observacoes: observacoes || `Baixa manual em dinheiro registrada pelo administrador`
+        observacoes: obsBase + obsJuros
       }, { where: { id: req.params.id } });
 
       // Atualiza boleto vinculado, se existir
       await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [req.params.id]);
 
-      req.session.success = '✅ Pagamento em dinheiro registrado com sucesso!';
+      const icones = { dinheiro:'💵', pix:'📱', cartao_credito:'💳', cartao_debito:'💳', transferencia:'🏦', boleto:'🏧' };
+      req.session.success = `${icones[metodo]||'✅'} Pagamento via ${metodoLabel}${detalhesCartao} registrado com sucesso!`;
       res.redirect('/mensalidades/' + req.params.id);
     } catch (err) {
       console.error(err);

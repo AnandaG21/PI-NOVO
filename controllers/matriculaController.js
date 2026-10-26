@@ -276,6 +276,155 @@ const matriculaController = {
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
+  },
+
+  // API GET /matriculas/buscar-cpf?cpf=... — Busca aluno pelo CPF e retorna matrículas ativas
+  buscarPorCpf: async (req, res) => {
+    try {
+      const cpf = (req.query.cpf || '').replace(/\D/g, '');
+      if (cpf.length !== 11) return res.status(400).json({ erro: 'CPF inválido' });
+
+      // Busca o aluno
+      const [alunoRows] = await db.query(
+        `SELECT id, nome, ra, cpf, email, telefone, foto_url FROM alunos WHERE cpf = $1 OR cpf = $2 LIMIT 1`,
+        [cpf, cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')]
+      );
+      if (!alunoRows.length) return res.json({ encontrado: false });
+
+      const aluno = alunoRows[0];
+
+      // Busca matrículas ativas (com horários) para verificar conflito
+      const [matriculas] = await db.query(`
+        SELECT mt.id, mt.numero, t.nome as turma_nome, c.nome as curso_nome,
+               t.dia_semana, t.horario_inicio, t.horario_fim, t.id as turma_id
+        FROM matriculas mt
+        JOIN turmas t ON mt.turma_id = t.id
+        JOIN cursos c ON t.curso_id = c.id
+        WHERE mt.aluno_id = $1 AND mt.status = 'ativa'
+      `, [aluno.id]);
+
+      return res.json({ encontrado: true, aluno, matriculas });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ erro: err.message });
+    }
+  },
+
+  // GET /matriculas/adicionar-curso — Tela de rematrícula (adicionar curso a aluno existente)
+  novaParaAlunoExistente: async (req, res) => {
+    try {
+      const cursos = await Curso.findAll({ where: { status: 'ativo' } });
+      const turmas = await Turma.findAll({ where: { status: 'ativa' } });
+      for (const t of turmas) {
+        const matriculados = await Turma.contarAlunos(t.id);
+        t.vagas = t.capacidade_maxima - matriculados;
+      }
+      // Se já vier CPF na query, pré-preenche
+      const cpf = req.query.cpf || '';
+      res.render('matriculas/adicionar-curso', { title: 'Adicionar Curso ao Aluno', cursos, turmas, cpf });
+    } catch (err) {
+      req.session.error = 'Erro ao carregar formulário.';
+      res.redirect('/matriculas');
+    }
+  },
+
+  // POST /matriculas/adicionar-curso — Cria nova matrícula para aluno existente com verificação de horário
+  criarParaAlunoExistente: async (req, res) => {
+    try {
+      const { aluno_id, turma_id, valor_mensalidade, dia_vencimento, data_matricula,
+              gerar_mensalidades, qtd_parcelas } = req.body;
+
+      if (!aluno_id || !turma_id) {
+        req.session.error = 'Selecione o aluno e a turma.';
+        return res.redirect('/matriculas/adicionar-curso');
+      }
+
+      // Busca turma nova com horário
+      const [novaTurmaRows] = await db.query(`
+        SELECT t.*, c.nome as curso_nome, c.valor as curso_valor
+        FROM turmas t JOIN cursos c ON t.curso_id = c.id
+        WHERE t.id = $1
+      `, [turma_id]);
+      if (!novaTurmaRows.length) {
+        req.session.error = 'Turma não encontrada.';
+        return res.redirect('/matriculas/adicionar-curso');
+      }
+      const novaTurma = novaTurmaRows[0];
+
+      // Verifica se já está matriculado nesta turma
+      const matriculaExistente = await Matricula.findOne({ where: { aluno_id, turma_id, status: 'ativa' } });
+      if (matriculaExistente) {
+        req.session.error = 'O aluno já está matriculado nesta turma.';
+        return res.redirect('/matriculas/adicionar-curso');
+      }
+
+      // Verifica conflito de horário com matrículas ativas
+      if (novaTurma.dia_semana && novaTurma.horario_inicio && novaTurma.horario_fim) {
+        const [conflitos] = await db.query(`
+          SELECT t.nome as turma_nome, t.dia_semana, t.horario_inicio, t.horario_fim
+          FROM matriculas mt
+          JOIN turmas t ON mt.turma_id = t.id
+          WHERE mt.aluno_id = $1
+            AND mt.status = 'ativa'
+            AND t.dia_semana = $2
+            AND t.horario_inicio < $4
+            AND t.horario_fim   > $3
+        `, [aluno_id, novaTurma.dia_semana, novaTurma.horario_inicio, novaTurma.horario_fim]);
+
+        if (conflitos.length > 0) {
+          const c = conflitos[0];
+          const hi = c.horario_inicio?.slice(0,5);
+          const hf = c.horario_fim?.slice(0,5);
+          req.session.error = `⚠️ Conflito de horário! O aluno já tem aula de "${c.turma_nome}" na ${c.dia_semana} das ${hi} às ${hf}. Por favor, escolha outra turma.`;
+          return res.redirect('/matriculas/adicionar-curso');
+        }
+      }
+
+      // Verifica vagas na turma
+      const temVagas = await Turma.temVagas(turma_id);
+      if (!temVagas) {
+        req.session.error = 'Esta turma não possui mais vagas disponíveis.';
+        return res.redirect('/matriculas/adicionar-curso');
+      }
+
+      // Cria a matrícula
+      const numero = await Matricula.gerarNumero();
+      const matricula = await Matricula.create({
+        numero, aluno_id: parseInt(aluno_id), turma_id: parseInt(turma_id), data_matricula,
+        valor_mensalidade: valor_mensalidade || null,
+        dia_vencimento: dia_vencimento || 10
+      });
+
+      // Gera mensalidades se solicitado
+      if (gerar_mensalidades && valor_mensalidade && qtd_parcelas) {
+        const parcelas = parseInt(qtd_parcelas) || 1;
+        const dia = parseInt(dia_vencimento) || 10;
+        const hojeDate = new Date();
+        for (let i = 0; i < parcelas; i++) {
+          const dataVencimento = new Date(hojeDate.getFullYear(), hojeDate.getMonth() + i, dia);
+          const mesRef = dataVencimento.getMonth() + 1;
+          const anoRef = dataVencimento.getFullYear();
+          try {
+            const Mensalidade = require('../models/mensalidade');
+            await Mensalidade.create({
+              matricula_id: matricula.id,
+              aluno_id: parseInt(aluno_id),
+              mes_referencia: mesRef,
+              ano_referencia: anoRef,
+              valor: parseFloat(valor_mensalidade),
+              vencimento: dataVencimento.toISOString().slice(0,10)
+            });
+          } catch (e) { /* ignora duplicatas */ }
+        }
+      }
+
+      req.session.success = `✅ Matrícula ${numero} criada no curso "${novaTurma.curso_nome}" com sucesso!`;
+      res.redirect('/matriculas/' + matricula.id);
+    } catch (err) {
+      console.error(err);
+      req.session.error = 'Erro ao criar matrícula: ' + err.message;
+      res.redirect('/matriculas/adicionar-curso');
+    }
   }
 };
 

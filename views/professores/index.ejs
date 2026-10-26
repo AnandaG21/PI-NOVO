@@ -35,18 +35,28 @@
     <% if (professores.length === 0) { %>
     <div class="empty-state"><div class="empty-icon">🎸</div><h5>Nenhum professor encontrado</h5></div>
     <% } else { %>
-    <table class="table">
-      <thead><tr><th>Código</th><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Especialidades</th><th>Status</th><th>Ações</th></tr></thead>
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#e6f4ea !important">
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Código</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nome</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">E-mail</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Telefone</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Especialidades</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+        </tr>
+      </thead>
       <tbody>
         <% professores.forEach(p => { %>
         <tr>
-          <td><span class="badge badge-secondary"><%= p.codigo %></span></td>
-          <td><a href="/professores/<%= p.id %>" style="font-weight:600;color:var(--text-primary)"><%= p.nome %></a></td>
-          <td class="text-muted"><%= p.email || '—' %></td>
-          <td><%= p.telefone || '—' %></td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= p.especialidades || '—' %></td>
-          <td><% if(p.status==='ativo'){ %><span class="badge badge-success">Ativo</span><% }else{ %><span class="badge badge-danger">Inativo</span><% } %></td>
-          <td class="actions">
+          <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-secondary"><%= p.codigo %></span></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><a href="/professores/<%= p.id %>" style="font-weight:600;color:var(--text-primary)"><%= p.nome %></a></td>
+          <td style="text-align:center;border-right:1px solid var(--border)" class="text-muted"><%= p.email || '—' %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= p.telefone || '—' %></td>
+          <td style="text-align:center;border-right:1px solid var(--border);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= p.especialidades || '—' %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><% if(p.status==='ativo'){ %><span class="badge badge-success">Ativo</span><% }else{ %><span class="badge badge-danger">Inativo</span><% } %></td>
+          <td class="actions" style="text-align:center;justify-content:center">
             <a href="/professores/<%= p.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver"><i class="bi bi-eye"></i></a>
             <% if (isAdmin) { %>
             <a href="/professores/<%= p.id %>/editar" class="btn btn-secondary btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>

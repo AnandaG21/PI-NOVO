@@ -281,7 +281,7 @@ a:hover { color: var(--primary-dark); }
 }
 .table tbody tr:last-child td { border-bottom: none; }
 .table tbody tr:hover { background: #f8fafc; }
-.table .actions { display: flex; gap: 6px; align-items: center; }
+.table .actions { display: flex; gap: 6px; align-items: center; justify-content: center; }
 
 /* ============================================================
    BADGES

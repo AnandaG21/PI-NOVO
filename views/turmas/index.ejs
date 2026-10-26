@@ -37,32 +37,41 @@
     <% if (turmas.length === 0) { %>
     <div class="empty-state"><div class="empty-icon">🎼</div><h5>Nenhuma turma encontrada</h5></div>
     <% } else { %>
-    <table class="table">
+    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
       <thead>
-        <tr><th>Nome</th><th>Curso</th><th>Professor</th><th>Período</th><th>Dia/Horário</th><th>Vagas</th><th>Status</th><th>Ações</th></tr>
+        <tr style="background:#e6f4ea !important">
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nome</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Curso</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Professor</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Período</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Dia/Horário</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Vagas</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+        </tr>
       </thead>
       <tbody>
         <% turmas.forEach(t => { %>
         <tr>
-          <td><a href="/turmas/<%= t.id %>" style="font-weight:600;color:var(--text-primary)"><%= t.nome %></a></td>
-          <td><span class="badge badge-purple"><%= t.curso_nome %></span></td>
-          <td><%= t.professor_nome %></td>
-          <td><%= ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[t.periodo] || '—' %></td>
-          <td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><a href="/turmas/<%= t.id %>" style="font-weight:600;color:var(--text-primary)"><%= t.nome %></a></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-purple"><%= t.curso_nome %></span></td>
+          <td style="text-align:center;border-right:1px solid var(--border)" class="text-muted"><%= t.professor_nome %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><%= ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[t.periodo] || '—' %></td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
             <% if (t.dia_semana) { %>
             <span style="font-size:12px"><%= t.dia_semana %><br>
               <span class="text-muted"><%= t.horario_inicio ? t.horario_inicio.slice(0,5) : '' %> – <%= t.horario_fim ? t.horario_fim.slice(0,5) : '' %></span>
             </span>
             <% } else { %>—<% } %>
           </td>
-          <td>
+          <td style="text-align:center;border-right:1px solid var(--border)">
             <% const alunos = t.total_alunos || 0; const vagas = t.capacidade_maxima - alunos; %>
             <span class="badge <%= vagas <= 0 ? 'badge-danger' : vagas <= 2 ? 'badge-warning' : 'badge-success' %>">
               <%= alunos %>/<%= t.capacidade_maxima %>
             </span>
           </td>
-          <td><% if(t.status==='ativa'){ %><span class="badge badge-success">Ativa</span><% }else{ %><span class="badge badge-secondary">Inativa</span><% } %></td>
-          <td class="actions">
+          <td style="text-align:center;border-right:1px solid var(--border)"><% if(t.status==='ativa'){ %><span class="badge badge-success">Ativa</span><% }else{ %><span class="badge badge-secondary">Inativa</span><% } %></td>
+          <td class="actions" style="text-align:center;justify-content:center">
             <a href="/turmas/<%= t.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver"><i class="bi bi-eye"></i></a>
             <% if (isAdmin) { %>
             <a href="/turmas/<%= t.id %>/editar" class="btn btn-secondary btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>

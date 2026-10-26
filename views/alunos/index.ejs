@@ -42,56 +42,43 @@
             </div>
             <% } else { %>
               <div class="table-responsive">
-                <table class="table">
+                <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
                   <thead>
-                    <tr>
-                      <th>RA</th>
-                      <th>Nome</th>
-                      <th>E-mail</th>
-                      <th>Telefone</th>
-                      <th>Cidade</th>
-                      <th>Status</th>
-                      <th>Ações</th>
+                    <tr style="background:#e6f4ea !important">
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">RA</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nome</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">E-mail</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Telefone</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Cidade</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
                     </tr>
                   </thead>
                   <tbody>
                     <% alunos.forEach(a=> { %>
                       <tr>
-                        <td><span class="badge badge-secondary">
-                            <%= a.ra %>
-                          </span></td>
-                        <td>
-                          <a href="/alunos/<%= a.id %>" style="font-weight:600;color:var(--text-primary)">
-                            <%= a.nome %>
-                          </a>
+                        <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-secondary"><%= a.ra %></span></td>
+                        <td style="text-align:center;border-right:1px solid var(--border)">
+                          <a href="/alunos/<%= a.id %>" style="font-weight:600;color:var(--text-primary)"><%= a.nome %></a>
                         </td>
-                        <td class="text-muted">
-                          <%= a.email || '—' %>
-                        </td>
-                        <td>
-                          <%= a.telefone || '—' %>
-                        </td>
-                        <td>
-                          <%= a.cidade || '—' %>
-                            <%= a.estado ? '/' + a.estado : '' %>
-                        </td>
-                        <td>
-                          <% if (a.status==='ativo' ) { %>
+                        <td style="text-align:center;border-right:1px solid var(--border)" class="text-muted"><%= a.email || '—' %></td>
+                        <td style="text-align:center;border-right:1px solid var(--border)"><%= a.telefone || '—' %></td>
+                        <td style="text-align:center;border-right:1px solid var(--border)"><%= a.cidade || '—' %><%= a.estado ? '/' + a.estado : '' %></td>
+                        <td style="text-align:center;border-right:1px solid var(--border)">
+                          <% if (a.status==='ativo') { %>
                             <span class="badge badge-success">✓ Ativo</span>
-                            <% } else { %>
-                              <span class="badge badge-danger">✗ Inativo</span>
-                              <% } %>
+                          <% } else { %>
+                            <span class="badge badge-danger">✗ Inativo</span>
+                          <% } %>
                         </td>
-                        <td class="actions">
-                          <a href="/alunos/<%= a.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver"><i
-                              class="bi bi-eye"></i></a>
+                        <td class="actions" style="text-align:center;justify-content:center">
+                          <a href="/alunos/<%= a.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver"><i class="bi bi-eye"></i></a>
                           <% if (isAdmin) { %>
-                            <a href="/alunos/<%= a.id %>/editar" class="btn btn-secondary btn-sm btn-icon"
-                              title="Editar"><i class="bi bi-pencil"></i></a>
-                            <% } %>
+                            <a href="/alunos/<%= a.id %>/editar" class="btn btn-secondary btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
+                          <% } %>
                         </td>
                       </tr>
-                      <% }) %>
+                    <% }) %>
                   </tbody>
                 </table>
               </div>

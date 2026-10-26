@@ -187,10 +187,24 @@ window.addEventListener('pageshow', function (e) {
 </div>
 
 <script>
-function abrirModalDinheiro(id, aluno, ref, valor) {
+function abrirModalDinheiro(el) {
   const modal = document.getElementById('modal-dinheiro');
   const form = document.getElementById('form-baixa-dinheiro');
   if (!modal || !form) return;
+
+  let id, aluno, ref, valor;
+  if (el && el.dataset) {
+    id = el.dataset.id;
+    aluno = el.dataset.aluno;
+    ref = el.dataset.ref;
+    valor = el.dataset.valor;
+  } else {
+    id = arguments[0];
+    aluno = arguments[1];
+    ref = arguments[2];
+    valor = arguments[3];
+  }
+
   form.action = '/mensalidades/' + id + '/baixa-manual';
   document.getElementById('modal-dinheiro-aluno').textContent = aluno || 'Aluno';
   document.getElementById('modal-dinheiro-ref').textContent = ref || '';

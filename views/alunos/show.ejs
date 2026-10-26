@@ -184,7 +184,14 @@
                   <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
                 </button>
                 <% if(isAdmin){ %>
-                  <button type="button" onclick="abrirModalDinheiro('<%= m.id %>', '<%= (aluno.nome || '').replace(/'/g, &quot;\\'&quot;) %>', '<%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %>', '<%= m.valor %>')" class="pay-btn-opt pay-btn-dinheiro" title="Registrar Pagamento em Dinheiro">
+                  <button type="button" 
+                          class="pay-btn-opt pay-btn-dinheiro" 
+                          data-id="<%= m.id %>"
+                          data-aluno="<%= aluno.nome || '' %>"
+                          data-ref="<%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %>"
+                          data-valor="<%= m.valor %>"
+                          onclick="abrirModalDinheiro(this)" 
+                          title="Registrar Pagamento em Dinheiro">
                     <i class="bi bi-cash" style="color:#16a34a"></i> Dinheiro
                   </button>
                 <% } %>

@@ -17,6 +17,7 @@
       <a href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova Matrícula</a>
       <a href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
       <a href="/relatorios" class="btn btn-secondary"><i class="bi bi-bar-chart"></i> Relatórios</a>
+      <a href="/usuarios" class="btn btn-secondary"><i class="bi bi-shield-person"></i> Usuários</a>
     </div>
   </div>
 </div>
@@ -113,15 +114,22 @@
         <p>Nenhuma matrícula registrada.</p>
       </div>
       <% } else { %>
-      <table class="table">
-        <thead><tr><th>Nº</th><th>Aluno</th><th>Curso</th><th>Status</th></tr></thead>
+      <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="background:#e6f4ea !important">
+            <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nº</th>
+            <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+            <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Curso</th>
+            <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Status</th>
+          </tr>
+        </thead>
         <tbody>
           <% ultimasMatriculas.forEach(m => { %>
           <tr>
-            <td><a href="/matriculas/<%= m.id %>" style="font-weight:600;font-size:12px"><%= m.numero %></a></td>
-            <td><%= m.aluno_nome %></td>
-            <td><span class="badge badge-purple"><%= m.curso_nome %></span></td>
-            <td>
+            <td style="text-align:center;border-right:1px solid var(--border)"><a href="/matriculas/<%= m.id %>" style="font-weight:600;font-size:12px"><%= m.numero %></a></td>
+            <td style="text-align:center;border-right:1px solid var(--border)"><%= m.aluno_nome %></td>
+            <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-purple"><%= m.curso_nome %></span></td>
+            <td style="text-align:center">
               <% if (m.status === 'ativa') { %><span class="badge badge-success">Ativa</span>
               <% } else if (m.status === 'cancelada') { %><span class="badge badge-danger">Cancelada</span>
               <% } else { %><span class="badge badge-secondary"><%= m.status %></span><% } %>

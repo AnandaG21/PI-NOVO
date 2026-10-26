@@ -117,7 +117,7 @@
             <% }else if(m.status==='cancelada'){ %><span class="badge badge-danger">Cancelada</span>
             <% }else{ %><span class="badge badge-secondary"><%= m.status %></span><% } %>
           </td>
-          <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center">
+          <td class="actions" style="text-align:center">
             <a href="/relatorios/comprovante/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Comprovante" target="_blank"><i class="bi bi-printer"></i></a>
           </td>
         </tr>
@@ -180,7 +180,7 @@
               </span>
             <% } %>
           </td>
-          <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center;padding:8px 6px;flex-wrap:nowrap">
+          <td class="actions" style="text-align:center;padding:8px 6px">
             <% if(m.status!=='pago'){ %>
               <div class="pay-options-group">
                 <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">

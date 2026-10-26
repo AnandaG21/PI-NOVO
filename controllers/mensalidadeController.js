@@ -575,7 +575,8 @@ const mensalidadeController = {
 
       const icones = { dinheiro:'💵', pix:'📱', cartao_credito:'💳', cartao_debito:'💳', transferencia:'🏦', boleto:'🏧' };
       req.session.success = `${icones[metodo]||'✅'} Pagamento via ${metodoLabel}${detalhesCartao} registrado com sucesso!`;
-      res.redirect('/mensalidades/' + req.params.id);
+      const destino = req.headers.referer || ('/mensalidades/' + req.params.id);
+      res.redirect(destino);
     } catch (err) {
       console.error(err);
       req.session.error = 'Erro ao registrar pagamento: ' + err.message;

@@ -778,3 +778,9 @@ body {
   transform: translateY(0);
 }
 
+.pay-btn-opt.pay-btn-dinheiro:hover {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+

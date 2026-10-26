@@ -214,13 +214,13 @@
         <table class="table mb-0" style="table-layout:fixed;width:100%;border-collapse:collapse;background:#ffffff">
           <thead>
             <tr style="background:#f8fafc">
-              <th style="text-align:center;border-right:1px solid var(--border);width:13%;font-size:12px;color:#64748b;font-weight:700">MÊS/ANO</th>
-              <th style="text-align:center;border-right:1px solid var(--border);width:13%;font-size:12px;color:#64748b;font-weight:700">VALOR</th>
-              <th style="text-align:center;border-right:1px solid var(--border);width:14%;font-size:12px;color:#64748b;font-weight:700">VENCIMENTO</th>
-              <th style="text-align:center;border-right:1px solid var(--border);width:14%;font-size:12px;color:#64748b;font-weight:700">PAGO EM</th>
-              <th style="text-align:center;border-right:1px solid var(--border);width:13%;font-size:12px;color:#64748b;font-weight:700">MÉTODO</th>
-              <th style="text-align:center;border-right:1px solid var(--border);width:12%;font-size:12px;color:#64748b;font-weight:700">STATUS</th>
-              <th style="text-align:center;width:21%;font-size:12px;color:#64748b;font-weight:700">AÇÕES</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">MÊS/ANO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">VALOR</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:11%;font-size:12px;color:#64748b;font-weight:700">VENCIMENTO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:11%;font-size:12px;color:#64748b;font-weight:700">PAGO EM</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">MÉTODO</th>
+              <th style="text-align:center;border-right:1px solid var(--border);width:10%;font-size:12px;color:#64748b;font-weight:700">STATUS</th>
+              <th style="text-align:center;width:38%;font-size:12px;color:#64748b;font-weight:700">AÇÕES</th>
             </tr>
           </thead>
           <tbody>
@@ -262,30 +262,29 @@
                   </span>
                 <% } %>
               </td>
-              <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center;padding:10px 8px">
+              <td class="actions" style="text-align:center;display:flex;justify-content:center;gap:6px;align-items:center;padding:8px 6px;flex-wrap:nowrap">
                 <% if(m.status!=='pago'){ %>
+                  <div class="pay-options-group">
+                    <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
+                      <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
+                    </button>
+                    <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
+                      <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
+                    </button>
+                    <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
+                      <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
+                    </button>
+                    <% if(isAdmin){ %>
+                      <button type="button" onclick="abrirModalDinheiro('<%= m.id %>', '<%= (g.aluno_nome || m.aluno_nome || '').replace(/'/g, &quot;\\'&quot;) %>', '<%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %>', '<%= m.valor %>')" class="pay-btn-opt pay-btn-dinheiro" title="Registrar Pagamento em Dinheiro">
+                        <i class="bi bi-cash" style="color:#16a34a"></i> Dinheiro
+                      </button>
+                    <% } %>
+                  </div>
                   <% if(isAdmin){ %>
-                    <a href="/mensalidades/<%= m.id %>/baixa-manual" class="btn btn-success btn-sm" style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:12px;padding:4px 8px" title="Registrar Pagamento em Dinheiro (Baixa Manual)">
-                      <i class="bi bi-cash-coin"></i> Baixa (Dinheiro)
-                    </a>
-                    <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
-                    <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
-                  <% } else { %>
-                    <div class="pay-options-group">
-                      <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
-                        <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
-                      </button>
-                      <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'cartao')" class="pay-btn-opt" title="Pagar com Cartão via Mercado Pago">
-                        <i class="bi bi-credit-card" style="color:#4f46e5"></i> Cartão
-                      </button>
-                      <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'boleto')" class="pay-btn-opt" title="Gerar Boleto via Mercado Pago">
-                        <i class="bi bi-upc-scan" style="color:#475569"></i> Boleto
-                      </button>
-                    </div>
+                    <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Editar"><i class="bi bi-pencil"></i></a>
                   <% } %>
-                <% } else { %>
-                  <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
                 <% } %>
+                <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
               </td>
             </tr>
             <% }) %>

@@ -49,9 +49,10 @@ const mercadoPagoService = {
         const lastName = nomePartes.slice(1).join(' ') || 'Musical';
         const email = payerEmail || aluno.email || 'aluno@escolamusical.com.br';
 
+        const valorCobrar = Number(parseFloat(mensalidade.valorTotal || mensalidade.valor).toFixed(2));
         const body = {
-          transaction_amount: Number(parseFloat(mensalidade.valor).toFixed(2)),
-          description: desc,
+          transaction_amount: valorCobrar,
+          description: desc + (mensalidade.estaVencido ? ' (com juros/multa)' : ''),
           payment_method_id: 'pix',
           payer: {
             email,
@@ -127,9 +128,10 @@ const mercadoPagoService = {
         const agora = new Date();
         const dataExpiracao = vencimento > agora ? vencimento : new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
 
+        const valorCobrar = Number(parseFloat(mensalidade.valorTotal || mensalidade.valor).toFixed(2));
         const body = {
-          transaction_amount: Number(parseFloat(mensalidade.valor).toFixed(2)),
-          description: desc,
+          transaction_amount: valorCobrar,
+          description: desc + (mensalidade.estaVencido ? ' (com juros/multa)' : ''),
           payment_method_id: 'bolbradesco',
           payer: {
             email,
@@ -206,13 +208,14 @@ const mercadoPagoService = {
       const lastName = nomePartes.slice(1).join(' ') || 'Musical';
       const cpfLimpo = (aluno.cpf || '11144477735').replace(/\D/g, '');
 
+      const valorCobrar = Number(parseFloat(mensalidade.valorTotal || mensalidade.valor).toFixed(2));
       const body = {
         items: [
           {
             id: String(mensalidade.id),
-            title: desc,
+            title: desc + (mensalidade.estaVencido ? ' (com juros e multa por atraso)' : ''),
             quantity: 1,
-            unit_price: Number(parseFloat(mensalidade.valor).toFixed(2)),
+            unit_price: valorCobrar,
             currency_id: 'BRL'
           }
         ],

@@ -21,14 +21,48 @@
         <div class="info-item"><label>RA</label><span class="badge badge-secondary"><%= mens.aluno_ra %></span></div>
         <div class="info-item"><label>Referência</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
         <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
-        <div class="info-item"><label>Valor</label><span style="font-size:22px;font-weight:800;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span></div>
+        <div class="info-item"><label>Valor</label>
+          <% if(mens.estaVencido){ %>
+            <div>
+              <span style="font-size:22px;font-weight:800;color:#dc2626"><%= formatarMoeda(mens.valorTotal) %></span>
+              <small style="color:#94a3b8;text-decoration:line-through;margin-left:6px"><%= formatarMoeda(mens.valor) %></small>
+            </div>
+          <% } else { %>
+            <span style="font-size:22px;font-weight:800;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span>
+          <% } %>
+        </div>
         <div class="info-item"><label>Vencimento</label>
           <span style="font-weight:600">
             <%= formatarData(mens.vencimento) %>
-            <% if(new Date(mens.vencimento) < new Date()){ %><span class="badge badge-danger" style="margin-left:4px">Vencido</span><% } %>
+            <% if(mens.estaVencido){ %><span class="badge badge-danger" style="margin-left:4px">Vencido</span><% } %>
           </span>
         </div>
       </div>
+
+      <% if (mens.estaVencido) { %>
+      <!-- Detalhamento de juros e multa -->
+      <div style="margin-top:16px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;font-size:13px">
+        <div style="display:flex;align-items:center;gap:6px;font-weight:700;color:#9a3412;margin-bottom:8px">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#ea580c"></i> Mensalidade Vencida — Encargos por Atraso
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;color:#64748b">
+          <span>Valor Original:</span>
+          <strong><%= formatarMoeda(mens.valor) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;color:#dc2626">
+          <span>Multa por atraso (2%):</span>
+          <strong>+ <%= formatarMoeda(mens.valorMulta || 0) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;color:#dc2626">
+          <span>Juros de mora (<%= mens.diasAtraso || 0 %> dia<%= mens.diasAtraso === 1 ? '' : 's' %>):</span>
+          <strong>+ <%= formatarMoeda(mens.valorJuros || 0) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0 0;border-top:1px dashed #fed7aa;font-size:15px;font-weight:800;color:#9a3412">
+          <span>Total a Pagar:</span>
+          <span><%= formatarMoeda(mens.valorTotal) %></span>
+        </div>
+      </div>
+      <% } %>
     </div>
   </div>
 

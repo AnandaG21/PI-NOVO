@@ -246,6 +246,7 @@ const matriculaController = {
       const [mensalidades] = await db.query(`
         SELECT * FROM mensalidades WHERE matricula_id = $1 ORDER BY ano_referencia, mes_referencia
       `, [matricula.id]);
+      mensalidades.forEach(m => Object.assign(m, Mensalidade.calcularEncargos(m)));
       res.render('matriculas/show', { title: 'Matrícula ' + matricula.numero, matricula, mensalidades });
     } catch (err) {
       req.session.error = 'Erro ao carregar matrícula.';

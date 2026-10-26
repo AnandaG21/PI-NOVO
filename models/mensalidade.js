@@ -113,6 +113,56 @@ class Mensalidade {
     const [rows] = await db.query(sql, params);
     return parseInt(rows[0].total);
   }
+
+  // Calcula encargos por atraso (multa 2% + juros de 2% ao mês pro rata die)
+  static calcularEncargos(mensalidade) {
+    const valorOriginal = parseFloat(mensalidade.valor || 0);
+    if (mensalidade.status === 'pago') {
+      return {
+        estaVencido: false,
+        diasAtraso: 0,
+        valorOriginal,
+        valorMulta: 0,
+        valorJuros: 0,
+        valorTotal: parseFloat(mensalidade.valor_pago || valorOriginal)
+      };
+    }
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const venc = new Date(mensalidade.vencimento);
+    venc.setHours(0, 0, 0, 0);
+
+    const estaVencido = venc < hoje;
+    if (!estaVencido) {
+      return {
+        estaVencido: false,
+        diasAtraso: 0,
+        valorOriginal,
+        valorMulta: 0,
+        valorJuros: 0,
+        valorTotal: valorOriginal
+      };
+    }
+
+    const diffTime = hoje.getTime() - venc.getTime();
+    const diasAtraso = Math.max(1, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
+    const TAXA_MULTA = 0.02; // Multa única de 2%
+    const TAXA_JUROS_MES = 0.02; // Juros de 2% ao mês (0.067% ao dia)
+
+    const valorMulta = valorOriginal * TAXA_MULTA;
+    const valorJuros = valorOriginal * (TAXA_JUROS_MES / 30) * diasAtraso;
+    const valorTotal = Number((valorOriginal + valorMulta + valorJuros).toFixed(2));
+
+    return {
+      estaVencido: true,
+      diasAtraso,
+      valorOriginal,
+      valorMulta: Number(valorMulta.toFixed(2)),
+      valorJuros: Number(valorJuros.toFixed(2)),
+      valorTotal
+    };
+  }
 }
 
 Mensalidade.modelName = 'Mensalidade';

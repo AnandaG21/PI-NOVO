@@ -63,6 +63,11 @@ const mensalidadeController = {
       sql += ' ORDER BY a.nome, ms.matricula_id, ms.vencimento ASC LIMIT 100';
       const [mensalidades] = await db.query(sql, params);
 
+      mensalidades.forEach(m => {
+        const encargos = Mensalidade.calcularEncargos(m);
+        Object.assign(m, encargos);
+      });
+
       let resumo;
       if (perfil === 'responsavel') {
         const [rows] = await db.query(`
@@ -120,7 +125,9 @@ const mensalidadeController = {
       const mens = await Mensalidade.findByPk(req.params.id);
       if (!mens) { req.session.error = 'Não encontrada.'; return res.redirect('/mensalidades'); }
       if (!await podAcessar(req, mens)) { req.session.error = 'Acesso negado.'; return res.redirect('/mensalidades'); }
-      res.render('mensalidades/show', { title: 'Mensalidade', mens });
+      const encargos = Mensalidade.calcularEncargos(mens);
+      Object.assign(mens, encargos);
+      res.render('mensalidades/show', { title: 'Mensalidade', mens, encargos });
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
@@ -180,8 +187,10 @@ const mensalidadeController = {
       if (req.session.usuario && req.session.usuario.perfil === 'admin') {
         return res.redirect('/mensalidades/' + mens.id + '/baixa-manual');
       }
+      const encargos = Mensalidade.calcularEncargos(mens);
+      Object.assign(mens, encargos);
       const mpConfigured = mercadoPagoService.isConfigured();
-      res.render('mensalidades/pagar', { title: 'Pagar Mensalidade', mens, mpConfigured });
+      res.render('mensalidades/pagar', { title: 'Pagar Mensalidade', mens, encargos, mpConfigured });
     } catch (err) { console.error(err); req.session.error = 'Erro.'; res.redirect('/mensalidades'); }
   },
 
@@ -237,19 +246,24 @@ const mensalidadeController = {
       const numParcelas = tipo_cartao === 'debito' ? 1 : parseInt(parcelas) || 1;
       const hoje = new Date().toISOString().slice(0, 10);
       const ultimos4 = numLimpo.slice(-4);
-
-      // Gera referência da transação simulada
       const transRef = 'TXN' + Date.now().toString(36).toUpperCase();
+
+      const encargos = Mensalidade.calcularEncargos(mens);
+      const valorCobrado = encargos.valorTotal;
+      let obsExtra = `Pagamento ${metodo === 'cartao_debito' ? 'Débito' : 'Crédito'} ${bandeira.toUpperCase()} final ${ultimos4}` +
+                     (numParcelas > 1 ? ` em ${numParcelas}x` : '') +
+                     ` — Transação ${transRef} em ${hoje}`;
+      if (encargos.estaVencido) {
+        obsExtra += ` | Vencida há ${encargos.diasAtraso} dia(s) com multa R$${encargos.valorMulta.toFixed(2)} e juros R$${encargos.valorJuros.toFixed(2)}`;
+      }
 
       await Mensalidade.update({
         status: 'pago',
         data_pagamento: hoje,
-        valor_pago: parseFloat(mens.valor),
+        valor_pago: valorCobrado,
         metodo_pagamento: metodo,
         gateway_ref: transRef,
-        observacoes: `Pagamento ${metodo === 'cartao_debito' ? 'Débito' : 'Crédito'} ${bandeira.toUpperCase()} final ${ultimos4}` +
-                     (numParcelas > 1 ? ` em ${numParcelas}x` : '') +
-                     ` — Transação ${transRef} em ${hoje}`
+        observacoes: obsExtra
       }, { where: { id: mens.id } });
 
       // Atualiza boleto vinculado, se existir
@@ -279,13 +293,19 @@ const mensalidadeController = {
 
       const metodo = req.body.metodo || mens.metodo_pagamento || 'pix';
       const hoje = new Date().toISOString().slice(0, 10);
+      const encargos = Mensalidade.calcularEncargos(mens);
+      const valorCobrado = encargos.valorTotal;
+      let obsExtra = `Pagamento ${metodo.toUpperCase()} confirmado automaticamente em ${hoje}`;
+      if (encargos.estaVencido) {
+        obsExtra += ` | Vencida há ${encargos.diasAtraso} dia(s) com multa R$${encargos.valorMulta.toFixed(2)} e juros R$${encargos.valorJuros.toFixed(2)}`;
+      }
 
       await Mensalidade.update({
         status: 'pago',
         data_pagamento: hoje,
-        valor_pago: parseFloat(mens.valor),
+        valor_pago: valorCobrado,
         metodo_pagamento: metodo,
-        observacoes: `Pagamento ${metodo.toUpperCase()} confirmado automaticamente em ${hoje}`
+        observacoes: obsExtra
       }, { where: { id: mens.id } });
 
       // Atualiza boleto vinculado, se existir
@@ -323,6 +343,10 @@ const mensalidadeController = {
       const host = req.get('host') || 'localhost:3000';
       const protocol = host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https';
       const baseUrl = `${protocol}://${host}`;
+
+      const encargos = Mensalidade.calcularEncargos(mens);
+      Object.assign(mens, encargos);
+
       const prefRes = await mercadoPagoService.criarPreferenciaCheckoutPro({
         mensalidade: mens,
         aluno: {
@@ -399,13 +423,20 @@ const mensalidadeController = {
       const statusAprovado = status === 'approved' || collection_status === 'approved' || status === 'success';
       if (statusAprovado && mens.status !== 'pago') {
         const hoje = new Date().toISOString().slice(0, 10);
+        const encargos = Mensalidade.calcularEncargos(mens);
+        const valorFinal = encargos.valorTotal;
+        let obsExtra = `Pagamento aprovado via Mercado Pago (Ref: ${payment_id || 'Checkout'}) em ${hoje}`;
+        if (encargos.estaVencido) {
+          obsExtra += ` | Vencida há ${encargos.diasAtraso} dia(s) com multa R$${encargos.valorMulta.toFixed(2)} e juros R$${encargos.valorJuros.toFixed(2)}`;
+        }
+
         await Mensalidade.update({
           status: 'pago',
           data_pagamento: hoje,
-          valor_pago: parseFloat(mens.valor),
+          valor_pago: valorFinal,
           metodo_pagamento: 'mercadopago',
           gateway_ref: payment_id ? String(payment_id) : mens.gateway_ref,
-          observacoes: `Pagamento aprovado via Mercado Pago (Ref: ${payment_id || 'Checkout'}) em ${hoje}`
+          observacoes: obsExtra
         }, { where: { id: mens.id } });
 
         await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
@@ -442,12 +473,19 @@ const mensalidadeController = {
         const mpData = await mercadoPagoService.consultarPagamento(mens.gateway_ref);
         if (mpData && mpData.status === 'approved') {
           const hoje = new Date().toISOString().slice(0, 10);
+          const encargos = Mensalidade.calcularEncargos(mens);
+          const valorFinal = encargos.valorTotal;
+          let obsExtra = `Aprovado via Mercado Pago API em ${hoje}`;
+          if (encargos.estaVencido) {
+            obsExtra += ` | Vencida há ${encargos.diasAtraso} dia(s) com multa R$${encargos.valorMulta.toFixed(2)} e juros R$${encargos.valorJuros.toFixed(2)}`;
+          }
+
           await Mensalidade.update({
             status: 'pago',
             data_pagamento: hoje,
-            valor_pago: parseFloat(mens.valor),
+            valor_pago: valorFinal,
             metodo_pagamento: mpData.payment_method_id || 'pix',
-            observacoes: `Aprovado via Mercado Pago API em ${hoje}`
+            observacoes: obsExtra
           }, { where: { id: mens.id } });
 
           await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
@@ -524,19 +562,12 @@ const mensalidadeController = {
       }
 
       const metodo = metodo_pagamento || 'dinheiro';
-      const valorPagoFinal = parseFloat(valor_pago) || parseFloat(mens.valor);
+      const encargos = Mensalidade.calcularEncargos(mens);
+      const valorPagoFinal = parseFloat(valor_pago) || encargos.valorTotal;
 
-      // Calcular juros para registrar na observação se vencido
-      const hoje = new Date();
-      const venc = new Date(mens.vencimento);
-      const estaVencido = venc < hoje;
       let obsJuros = '';
-      if (estaVencido) {
-        const diasAtraso = Math.floor((hoje - venc) / (1000 * 60 * 60 * 24));
-        const valorOriginal = parseFloat(mens.valor);
-        const valorMulta = valorOriginal * 0.02;
-        const valorJuros = valorOriginal * (0.02 / 30) * diasAtraso;
-        obsJuros = ` | Vencida há ${diasAtraso} dia(s): multa R$${valorMulta.toFixed(2)} + juros R$${valorJuros.toFixed(2)}`;
+      if (encargos.estaVencido) {
+        obsJuros = ` | Vencida há ${encargos.diasAtraso} dia(s): multa R$${encargos.valorMulta.toFixed(2)} + juros R$${encargos.valorJuros.toFixed(2)}`;
       }
 
       // Descrição completa do método

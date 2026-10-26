@@ -80,7 +80,12 @@
             <%= m.turma_nome %>
           </td>
           <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600">
-            <%= formatarMoeda(m.valor) %>
+            <% if(m.estaVencido){ %>
+              <div style="font-weight:700;color:#dc2626"><%= formatarMoeda(m.valorTotal) %></div>
+              <div style="font-size:10px;color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></div>
+            <% } else { %>
+              <%= formatarMoeda(m.valor) %>
+            <% } %>
           </td>
           <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
             <%= formatarData(m.vencimento) %>

@@ -15,7 +15,10 @@
                 data-id="<%= mens.id %>"
                 data-aluno="<%= mens.aluno_nome || '' %>"
                 data-ref="<%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %>"
-                data-valor="<%= mens.valor %>"
+                data-valor="<%= mens.valorTotal || mens.valor %>"
+                data-original="<%= mens.valor %>"
+                data-vencida="<%= mens.estaVencido ? '1' : '0' %>"
+                data-dias="<%= mens.diasAtraso || 0 %>"
                 onclick="abrirModalDinheiro(this)" 
                 style="font-weight:700;display:inline-flex;align-items:center;gap:6px">
           <i class="bi bi-cash"></i> Dinheiro
@@ -43,7 +46,14 @@
         <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
         <div class="info-item"><label>Curso</label><span><%= mens.curso_nome %></span></div>
         <div class="info-item"><label>Mês/Ano</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
-        <div class="info-item"><label>Valor</label><span style="font-size:20px;font-weight:800;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span></div>
+        <div class="info-item"><label>Valor</label>
+          <% if(mens.status !== 'pago' && mens.estaVencido) { %>
+            <span style="font-size:20px;font-weight:800;color:#dc2626"><%= formatarMoeda(mens.valorTotal) %></span>
+            <small style="color:#94a3b8;text-decoration:line-through;margin-left:6px"><%= formatarMoeda(mens.valor) %></small>
+          <% } else { %>
+            <span style="font-size:20px;font-weight:800;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span>
+          <% } %>
+        </div>
         <div class="info-item"><label>Vencimento</label>
           <span style="font-weight:600">
             <%= formatarData(mens.vencimento) %>
@@ -88,7 +98,30 @@
       <div style="text-align:center;padding:20px 0">
         <div style="font-size:56px;margin-bottom:8px">⚠️</div>
         <div style="font-size:22px;font-weight:800;color:var(--danger)">VENCIDA</div>
-        <p style="color:#64748b;font-size:13px;margin-top:8px">Esta mensalidade está em atraso. Entre em contato com a escola.</p>
+        <p style="color:#64748b;font-size:13px;margin-top:8px">Esta mensalidade está em atraso. Foram calculados os encargos legais.</p>
+
+        <!-- Detalhamento de encargos por atraso -->
+        <% if (mens.estaVencido) { %>
+        <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;margin:16px auto;max-width:380px;text-align:left;font-size:13px">
+          <div style="display:flex;justify-content:space-between;padding:4px 0;color:#64748b">
+            <span>Valor Original:</span>
+            <strong><%= formatarMoeda(mens.valor) %></strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;color:#dc2626">
+            <span>Multa por atraso (2%):</span>
+            <strong>+ <%= formatarMoeda(mens.valorMulta || 0) %></strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;color:#dc2626">
+            <span>Juros de mora (<%= mens.diasAtraso || 0 %> dia<%= mens.diasAtraso === 1 ? '' : 's' %>):</span>
+            <strong>+ <%= formatarMoeda(mens.valorJuros || 0) %></strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0 0;border-top:1px dashed #fed7aa;font-size:15px;font-weight:800;color:#b45309">
+            <span>Total a Pagar:</span>
+            <span><%= formatarMoeda(mens.valorTotal || mens.valor) %></span>
+          </div>
+        </div>
+        <% } %>
+
         <% if(mens.status !== 'pago'){ %>
           <div class="pay-options-group" style="margin-top:16px;justify-content:center;gap:8px;flex-wrap:wrap">
             <button type="button" onclick="abrirCheckoutMP('<%= mens.id %>', 'pix')" class="pay-btn-opt" style="height:36px;padding:0 12px;font-size:13px" title="Pagar com Pix via Mercado Pago">
@@ -106,7 +139,10 @@
                       data-id="<%= mens.id %>"
                       data-aluno="<%= mens.aluno_nome || '' %>"
                       data-ref="<%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %>"
-                      data-valor="<%= mens.valor %>"
+                      data-valor="<%= mens.valorTotal || mens.valor %>"
+                      data-original="<%= mens.valor %>"
+                      data-vencida="<%= mens.estaVencido ? '1' : '0' %>"
+                      data-dias="<%= mens.diasAtraso || 0 %>"
                       onclick="abrirModalDinheiro(this)" 
                       style="height:36px;padding:0 12px;font-size:13px" 
                       title="Registrar Pagamento em Dinheiro">

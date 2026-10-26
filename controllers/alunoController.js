@@ -1,4 +1,5 @@
 const Aluno = require('../models/aluno');
+const Mensalidade = require('../models/mensalidade');
 const db = require('../utils/db');
 
 const alunoController = {
@@ -70,6 +71,8 @@ const alunoController = {
         WHERE ms.aluno_id = $1
         ORDER BY ms.vencimento ASC LIMIT 12
       `, [aluno.id]);
+
+      mensalidades.forEach(m => Object.assign(m, Mensalidade.calcularEncargos(m)));
 
       // Frequência
       const [frequencia] = await db.query(`

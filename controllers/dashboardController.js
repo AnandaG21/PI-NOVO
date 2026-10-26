@@ -135,6 +135,8 @@ const dashboardController = {
           LIMIT 6
         `, [alunoId]);
 
+        mensalidadesPendentes.forEach(m => Object.assign(m, Mensalidade.calcularEncargos(m)));
+
         const [alunoInfo] = await db.query(`SELECT nome, foto_url FROM alunos WHERE id = $1`, [alunoId]);
         const alunoNome = alunoInfo[0]?.nome || req.session.usuario.nome || '';
         const alunoFoto = alunoInfo[0]?.foto_url || null;
@@ -184,6 +186,8 @@ const dashboardController = {
           ORDER BY ms.vencimento
           LIMIT 12
         `, [req.session.usuario.id]);
+
+        mensalidadesPendentes.forEach(m => Object.assign(m, Mensalidade.calcularEncargos(m)));
 
         return res.render('dashboard/responsavel', {
           title: 'Painel do Responsável — SEM',

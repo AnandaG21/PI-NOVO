@@ -230,7 +230,15 @@
                 <strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong>
               </td>
               <td style="text-align:center;border-right:1px solid var(--border);font-weight:600">
-                <%= formatarMoeda(m.valor) %>
+                <% if(m.status !== 'pago' && m.estaVencido) { %>
+                  <div style="font-weight:700;color:#dc2626;font-size:13px"><%= formatarMoeda(m.valorTotal) %></div>
+                  <div style="font-size:10px;color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></div>
+                  <div style="font-size:10px;color:#dc2626;font-weight:600">+juros/multa</div>
+                <% } else if(m.status === 'pago') { %>
+                  <%= formatarMoeda(m.valor_pago || m.valor) %>
+                <% } else { %>
+                  <%= formatarMoeda(m.valor) %>
+                <% } %>
               </td>
               <td style="text-align:center;border-right:1px solid var(--border)">
                 <%= formatarData(m.vencimento) %>
@@ -280,7 +288,10 @@
                               data-id="<%= m.id %>"
                               data-aluno="<%= g.aluno_nome || m.aluno_nome || '' %>"
                               data-ref="<%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %>"
-                              data-valor="<%= m.valor %>"
+                              data-valor="<%= m.valorTotal || m.valor %>"
+                              data-original="<%= m.valor %>"
+                              data-vencida="<%= m.estaVencido ? '1' : '0' %>"
+                              data-dias="<%= m.diasAtraso || 0 %>"
                               onclick="abrirModalDinheiro(this)" 
                               title="Registrar Pagamento em Dinheiro">
                         <i class="bi bi-cash" style="color:#16a34a"></i> Dinheiro

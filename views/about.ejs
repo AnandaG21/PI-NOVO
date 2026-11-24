@@ -46,7 +46,7 @@
       <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
         <a href="/" class="logo d-flex align-items-center me-auto" aria-label="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
-          <img class="site-logo" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
+          <img class="site-logo" data-site-field="logo_url" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
         </a>
 
         <nav id="navmenu" class="navmenu">
@@ -108,7 +108,7 @@
         <div class="row gy-4">
 
           <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-            <img src="<%= (typeof site !== 'undefined' && site.sobre_img) || '/assets/img/fotomeio.png' %>" class="img-fluid" alt="">
+            <img data-site-field="sobre_img" src="<%= (typeof site !== 'undefined' && site.sobre_img) || '/assets/img/fotomeio.png' %>" class="img-fluid" alt="">
           </div>
 
           <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">

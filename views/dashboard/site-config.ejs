@@ -2,12 +2,137 @@
   <%- include('../partials/sidebar') %>
     <%- include('../partials/navbar', {title}) %>
 
-      <div class="page-header dashboard-page-header">
+      <style>
+        .site-editor-shell {
+          display: flex;
+          gap: 18px;
+          align-items: flex-start;
+        }
+        .site-editor-panel {
+          width: 400px;
+          min-width: 340px;
+          max-height: calc(100vh - 150px);
+          overflow-y: auto;
+          padding-right: 4px;
+        }
+        .site-editor-preview {
+          flex: 1;
+          min-width: 0;
+          position: sticky;
+          top: 86px;
+          background: #fff;
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          overflow: hidden;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+          display: flex;
+          flex-direction: column;
+          height: calc(100vh - 150px);
+        }
+        .preview-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 10px 14px;
+          background: #f8fafc;
+          border-bottom: 1px solid var(--border);
+          flex-wrap: wrap;
+        }
+        .preview-tabs {
+          display: flex;
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        .preview-tab {
+          border: 1px solid var(--border);
+          background: #fff;
+          color: var(--text-secondary);
+          font-size: 12px;
+          font-weight: 700;
+          padding: 5px 11px;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: all .15s;
+        }
+        .preview-tab.active {
+          background: var(--primary);
+          color: #fff;
+          border-color: var(--primary);
+        }
+        .preview-frame-wrap {
+          flex: 1;
+          background: #e2e8f0;
+          display: flex;
+          justify-content: center;
+          overflow: hidden;
+        }
+        .preview-frame {
+          width: 100%;
+          height: 100%;
+          border: none;
+          background: #fff;
+          transition: width .25s ease;
+        }
+        .preview-frame.mobile-mode {
+          width: 390px;
+          border-left: 1px solid #cbd5e1;
+          border-right: 1px solid #cbd5e1;
+        }
+        .editor-group-card {
+          margin-bottom: 12px;
+        }
+        .editor-group-card .card-header {
+          cursor: pointer;
+          user-select: none;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 12px 16px;
+        }
+        .editor-group-card .card-body {
+          padding: 14px 16px;
+        }
+        .field-highlight {
+          outline: 2px solid var(--primary) !important;
+          box-shadow: 0 0 0 4px rgba(239, 116, 52, 0.2) !important;
+          transition: box-shadow .2s ease;
+        }
+        .img-thumb-preview {
+          max-height: 54px;
+          max-width: 100%;
+          border-radius: 8px;
+          border: 1px solid var(--border);
+          background: #f8fafc;
+          padding: 3px;
+          margin-bottom: 6px;
+          display: block;
+        }
+        @media (max-width: 1080px) {
+          .site-editor-shell {
+            flex-direction: column;
+          }
+          .site-editor-panel {
+            width: 100%;
+            max-height: none;
+          }
+          .site-editor-preview {
+            width: 100%;
+            position: static;
+            height: 560px;
+          }
+        }
+      </style>
+
+      <div class="page-header dashboard-page-header" style="margin-bottom:14px">
         <div>
           <h1><i class="bi bi-palette" style="color:var(--primary)"></i> Personalizar Site</h1>
-          <p class="text-muted fs-sm">Altere logo, textos, fotos e informações de contato do site público.</p>
+          <p class="text-muted fs-sm">Clique em qualquer parte da prévia à direita ou edite os campos à esquerda — as mudanças aparecem na hora.</p>
         </div>
-        <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+        <div style="display:flex;gap:8px">
+          <a href="/" target="_blank" class="btn btn-secondary"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
+          <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+        </div>
       </div>
 
       <% if (typeof success !== 'undefined' && success) { %>
@@ -16,185 +141,302 @@
         </div>
       <% } %>
 
-      <form method="POST" action="/dashboard/site" enctype="multipart/form-data">
+      <div class="site-editor-shell">
+        <!-- PAINEL DE EDIÇÃO (ESQUERDA) -->
+        <form id="siteConfigForm" class="site-editor-panel" method="POST" action="/dashboard/site" enctype="multipart/form-data">
 
-        <!-- IDENTIDADE -->
-        <div class="card mb-4 dashboard-card-header-white">
-          <div class="card-header">
-            <h5><i class="bi bi-building"></i> Identidade da Escola</h5>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-2">
+          <!-- IDENTIDADE & IMAGENS -->
+          <div class="card dashboard-card-header-white editor-group-card">
+            <div class="card-header">
+              <h5><i class="bi bi-image"></i> Logo e Identidade</h5>
+            </div>
+            <div class="card-body">
               <div class="form-group">
                 <label class="form-label">Nome da Escola</label>
-                <input type="text" class="form-control" name="nome_escola" value="<%= config.nome_escola || '' %>" placeholder="Ex: Ateliê Musical SNS">
+                <input type="text" class="form-control" name="nome_escola" data-live-field="nome_escola" value="<%= config.nome_escola || '' %>" placeholder="Ex: Ateliê Musical SNS">
               </div>
               <div class="form-group">
-                <label class="form-label">Slogan / Título do Hero</label>
-                <input type="text" class="form-control" name="slogan" value="<%= config.slogan || '' %>" placeholder="Ex: Sua música começa aqui">
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom:0">
-              <label class="form-label">Descrição do Hero (subtítulo)</label>
-              <textarea class="form-control" name="descricao_hero" rows="2" placeholder="Ex: Aprenda, pratique e descubra o seu talento..."><%= config.descricao_hero || '' %></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- IMAGENS -->
-        <div class="card mb-4 dashboard-card-header-white">
-          <div class="card-header">
-            <h5><i class="bi bi-image"></i> Imagens</h5>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-3">
-              <div class="form-group" style="margin-bottom:0">
                 <label class="form-label">Logo</label>
-                <% if (config.logo_url) { %>
-                  <div class="mb-2">
-                    <img src="<%= config.logo_url %>" alt="Logo atual" style="max-height:60px;background:#f5f5f5;padding:4px;border-radius:8px;border:1px solid #ddd">
-                  </div>
-                <% } %>
-                <input type="file" class="form-control" name="logo" accept="image/*">
-                <small class="text-muted">PNG ou JPG até 3 MB. Formato horizontal recomendado.</small>
+                <img id="thumb_logo_url" src="<%= config.logo_url || '/assets/img/Escola%20Musical.png' %>" alt="Logo atual" class="img-thumb-preview">
+                <input type="file" class="form-control" name="logo" data-live-img="logo_url" data-thumb="thumb_logo_url" accept="image/*">
+                <small class="text-muted">PNG ou JPG até 3 MB.</small>
               </div>
               <div class="form-group" style="margin-bottom:0">
-                <label class="form-label">Imagem de Fundo (Hero)</label>
-                <% if (config.hero_img) { %>
-                  <div class="mb-2">
-                    <img src="<%= config.hero_img %>" alt="Hero atual" style="max-height:60px;border-radius:8px;border:1px solid #ddd">
-                  </div>
-                <% } %>
-                <input type="file" class="form-control" name="hero_img" accept="image/*">
-                <small class="text-muted">Foto grande da página inicial.</small>
-              </div>
-              <div class="form-group" style="margin-bottom:0">
-                <label class="form-label">Imagem "Sobre Nós"</label>
-                <% if (config.sobre_img) { %>
-                  <div class="mb-2">
-                    <img src="<%= config.sobre_img %>" alt="Sobre atual" style="max-height:60px;border-radius:8px;border:1px solid #ddd">
-                  </div>
-                <% } %>
-                <input type="file" class="form-control" name="sobre_img" accept="image/*">
-                <small class="text-muted">Foto da seção "Sobre" na Home.</small>
+                <label class="form-label">Imagem de Fundo (Banner Principal)</label>
+                <img id="thumb_hero_img" src="<%= config.hero_img || '/assets/img/pexels-elii-6333886.jpg' %>" alt="Banner atual" class="img-thumb-preview">
+                <input type="file" class="form-control" name="hero_img" data-live-img="hero_img" data-thumb="thumb_hero_img" accept="image/*">
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- SOBRE -->
-        <div class="card mb-4 dashboard-card-header-white">
-          <div class="card-header">
-            <h5><i class="bi bi-info-circle"></i> Seção Sobre</h5>
+          <!-- BANNER INICIAL -->
+          <div class="card dashboard-card-header-white editor-group-card">
+            <div class="card-header">
+              <h5><i class="bi bi-stars"></i> Textos do Banner Inicial</h5>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Título Principal (Slogan)</label>
+                <input type="text" class="form-control" name="slogan" data-live-field="slogan" value="<%= config.slogan || '' %>" placeholder="Ex: Sua música começa aqui">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Descrição do Banner</label>
+                <textarea class="form-control" name="descricao_hero" data-live-field="descricao_hero" rows="2"><%= config.descricao_hero || '' %></textarea>
+              </div>
+            </div>
           </div>
-          <div class="card-body">
-            <div class="grid grid-2">
+
+          <!-- SOBRE NÓS -->
+          <div class="card dashboard-card-header-white editor-group-card">
+            <div class="card-header">
+              <h5><i class="bi bi-info-circle"></i> Seção Sobre Nós</h5>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Foto da Seção "Sobre"</label>
+                <img id="thumb_sobre_img" src="<%= config.sobre_img || '/assets/img/fotomeio.png' %>" alt="Sobre atual" class="img-thumb-preview">
+                <input type="file" class="form-control" name="sobre_img" data-live-img="sobre_img" data-thumb="thumb_sobre_img" accept="image/*">
+              </div>
               <div class="form-group">
                 <label class="form-label">Título</label>
-                <input type="text" class="form-control" name="sobre_titulo" value="<%= config.sobre_titulo || '' %>">
+                <input type="text" class="form-control" name="sobre_titulo" data-live-field="sobre_titulo" value="<%= config.sobre_titulo || '' %>">
               </div>
               <div class="form-group">
                 <label class="form-label">Citação</label>
-                <input type="text" class="form-control" name="sobre_citacao" value="<%= config.sobre_citacao || '' %>">
+                <input type="text" class="form-control" name="sobre_citacao" data-live-field="sobre_citacao" value="<%= config.sobre_citacao || '' %>">
               </div>
-            </div>
-            <div class="grid grid-3">
-              <div class="form-group" style="margin-bottom:0">
+              <div class="form-group">
                 <label class="form-label">Destaque 1</label>
-                <input type="text" class="form-control" name="sobre_item1" value="<%= config.sobre_item1 || '' %>">
+                <input type="text" class="form-control" name="sobre_item1" data-live-field="sobre_item1" value="<%= config.sobre_item1 || '' %>">
               </div>
-              <div class="form-group" style="margin-bottom:0">
+              <div class="form-group">
                 <label class="form-label">Destaque 2</label>
-                <input type="text" class="form-control" name="sobre_item2" value="<%= config.sobre_item2 || '' %>">
+                <input type="text" class="form-control" name="sobre_item2" data-live-field="sobre_item2" value="<%= config.sobre_item2 || '' %>">
               </div>
               <div class="form-group" style="margin-bottom:0">
                 <label class="form-label">Destaque 3</label>
-                <input type="text" class="form-control" name="sobre_item3" value="<%= config.sobre_item3 || '' %>">
+                <input type="text" class="form-control" name="sobre_item3" data-live-field="sobre_item3" value="<%= config.sobre_item3 || '' %>">
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- CONTATO E ENDEREÇO -->
-        <div class="card mb-4 dashboard-card-header-white">
-          <div class="card-header">
-            <h5><i class="bi bi-geo-alt"></i> Contato e Endereço</h5>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-2">
+          <!-- CONTATO E ENDEREÇO -->
+          <div class="card dashboard-card-header-white editor-group-card">
+            <div class="card-header">
+              <h5><i class="bi bi-geo-alt"></i> Contato e Endereço</h5>
+            </div>
+            <div class="card-body">
               <div class="form-group">
                 <label class="form-label">Endereço</label>
-                <input type="text" class="form-control" name="endereco" value="<%= config.endereco || '' %>" placeholder="Ex: Av. Principal, 123">
+                <input type="text" class="form-control" name="endereco" data-live-field="endereco" value="<%= config.endereco || '' %>">
               </div>
               <div class="form-group">
                 <label class="form-label">Cidade / Estado</label>
-                <input type="text" class="form-control" name="cidade" value="<%= config.cidade || '' %>" placeholder="Ex: São Paulo, SP">
+                <input type="text" class="form-control" name="cidade" data-live-field="cidade" value="<%= config.cidade || '' %>">
               </div>
-            </div>
-            <div class="grid grid-3">
-              <div class="form-group" style="margin-bottom:0">
+              <div class="form-group">
                 <label class="form-label">Telefone</label>
-                <input type="text" class="form-control" name="telefone" value="<%= config.telefone || '' %>" placeholder="(11) 1234-5678">
+                <input type="text" class="form-control" name="telefone" data-live-field="telefone" value="<%= config.telefone || '' %>">
               </div>
-              <div class="form-group" style="margin-bottom:0">
+              <div class="form-group">
                 <label class="form-label">E-mail</label>
-                <input type="email" class="form-control" name="email" value="<%= config.email || '' %>" placeholder="contato@escola.com">
+                <input type="email" class="form-control" name="email" data-live-field="email" value="<%= config.email || '' %>">
               </div>
               <div class="form-group" style="margin-bottom:0">
                 <label class="form-label">WhatsApp</label>
-                <input type="text" class="form-control" name="whatsapp" value="<%= config.whatsapp || '' %>" placeholder="(11) 91234-5678">
+                <input type="text" class="form-control" name="whatsapp" value="<%= config.whatsapp || '' %>">
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- REDES SOCIAIS -->
-        <div class="card mb-4 dashboard-card-header-white">
-          <div class="card-header">
-            <h5><i class="bi bi-share"></i> Redes Sociais</h5>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-3">
-              <div class="form-group" style="margin-bottom:0">
+          <!-- REDES SOCIAIS & RODAPÉ -->
+          <div class="card dashboard-card-header-white editor-group-card">
+            <div class="card-header">
+              <h5><i class="bi bi-share"></i> Redes Sociais e Rodapé</h5>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
                 <label class="form-label"><i class="bi bi-facebook"></i> Facebook</label>
                 <input type="url" class="form-control" name="facebook_url" value="<%= config.facebook_url || '' %>" placeholder="https://facebook.com/...">
               </div>
-              <div class="form-group" style="margin-bottom:0">
+              <div class="form-group">
                 <label class="form-label"><i class="bi bi-instagram"></i> Instagram</label>
                 <input type="url" class="form-control" name="instagram_url" value="<%= config.instagram_url || '' %>" placeholder="https://instagram.com/...">
               </div>
-              <div class="form-group" style="margin-bottom:0">
+              <div class="form-group">
                 <label class="form-label"><i class="bi bi-linkedin"></i> LinkedIn</label>
                 <input type="url" class="form-control" name="linkedin_url" value="<%= config.linkedin_url || '' %>" placeholder="https://linkedin.com/...">
               </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- RODAPÉ -->
-        <div class="card mb-4 dashboard-card-header-white">
-          <div class="card-header">
-            <h5><i class="bi bi-card-text"></i> Rodapé</h5>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-2">
-              <div class="form-group" style="margin-bottom:0">
+              <div class="form-group">
                 <label class="form-label">Texto do Rodapé</label>
-                <input type="text" class="form-control" name="rodape_texto" value="<%= config.rodape_texto || '' %>">
+                <input type="text" class="form-control" name="rodape_texto" data-live-field="rodape_texto" value="<%= config.rodape_texto || '' %>">
               </div>
               <div class="form-group" style="margin-bottom:0">
                 <label class="form-label">Subtexto do Rodapé</label>
-                <input type="text" class="form-control" name="rodape_subtexto" value="<%= config.rodape_subtexto || '' %>">
+                <input type="text" class="form-control" name="rodape_subtexto" data-live-field="rodape_subtexto" value="<%= config.rodape_subtexto || '' %>">
               </div>
             </div>
           </div>
-        </div>
 
-        <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:24px">
-          <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-x-lg"></i> Cancelar</a>
-          <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> Salvar Alterações</button>
-        </div>
+          <div style="position:sticky;bottom:0;background:var(--bg);padding:10px 0 6px;display:flex;gap:10px">
+            <button type="submit" class="btn btn-primary" style="flex:1"><i class="bi bi-check-lg"></i> Salvar e Publicar</button>
+          </div>
+        </form>
 
-      </form>
+        <!-- PRÉVIA VISUAL AO VIVO (DIREITA) -->
+        <div class="site-editor-preview">
+          <div class="preview-toolbar">
+            <div class="preview-tabs" id="previewPageTabs">
+              <button type="button" class="preview-tab active" data-url="/">Home</button>
+              <button type="button" class="preview-tab" data-url="/about">Sobre</button>
+              <button type="button" class="preview-tab" data-url="/contact">Contato</button>
+              <button type="button" class="preview-tab" data-url="/courses">Cursos</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:11.5px;color:var(--text-secondary);margin-right:4px">
+                <i class="bi bi-cursor"></i> Clique no site para editar
+              </span>
+              <button type="button" class="preview-tab active" id="btnDesktop" title="Visualizar no computador"><i class="bi bi-laptop"></i></button>
+              <button type="button" class="preview-tab" id="btnMobile" title="Visualizar no celular"><i class="bi bi-phone"></i></button>
+            </div>
+          </div>
+          <div class="preview-frame-wrap">
+            <iframe id="sitePreviewFrame" class="preview-frame" src="/" title="Prévia ao vivo do site"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          const iframe = document.getElementById('sitePreviewFrame');
+          const pendingImages = {};
+
+          function syncAllToIframe() {
+            const doc = iframe.contentDocument;
+            if (!doc) return;
+
+            // Sincroniza textos digitados
+            document.querySelectorAll('[data-live-field]').forEach((input) => {
+              const field = input.getAttribute('data-live-field');
+              doc.querySelectorAll('[data-site-field="' + field + '"]').forEach((el) => {
+                el.textContent = input.value;
+              });
+            });
+
+            // Sincroniza imagens recém selecionadas (ainda não salvas)
+            Object.keys(pendingImages).forEach((field) => {
+              doc.querySelectorAll('[data-site-field="' + field + '"]').forEach((el) => {
+                el.src = pendingImages[field];
+              });
+            });
+          }
+
+          function setupIframeInteractivity() {
+            const doc = iframe.contentDocument;
+            if (!doc) return;
+
+            // Injeta estilo visual de destaque ao passar o mouse sobre itens editáveis
+            if (!doc.getElementById('live-editor-style')) {
+              const style = doc.createElement('style');
+              style.id = 'live-editor-style';
+              style.textContent = `
+                [data-site-field] {
+                  cursor: pointer !important;
+                  transition: outline 0.15s ease;
+                }
+                [data-site-field]:hover {
+                  outline: 2px dashed #ef7434 !important;
+                  outline-offset: 4px !important;
+                }
+              `;
+              doc.head.appendChild(style);
+            }
+
+            // Clique em elemento editável dentro da prévia -> foca o campo correspondente à esquerda
+            doc.addEventListener('click', (e) => {
+              const target = e.target.closest('[data-site-field]');
+              if (target) {
+                e.preventDefault();
+                e.stopPropagation();
+                const field = target.getAttribute('data-site-field');
+                const input = document.querySelector('[data-live-field="' + field + '"], [data-live-img="' + field + '"]');
+                if (input) {
+                  input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  input.classList.add('field-highlight');
+                  setTimeout(() => input.classList.remove('field-highlight'), 1600);
+                  if (input.type === 'file') {
+                    input.click();
+                  } else {
+                    input.focus();
+                  }
+                }
+              }
+            }, true);
+
+            syncAllToIframe();
+          }
+
+          iframe.addEventListener('load', setupIframeInteractivity);
+
+          // Atualização instantânea ao digitar
+          document.querySelectorAll('[data-live-field]').forEach((input) => {
+            input.addEventListener('input', () => {
+              const doc = iframe.contentDocument;
+              if (!doc) return;
+              const field = input.getAttribute('data-live-field');
+              doc.querySelectorAll('[data-site-field="' + field + '"]').forEach((el) => {
+                el.textContent = input.value;
+              });
+            });
+          });
+
+          // Atualização instantânea ao escolher nova imagem
+          document.querySelectorAll('[data-live-img]').forEach((fileInput) => {
+            fileInput.addEventListener('change', () => {
+              const file = fileInput.files && fileInput.files[0];
+              if (!file) return;
+              const field = fileInput.getAttribute('data-live-img');
+              const thumbId = fileInput.getAttribute('data-thumb');
+              const reader = new FileReader();
+              reader.onload = (ev) => {
+                const dataUrl = ev.target.result;
+                pendingImages[field] = dataUrl;
+                const thumb = document.getElementById(thumbId);
+                if (thumb) thumb.src = dataUrl;
+                const doc = iframe.contentDocument;
+                if (doc) {
+                  doc.querySelectorAll('[data-site-field="' + field + '"]').forEach((el) => {
+                    el.src = dataUrl;
+                  });
+                }
+              };
+              reader.readAsDataURL(file);
+            });
+          });
+
+          // Troca de página na prévia
+          document.querySelectorAll('#previewPageTabs .preview-tab').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('#previewPageTabs .preview-tab').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              iframe.src = btn.getAttribute('data-url');
+            });
+          });
+
+          // Alternar Desktop / Celular
+          const btnDesktop = document.getElementById('btnDesktop');
+          const btnMobile = document.getElementById('btnMobile');
+          btnDesktop.addEventListener('click', () => {
+            iframe.classList.remove('mobile-mode');
+            btnDesktop.classList.add('active');
+            btnMobile.classList.remove('active');
+          });
+          btnMobile.addEventListener('click', () => {
+            iframe.classList.add('mobile-mode');
+            btnMobile.classList.add('active');
+            btnDesktop.classList.remove('active');
+          });
+        })();
+      </script>
 
       <%- include('../partials/footer') %>

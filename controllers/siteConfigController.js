@@ -2,6 +2,7 @@ const SiteConfig = require('../models/siteConfig');
 
 const FILE_FIELD_MAP = {
   logo: 'logo_url',
+  logo_sistema: 'logo_sistema_url',
   hero_img: 'hero_img',
   sobre_img: 'sobre_img',
   curso1_img: 'curso1_img',

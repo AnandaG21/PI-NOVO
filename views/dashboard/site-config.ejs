@@ -193,9 +193,15 @@
                   <input type="text" class="form-control" name="nome_escola" data-live-field="nome_escola" value="<%= config.nome_escola || '' %>">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Logo</label>
-                  <img id="thumb_logo_url" src="<%= config.logo_url || '/assets/img/Escola%20Musical.png' %>" alt="Logo atual" class="img-thumb-preview">
+                  <label class="form-label">Logo do Site (fundo branco)</label>
+                  <img id="thumb_logo_url" src="<%= config.logo_url || '/assets/img/Escola%20Musical.png' %>" alt="Logo do site" class="img-thumb-preview">
                   <input type="file" class="form-control" name="logo" data-live-img="logo_url" data-thumb="thumb_logo_url" accept="image/*">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Logo do Sistema (header laranja — Adm, Prof, Aluno)</label>
+                  <img id="thumb_logo_sistema_url" src="<%= config.logo_sistema_url || config.logo_url || '/assets/img/Escola%20Musical.png' %>" alt="Logo do sistema" class="img-thumb-preview" style="background:var(--primary)">
+                  <input type="file" class="form-control" name="logo_sistema" data-live-img="logo_sistema_url" data-thumb="thumb_logo_sistema_url" accept="image/*">
+                  <small class="text-muted">Ideal usar versão branca/transparente para destacar no laranja.</small>
                 </div>
                 <div class="form-group" style="margin-bottom:0">
                   <label class="form-label">Imagem de Fundo (Banner Principal)</label>

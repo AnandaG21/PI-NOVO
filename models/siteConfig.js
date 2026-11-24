@@ -8,6 +8,7 @@ const DEFAULTS = {
   slogan:                 'Sua música começa aqui',
   descricao_hero:         'Aprenda, pratique e descubra o seu talento com professores apaixonados por música.',
   logo_url:               '/assets/img/Escola Musical.png',
+  logo_sistema_url:       '/assets/img/Escola Musical.png',
   hero_img:               '/assets/img/pexels-elii-6333886.jpg',
 
   // Sobre

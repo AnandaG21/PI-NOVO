@@ -74,8 +74,8 @@
         <div class="container">
           <div class="row d-flex justify-content-center text-center">
             <div class="col-lg-8">
-              <h1>Professores</h1>
-              <p class="mb-0" style="color: white;">Professores que unem técnica, repertório e paixão por ensinar música.</p>
+              <h1 data-site-field="prof_pagina_titulo"><%= site.prof_pagina_titulo %></h1>
+              <p class="mb-0" style="color: white;" data-site-field="prof_pagina_subtitulo"><%= site.prof_pagina_subtitulo %></p>
             </div>
           </div>
         </div>
@@ -98,17 +98,15 @@
 
           <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
             <div class="member">
-              <img src="assets/img/trainers/trainer-1.jpg" class="img-fluid" alt="">
+              <img data-site-field="prof1_img" src="<%= site.prof1_img %>" class="img-fluid" alt="<%= site.prof1_nome %>">
               <div class="member-content">
-                <h4>Gustavo França</h4>
-                <span>Violão e Guitarra</span>
-                <p>
-                  Técnica, repertório e prática para transformar estudo em expressão musical.
-                </p>
+                <h4 data-site-field="prof1_nome"><%= site.prof1_nome %></h4>
+                <span data-site-field="prof1_especialidade"><%= site.prof1_especialidade %></span>
+                <p data-site-field="prof1_bio"><%= site.prof1_bio %></p>
                 <div class="social">
-                  <a href=""><i class="bi bi-facebook"></i></a>
-                  <a href="https://www.instagram.com/g.pontes9/"><i class="bi bi-instagram"></i></a>
-                  <a href=""><i class="bi bi-linkedin"></i></a>
+                  <a href="<%= site.prof1_facebook || '' %>"><i class="bi bi-facebook"></i></a>
+                  <a href="<%= site.prof1_instagram || '' %>"><i class="bi bi-instagram"></i></a>
+                  <a href="<%= site.prof1_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
                 </div>
               </div>
             </div>
@@ -116,17 +114,15 @@
 
           <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
             <div class="member">
-              <img src="assets/img/trainers/trainer-2.jpg" class="img-fluid" alt="">
+              <img data-site-field="prof2_img" src="<%= site.prof2_img %>" class="img-fluid" alt="<%= site.prof2_nome %>">
               <div class="member-content">
-                <h4>Vanessa Castro</h4>
-                <span>Piano e Teclado</span>
-                <p>
-                  "Os maiores limites que você enfrentará são aqueles que você impõe a si mesmo."
-                </p>
+                <h4 data-site-field="prof2_nome"><%= site.prof2_nome %></h4>
+                <span data-site-field="prof2_especialidade"><%= site.prof2_especialidade %></span>
+                <p data-site-field="prof2_bio"><%= site.prof2_bio %></p>
                 <div class="social">
-                  <a href="https://www.facebook.com/anakaroliny.dossantosneves"><i class="bi bi-facebook"></i></a>
-                  <a href="https://www.instagram.com/karol_neves325/"><i class="bi bi-instagram"></i></a>
-                  <a href="https://www.linkedin.com/in/ana-karoliny-dos-santos-neves-a36479295/"><i class="bi bi-linkedin"></i></a>
+                  <a href="<%= site.prof2_facebook || '' %>"><i class="bi bi-facebook"></i></a>
+                  <a href="<%= site.prof2_instagram || '' %>"><i class="bi bi-instagram"></i></a>
+                  <a href="<%= site.prof2_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
                 </div>
               </div>
             </div>
@@ -134,17 +130,15 @@
 
           <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
             <div class="member">
-              <img src="assets/img/trainers/trainer-3.jpg" class="img-fluid" alt="">
+              <img data-site-field="prof3_img" src="<%= site.prof3_img %>" class="img-fluid" alt="<%= site.prof3_nome %>">
               <div class="member-content">
-                <h4>Emily Romano</h4>
-                <span>Canto</span>
-                <p>
-                  Técnica vocal e interpretação para você cantar com confiança.
-                </p>
+                <h4 data-site-field="prof3_nome"><%= site.prof3_nome %></h4>
+                <span data-site-field="prof3_especialidade"><%= site.prof3_especialidade %></span>
+                <p data-site-field="prof3_bio"><%= site.prof3_bio %></p>
                 <div class="social">
-                  <a href=""><i class="bi bi-facebook"></i></a>
-                  <a href=""><i class="bi bi-instagram"></i></a>
-                  <a href=""><i class="bi bi-linkedin"></i></a>
+                  <a href="<%= site.prof3_facebook || '' %>"><i class="bi bi-facebook"></i></a>
+                  <a href="<%= site.prof3_instagram || '' %>"><i class="bi bi-instagram"></i></a>
+                  <a href="<%= site.prof3_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
                 </div>
               </div>
             </div>

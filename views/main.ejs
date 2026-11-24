@@ -114,49 +114,47 @@
     <!-- Courses Section -->
     <section id="courses" class="courses section">
       <div class="container section-title" data-aos="fade-up">
-        <h2>Cursos</h2>
-        <p>Encontre o seu som</p>
+        <h2 data-site-field="cursos_secao_titulo"><%= site.cursos_secao_titulo %></h2>
+        <p data-site-field="cursos_secao_subtitulo"><%= site.cursos_secao_subtitulo %></p>
       </div><!-- End Section Title -->
 
       <div class="container">
         <div class="row">
           <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
             <div class="course-item">
-              <img src="/assets/img/pexels-cottonbro-9644498.jpg" class="img-fluid" alt="...">
+              <img data-site-field="curso1_img" src="<%= site.curso1_img %>" class="img-fluid" alt="<%= site.curso1_titulo %>">
               <div class="course-content">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                  <h3><a href="/courses">Musicalização Infantil</a></h3>
-                  <p class="price">A partir de R$ 199</p>
+                  <h3><a href="/courses" data-site-field="curso1_titulo"><%= site.curso1_titulo %></a></h3>
+                  <p class="price" data-site-field="curso1_preco"><%= site.curso1_preco %></p>
                 </div>
-                <p class="description">Atividades lúdicas que apresentam ritmo, canto e instrumentos para crianças
-                  aprenderem brincando.</p>
+                <p class="description" data-site-field="curso1_desc"><%= site.curso1_desc %></p>
               </div>
             </div>
           </div> <!-- End Course Item-->
           <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-md-0" data-aos="zoom-in"
             data-aos-delay="200">
             <div class="course-item">
-              <img src="/assets/img/pexels-betusmusum-10131514.jpg" class="img-fluid" alt="...">
+              <img data-site-field="curso2_img" src="<%= site.curso2_img %>" class="img-fluid" alt="<%= site.curso2_titulo %>">
               <div class="course-content">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                  <h3><a href="/courses">Instrumentos</a></h3>
-                  <p class="price">A partir de R$ 249</p>
+                  <h3><a href="/courses" data-site-field="curso2_titulo"><%= site.curso2_titulo %></a></h3>
+                  <p class="price" data-site-field="curso2_preco"><%= site.curso2_preco %></p>
                 </div>
-                <p class="description">Aulas de violão, piano, teclado, bateria e outros instrumentos, no seu ritmo.</p>
+                <p class="description" data-site-field="curso2_desc"><%= site.curso2_desc %></p>
               </div>
             </div>
           </div> <!-- End Course Item-->
           <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-lg-0" data-aos="zoom-in"
             data-aos-delay="300">
             <div class="course-item">
-              <img src="/assets/img/pexels-pavel-danilyuk-7521358.jpg" class="img-fluid" alt="...">
+              <img data-site-field="curso3_img" src="<%= site.curso3_img %>" class="img-fluid" alt="<%= site.curso3_titulo %>">
               <div class="course-content">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                  <h3><a href="/courses">Canto e Performance</a></h3>
-                  <p class="price">A partir de R$ 249</p>
+                  <h3><a href="/courses" data-site-field="curso3_titulo"><%= site.curso3_titulo %></a></h3>
+                  <p class="price" data-site-field="curso3_preco"><%= site.curso3_preco %></p>
                 </div>
-                <p class="description">Desenvolva técnica vocal, presença de palco e expressão artística em aulas
-                  práticas.</p>
+                <p class="description" data-site-field="curso3_desc"><%= site.curso3_desc %></p>
               </div>
             </div>
           </div> <!-- End Course Item-->
@@ -170,31 +168,31 @@
         <div class="row">
           <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
             <div class="member">
-              <img src="/assets/img/trainers/trainer-1.jpg" class="img-fluid" alt="">
+              <img data-site-field="prof1_img" src="<%= site.prof1_img %>" class="img-fluid" alt="<%= site.prof1_nome %>">
               <div class="member-content">
-                <h4>Gustavo França</h4>
-                <span>Violão e Guitarra</span>
-                <p>Aprendizado prático, repertório e técnica para cada etapa da sua jornada musical.</p>
+                <h4 data-site-field="prof1_nome"><%= site.prof1_nome %></h4>
+                <span data-site-field="prof1_especialidade"><%= site.prof1_especialidade %></span>
+                <p data-site-field="prof1_bio"><%= site.prof1_bio %></p>
               </div>
             </div>
           </div><!-- End Team Member -->
           <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
             <div class="member">
-              <img src="/assets/img/trainers/trainer-2.jpg" class="img-fluid" alt="">
+              <img data-site-field="prof2_img" src="<%= site.prof2_img %>" class="img-fluid" alt="<%= site.prof2_nome %>">
               <div class="member-content">
-                <h4>Vanessa Castro</h4>
-                <span>Piano e Teclado</span>
-                <p>"Os maiores limites que você enfrentará são aqueles que você impõe a si mesmo."</p>
+                <h4 data-site-field="prof2_nome"><%= site.prof2_nome %></h4>
+                <span data-site-field="prof2_especialidade"><%= site.prof2_especialidade %></span>
+                <p data-site-field="prof2_bio"><%= site.prof2_bio %></p>
               </div>
             </div>
           </div><!-- End Team Member -->
           <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
             <div class="member">
-              <img src="/assets/img/trainers/trainer-3.jpg" class="img-fluid" alt="">
+              <img data-site-field="prof3_img" src="<%= site.prof3_img %>" class="img-fluid" alt="<%= site.prof3_nome %>">
               <div class="member-content">
-                <h4>Emily Romano</h4>
-                <span>Canto</span>
-                <p>Encontre a sua voz com orientação técnica e liberdade de expressão.</p>
+                <h4 data-site-field="prof3_nome"><%= site.prof3_nome %></h4>
+                <span data-site-field="prof3_especialidade"><%= site.prof3_especialidade %></span>
+                <p data-site-field="prof3_bio"><%= site.prof3_bio %></p>
               </div>
             </div>
           </div><!-- End Team Member -->

@@ -75,8 +75,8 @@
         <div class="container">
           <div class="row d-flex justify-content-center text-center">
             <div class="col-lg-8">
-              <h1>Eventos</h1>
-              <p class="mb-0" style="color: white;">Encontros para tocar, ouvir, aprender e celebrar a música em comunidade.</p>
+              <h1 data-site-field="eventos_pagina_titulo"><%= site.eventos_pagina_titulo %></h1>
+              <p class="mb-0" style="color: white;" data-site-field="eventos_pagina_subtitulo"><%= site.eventos_pagina_subtitulo %></p>
             </div>
           </div>
         </div>
@@ -99,12 +99,12 @@
           <div class="col-md-6 d-flex align-items-stretch">
             <div class="card">
               <div class="card-img">
-                <img src="/assets/img/events-item-1.jpg" alt="...">
+                <img data-site-field="evento1_img" src="<%= site.evento1_img %>" alt="<%= site.evento1_titulo %>">
               </div>
               <div class="card-body">
-                <h5 class="card-title"><a href="">Jam Session</a></h5>
-                <p class="fst-italic text-center">Sexta-feira, 8 de Março de 2025</p>
-                <p class="card-text">Um encontro aberto para alunos compartilharem repertório, improvisarem e tocarem juntos em um ambiente leve e acolhedor.</p>
+                <h5 class="card-title"><a href="" data-site-field="evento1_titulo"><%= site.evento1_titulo %></a></h5>
+                <p class="fst-italic text-center" data-site-field="evento1_data"><%= site.evento1_data %></p>
+                <p class="card-text" data-site-field="evento1_desc"><%= site.evento1_desc %></p>
               </div>
             </div>
           </div>
@@ -112,12 +112,12 @@
           <div class="col-md-6 d-flex align-items-stretch">
             <div class="card">
               <div class="card-img">
-                <img src="/assets/img/events-item-2.jpg" alt="...">
+                <img data-site-field="evento2_img" src="<%= site.evento2_img %>" alt="<%= site.evento2_titulo %>">
               </div>
               <div class="card-body">
-                <h5 class="card-title"><a href="">Oficina de Ritmo</a></h5>
-                <p class="fst-italic text-center">Segunda-Feira, 26 de abril de 2025</p>
-                <p class="card-text">Explore percussão, pulsação e diferentes estilos em uma oficina prática para alunos de todos os níveis.</p>
+                <h5 class="card-title"><a href="" data-site-field="evento2_titulo"><%= site.evento2_titulo %></a></h5>
+                <p class="fst-italic text-center" data-site-field="evento2_data"><%= site.evento2_data %></p>
+                <p class="card-text" data-site-field="evento2_desc"><%= site.evento2_desc %></p>
               </div>
             </div>
           </div>
@@ -127,12 +127,12 @@
           <div class="col-md-6 d-flex align-items-stretch">
             <div class="card">
               <div class="card-img">
-                <img src="/assets/img/events-item-3.jpg" alt="...">
+                <img data-site-field="evento3_img" src="<%= site.evento3_img %>" alt="<%= site.evento3_titulo %>">
               </div>
               <div class="card-body">
-                <h5 class="card-title"><a href="">Masterclass de Instrumentos</a></h5>
-                <p class="fst-italic text-center">Terça-feira, 3 de Junho de 2025</p>
-                <p class="card-text">Uma aula especial com foco em técnica, interpretação e dicas de estudo para evoluir no seu instrumento.</p>
+                <h5 class="card-title"><a href="" data-site-field="evento3_titulo"><%= site.evento3_titulo %></a></h5>
+                <p class="fst-italic text-center" data-site-field="evento3_data"><%= site.evento3_data %></p>
+                <p class="card-text" data-site-field="evento3_desc"><%= site.evento3_desc %></p>
               </div>
             </div>
           </div>
@@ -140,12 +140,12 @@
           <div class="col-md-6 d-flex align-items-stretch">
             <div class="card">
               <div class="card-img">
-                <img src="/assets/img/events-item-4.jpg" alt="...">
+                <img data-site-field="evento4_img" src="<%= site.evento4_img %>" alt="<%= site.evento4_titulo %>">
               </div>
               <div class="card-body">
-                <h5 class="card-title"><a href="">Recital de Alunos</a></h5>
-                <p class="fst-italic text-center">Sábado, 15 de Julho de 2025</p>
-                <p class="card-text">Uma noite para celebrar o desenvolvimento dos alunos em apresentações cheias de personalidade e música.</p>
+                <h5 class="card-title"><a href="" data-site-field="evento4_titulo"><%= site.evento4_titulo %></a></h5>
+                <p class="fst-italic text-center" data-site-field="evento4_data"><%= site.evento4_data %></p>
+                <p class="card-text" data-site-field="evento4_desc"><%= site.evento4_desc %></p>
               </div>
             </div>
           </div>

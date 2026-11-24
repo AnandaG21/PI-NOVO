@@ -2,6 +2,127 @@ const db = require('../utils/db');
 
 let initPromise = null;
 
+const DEFAULTS = {
+  // Identidade & Home
+  nome_escola:            'SEM — Escola de Música',
+  slogan:                 'Sua música começa aqui',
+  descricao_hero:         'Aprenda, pratique e descubra o seu talento com professores apaixonados por música.',
+  logo_url:               '/assets/img/Escola Musical.png',
+  hero_img:               '/assets/img/pexels-elii-6333886.jpg',
+
+  // Sobre
+  sobre_pagina_titulo:    'Sobre',
+  sobre_pagina_subtitulo: 'A Escola de Música oferece uma jornada de aprendizado musical com técnica, criatividade e acolhimento para alunos de todas as idades.',
+  sobre_titulo:           'Despertando talentos, transformando vidas.',
+  sobre_citacao:          '"A música desenvolve técnica, criatividade, disciplina e confiança para a vida."',
+  sobre_item1:            'Cursos para todas as idades e níveis.',
+  sobre_item2:            'Professores experientes e acompanhamento próximo.',
+  sobre_item3:            'Um ambiente acolhedor para aprender e criar.',
+  sobre_img:              '/assets/img/fotomeio.png',
+
+  // Cursos & Preços
+  cursos_pagina_titulo:    'Cursos',
+  cursos_pagina_subtitulo: 'Encontre o instrumento, a voz e o ritmo que fazem sentido para você.',
+  cursos_secao_titulo:     'Cursos',
+  cursos_secao_subtitulo:  'Encontre o seu som',
+
+  curso1_titulo:           'Musicalização Infantil',
+  curso1_preco:            'A partir de R$ 199',
+  curso1_preco_cheio:      'R$399,00',
+  curso1_desc:             'Atividades lúdicas que apresentam ritmo, canto e instrumentos para crianças aprenderem brincando.',
+  curso1_desc_longa:       'Uma iniciação lúdica para crianças conhecerem ritmo, canto, instrumentos e a alegria de fazer música.',
+  curso1_alunos:           '210',
+  curso1_img:              '/assets/img/pexels-cottonbro-9644498.jpg',
+
+  curso2_titulo:           'Instrumentos',
+  curso2_preco:            'A partir de R$ 249',
+  curso2_preco_cheio:      'R$499,00',
+  curso2_desc:             'Aulas de violão, piano, teclado, bateria e outros instrumentos, no seu ritmo.',
+  curso2_desc_longa:       'Aulas práticas de violão, guitarra, piano, teclado, bateria e outros instrumentos, do iniciante ao avançado.',
+  curso2_alunos:           '145',
+  curso2_img:              '/assets/img/pexels-betusmusum-10131514.jpg',
+
+  curso3_titulo:           'Canto e Performance',
+  curso3_preco:            'A partir de R$ 249',
+  curso3_preco_cheio:      'R$599,00',
+  curso3_desc:             'Desenvolva técnica vocal, presença de palco e expressão artística em aulas práticas.',
+  curso3_desc_longa:       'Desenvolva técnica vocal, interpretação e segurança para apresentar a sua música ao mundo.',
+  curso3_alunos:           '80',
+  curso3_img:              '/assets/img/pexels-pavel-danilyuk-7521358.jpg',
+
+  // Professores
+  prof_pagina_titulo:      'Professores',
+  prof_pagina_subtitulo:   'Professores que unem técnica, repertório e paixão por ensinar música.',
+
+  prof1_nome:              'Gustavo França',
+  prof1_especialidade:     'Violão e Guitarra',
+  prof1_bio:               'Aprendizado prático, repertório e técnica para cada etapa da sua jornada musical.',
+  prof1_img:               '/assets/img/trainers/trainer-1.jpg',
+  prof1_facebook:          '',
+  prof1_instagram:         'https://www.instagram.com/g.pontes9/',
+  prof1_linkedin:          '',
+
+  prof2_nome:              'Vanessa Castro',
+  prof2_especialidade:     'Piano e Teclado',
+  prof2_bio:               '"Os maiores limites que você enfrentará são aqueles que você impõe a si mesmo."',
+  prof2_img:               '/assets/img/trainers/trainer-2.jpg',
+  prof2_facebook:          'https://www.facebook.com/anakaroliny.dossantosneves',
+  prof2_instagram:         'https://www.instagram.com/karol_neves325/',
+  prof2_linkedin:          'https://www.linkedin.com/in/ana-karoliny-dos-santos-neves-a36479295/',
+
+  prof3_nome:              'Emily Romano',
+  prof3_especialidade:     'Canto',
+  prof3_bio:               'Encontre a sua voz com orientação técnica e liberdade de expressão.',
+  prof3_img:               '/assets/img/trainers/trainer-3.jpg',
+  prof3_facebook:          '',
+  prof3_instagram:         '',
+  prof3_linkedin:          '',
+
+  // Eventos
+  eventos_pagina_titulo:    'Eventos',
+  eventos_pagina_subtitulo: 'Encontros para tocar, ouvir, aprender e celebrar a música em comunidade.',
+
+  evento1_titulo:          'Jam Session',
+  evento1_data:            'Sexta-feira, 8 de Março de 2025',
+  evento1_desc:            'Um encontro aberto para alunos compartilharem repertório, improvisarem e tocarem juntos em um ambiente leve e acolhedor.',
+  evento1_img:             '/assets/img/events-item-1.jpg',
+
+  evento2_titulo:          'Oficina de Ritmo',
+  evento2_data:            'Segunda-Feira, 26 de abril de 2025',
+  evento2_desc:            'Explore percussão, pulsação e diferentes estilos em uma oficina prática para alunos de todos os níveis.',
+  evento2_img:             '/assets/img/events-item-2.jpg',
+
+  evento3_titulo:          'Masterclass de Instrumentos',
+  evento3_data:            'Terça-feira, 3 de Junho de 2025',
+  evento3_desc:            'Uma aula especial com foco em técnica, interpretação e dicas de estudo para evoluir no seu instrumento.',
+  evento3_img:             '/assets/img/events-item-3.jpg',
+
+  evento4_titulo:          'Recital de Alunos',
+  evento4_data:            'Sábado, 15 de Julho de 2025',
+  evento4_desc:            'Uma noite para celebrar o desenvolvimento dos alunos em apresentações cheias de personalidade e música.',
+  evento4_img:             '/assets/img/events-item-4.jpg',
+
+  // Preços
+  precos_pagina_titulo:    'Preços',
+  precos_pagina_subtitulo: 'Investindo no futuro com planos acessíveis para uma educação de qualidade.',
+  precos_secao_titulo:     'Ensinos',
+  precos_secao_subtitulo:  'Principais Ensinos',
+
+  // Contato & Rodapé
+  contato_pagina_titulo:    'Contato',
+  contato_pagina_subtitulo: 'Fale conosco e tire suas dúvidas. Estamos aqui para ajudar.',
+  endereco:                'Avenida da Saudade, 572',
+  cidade:                  'Presidente Prudente, SP',
+  telefone:                '(18) 3272-2754',
+  email:                   '',
+  whatsapp:                '',
+  facebook_url:            '',
+  instagram_url:           '',
+  linkedin_url:            '',
+  rodape_texto:            'Aprenda música do seu jeito.',
+  rodape_subtexto:         'Agende uma aula experimental.',
+};
+
 class SiteConfig {
   /**
    * Garante que a tabela site_config exista e insere valores padrão (executa apenas uma vez por instância).
@@ -17,60 +138,35 @@ class SiteConfig {
   }
 
   static async _runInit() {
-      await db.pool.query(`
-        CREATE TABLE IF NOT EXISTS site_config (
-          chave VARCHAR(100) PRIMARY KEY,
-          valor TEXT NOT NULL DEFAULT '',
-          updated_at TIMESTAMPTZ DEFAULT NOW()
-        )
-      `);
+    await db.pool.query(`
+      CREATE TABLE IF NOT EXISTS site_config (
+        chave VARCHAR(100) PRIMARY KEY,
+        valor TEXT NOT NULL DEFAULT '',
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
 
-      // Valores padrão (só insere se não existir)
-      const defaults = {
-        nome_escola:        'SEM — Escola de Música',
-        slogan:             'Sua música começa aqui',
-        descricao_hero:     'Aprenda, pratique e descubra o seu talento com professores apaixonados por música.',
-        logo_url:           '/assets/img/Escola Musical.png',
-        hero_img:           '/assets/img/pexels-elii-6333886.jpg',
-        sobre_titulo:       'Despertando talentos, transformando vidas.',
-        sobre_citacao:      '"A música desenvolve técnica, criatividade, disciplina e confiança para a vida."',
-        sobre_item1:        'Cursos para todas as idades e níveis.',
-        sobre_item2:        'Professores experientes e acompanhamento próximo.',
-        sobre_item3:        'Um ambiente acolhedor para aprender e criar.',
-        sobre_img:          '/assets/img/fotomeio.png',
-        endereco:           'Avenida da Saudade, 572',
-        cidade:             'Presidente Prudente, SP',
-        telefone:           '(18) 3272-2754',
-        email:              '',
-        whatsapp:           '',
-        facebook_url:       '',
-        instagram_url:      '',
-        linkedin_url:       '',
-        rodape_texto:       'Aprenda música do seu jeito.',
-        rodape_subtexto:    'Agende uma aula experimental.',
-      };
-
-      for (const [chave, valor] of Object.entries(defaults)) {
-        await db.pool.query(
-          `INSERT INTO site_config (chave, valor) VALUES ($1, $2) ON CONFLICT (chave) DO NOTHING`,
-          [chave, valor]
-        );
-      }
+    for (const [chave, valor] of Object.entries(DEFAULTS)) {
+      await db.pool.query(
+        `INSERT INTO site_config (chave, valor) VALUES ($1, $2) ON CONFLICT (chave) DO NOTHING`,
+        [chave, valor]
+      );
+    }
   }
 
   /**
-   * Retorna todas as configurações como um objeto { chave: valor }.
+   * Retorna todas as configurações como um objeto { chave: valor }, mesclando com os padrões.
    */
   static async getAll() {
     try {
       await SiteConfig.init();
       const [rows] = await db.query('SELECT chave, valor FROM site_config ORDER BY chave');
-      const config = {};
-      rows.forEach(r => config[r.chave] = r.valor);
+      const config = { ...DEFAULTS };
+      rows.forEach(r => { config[r.chave] = r.valor; });
       return config;
     } catch (err) {
       console.error('SiteConfig.getAll erro:', err.message);
-      return {};
+      return { ...DEFAULTS };
     }
   }
 
@@ -98,4 +194,5 @@ class SiteConfig {
   }
 }
 
+SiteConfig.DEFAULTS = DEFAULTS;
 module.exports = SiteConfig;

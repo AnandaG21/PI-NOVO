@@ -9,10 +9,6 @@ router.get('/', dashboardController.index);
 
 // Personalização do site (somente admin)
 router.get('/site', authMiddleware.apenasAdmin, siteConfigController.edit);
-router.post('/site', authMiddleware.apenasAdmin, uploadSite.fields([
-  { name: 'logo', maxCount: 1 },
-  { name: 'hero_img', maxCount: 1 },
-  { name: 'sobre_img', maxCount: 1 }
-]), siteConfigController.save);
+router.post('/site', authMiddleware.apenasAdmin, uploadSite.any(), siteConfigController.save);
 
 module.exports = router;

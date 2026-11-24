@@ -75,8 +75,8 @@
         <div class="container">
           <div class="row d-flex justify-content-center text-center">
             <div class="col-lg-8">
-              <h1>Cursos</h1>
-              <p class="mb-0" style="color: white;">Encontre o instrumento, a voz e o ritmo que fazem sentido para você.</p>
+              <h1 data-site-field="cursos_pagina_titulo"><%= site.cursos_pagina_titulo %></h1>
+              <p class="mb-0" style="color: white;" data-site-field="cursos_pagina_subtitulo"><%= site.cursos_pagina_subtitulo %></p>
             </div>
           </div>
         </div>
@@ -94,24 +94,24 @@
     <section id="courses-list" class="eventos section">
       <div class="container courses-list" data-aos="fade-up">
         <article class="course-row">
-          <img src="/assets/img/pexels-cottonbro-9644498.jpg" alt="Crianças em atividade de musicalização">
+          <img data-site-field="curso1_img" src="<%= site.curso1_img %>" alt="<%= site.curso1_titulo %>">
           <div class="course-row-content">
-            <h2>Musicalização Infantil</h2>
-            <p>Uma iniciação lúdica para crianças conhecerem ritmo, canto, instrumentos e a alegria de fazer música.</p>
+            <h2 data-site-field="curso1_titulo"><%= site.curso1_titulo %></h2>
+            <p data-site-field="curso1_desc_longa"><%= site.curso1_desc_longa %></p>
           </div>
         </article>
         <article class="course-row">
-          <img src="/assets/img/pexels-betusmusum-10131514.jpg" alt="Instrumentos musicais">
+          <img data-site-field="curso2_img" src="<%= site.curso2_img %>" alt="<%= site.curso2_titulo %>">
           <div class="course-row-content">
-            <h2>Instrumentos</h2>
-            <p>Aulas práticas de violão, guitarra, piano, teclado, bateria e outros instrumentos, do iniciante ao avançado.</p>
+            <h2 data-site-field="curso2_titulo"><%= site.curso2_titulo %></h2>
+            <p data-site-field="curso2_desc_longa"><%= site.curso2_desc_longa %></p>
           </div>
         </article>
         <article class="course-row">
-          <img src="/assets/img/pexels-pavel-danilyuk-7521358.jpg" alt="Alunas praticando canto">
+          <img data-site-field="curso3_img" src="<%= site.curso3_img %>" alt="<%= site.curso3_titulo %>">
           <div class="course-row-content">
-            <h2>Canto e Performance</h2>
-            <p>Desenvolva técnica vocal, interpretação e segurança para apresentar a sua música ao mundo.</p>
+            <h2 data-site-field="curso3_titulo"><%= site.curso3_titulo %></h2>
+            <p data-site-field="curso3_desc_longa"><%= site.curso3_desc_longa %></p>
           </div>
         </article>
       </div>

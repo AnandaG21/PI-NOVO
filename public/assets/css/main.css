@@ -266,12 +266,13 @@ h6 {
 }
 
 .header .logo .site-logo {
-  width: 170px;
-  height: 58px;
+  height: 62px;
+  width: auto;
+  max-width: 240px;
   max-height: none;
   margin: 0;
-  object-fit: cover;
-  object-position: center;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .header .logo h1 {

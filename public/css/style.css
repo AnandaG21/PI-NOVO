@@ -581,7 +581,7 @@ body {
   border-bottom-color: var(--primary-dark); box-shadow: none;
 }
 .topbar-logo { display:flex; align-items:center; width:270px; height:70px; overflow:visible; }
-.topbar-logo img { width:100%; height:100%; object-fit:contain; object-position:left center; transform:scale(1.42); transform-origin:left center; }
+.topbar-logo img { height:56px; width:auto; max-width:240px; object-fit:contain; object-position:left center; }
 .topbar-right .btn-secondary { color:#fff; background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.5); }
 .topbar-right .btn-secondary:hover { color:var(--primary-dark); background:#fff; border-color:#fff; }
 .topbar-right .text-muted { color:#fff !important; }

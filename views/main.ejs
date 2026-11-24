@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>SEM — Escola de Música</title>
+  <title><%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM — Escola de Música' %></title>
   <meta name="description" content="">
   <meta name="keywords" content="">
 
@@ -43,8 +43,8 @@
   <header id="header" class="header d-flex align-items-center sticky-top">
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
-      <a href="/" class="logo d-flex align-items-center me-auto" aria-label="Escola Musical Angelo Brewing">
-        <img class="site-logo" src="/assets/img/Escola%20Musical.png" alt="Escola Musical Angelo Brewing">
+      <a href="/" class="logo d-flex align-items-center me-auto" aria-label="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
+        <img class="site-logo" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
       </a>
 
       <nav id="navmenu" class="navmenu">
@@ -76,11 +76,10 @@
 
     <!-- Hero Section -->
     <section id="hero" class="hero section dark-background">
-      <img src="/assets/img/pexels-elii-6333886.jpg" alt="" data-aos="fade-in">
+      <img src="<%= (typeof site !== 'undefined' && site.hero_img) || '/assets/img/pexels-elii-6333886.jpg' %>" alt="" data-aos="fade-in">
       <div class="container">
-        <h2 data-aos="fade-up" data-aos-delay="100">Sua música começa aqui</h2>
-        <p data-aos="fade-up" data-aos-delay="200">Aprenda, pratique e descubra o seu talento com professores
-          apaixonados por música.
+        <h2 data-aos="fade-up" data-aos-delay="100"><%= (typeof site !== 'undefined' && site.slogan) || 'Sua música começa aqui' %></h2>
+        <p data-aos="fade-up" data-aos-delay="200"><%= (typeof site !== 'undefined' && site.descricao_hero) || 'Aprenda, pratique e descubra o seu talento com professores apaixonados por música.' %>
         </p>
         <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
           <a href="/about" class="btn-get-started">Saiba mais!</a>
@@ -93,18 +92,18 @@
       <div class="container">
         <div class="row gy-4">
           <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-            <img src="/assets/img/fotomeio.png" class="img-fluid about-feature-image"
+            <img src="<%= (typeof site !== 'undefined' && site.sobre_img) || '/assets/img/fotomeio.png' %>" class="img-fluid about-feature-image"
               alt="Crianças em atividade musical">
           </div>
           <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
-            <h3>Despertando talentos, transformando vidas.</h3>
+            <h3><%= (typeof site !== 'undefined' && site.sobre_titulo) || 'Despertando talentos, transformando vidas.' %></h3>
             <p class="fst-italic">
-              "A música desenvolve técnica, criatividade, disciplina e confiança para a vida."
+              <%= (typeof site !== 'undefined' && site.sobre_citacao) || '"A música desenvolve técnica, criatividade, disciplina e confiança para a vida."' %>
             </p>
             <ul>
-              <li><i class="bi bi-check-circle"></i> <span>Cursos para todas as idades e níveis.</span></li>
-              <li><i class="bi bi-check-circle"></i> <span>Professores experientes e acompanhamento próximo.</span></li>
-              <li><i class="bi bi-check-circle"></i> <span>Um ambiente acolhedor para aprender e criar.</span></li>
+              <li><i class="bi bi-check-circle"></i> <span><%= (typeof site !== 'undefined' && site.sobre_item1) || 'Cursos para todas as idades e níveis.' %></span></li>
+              <li><i class="bi bi-check-circle"></i> <span><%= (typeof site !== 'undefined' && site.sobre_item2) || 'Professores experientes e acompanhamento próximo.' %></span></li>
+              <li><i class="bi bi-check-circle"></i> <span><%= (typeof site !== 'undefined' && site.sobre_item3) || 'Um ambiente acolhedor para aprender e criar.' %></span></li>
             </ul>
             <a href="/about" class="read-more"><span>Saiba mais</span><i class="bi bi-arrow-right"></i></a>
           </div>
@@ -210,11 +209,11 @@
       <div class="row gy-4">
         <div class="col-lg-4 col-md-6 footer-about">
           <a href="/" class="logo d-flex align-items-center">
-            <span class="sitename">SEM — Escola de Música</span>
+            <span class="sitename"><%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM — Escola de Música' %></span>
           </a>
           <div class="footer-contact pt-3">
-            <p class="rodape">Aprenda música do seu jeito.</p>
-            <p>Agende uma aula experimental.</p>
+            <p class="rodape"><%= (typeof site !== 'undefined' && site.rodape_texto) || 'Aprenda música do seu jeito.' %></p>
+            <p><%= (typeof site !== 'undefined' && site.rodape_subtexto) || 'Agende uma aula experimental.' %></p>
           </div>
         </div>
 

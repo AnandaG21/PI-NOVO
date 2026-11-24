@@ -10,6 +10,7 @@ const PgSession = require('connect-pg-simple')(session);
 // Importações de rotas
 const authRoutes = require('./routes/authRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const SiteConfig = require('./models/siteConfig');
 const usuarioRoutes = require('./routes/usuarioRoutes');
 const alunoRoutes = require('./routes/alunoRoutes');
 const professorRoutes = require('./routes/professorRoutes');
@@ -93,7 +94,15 @@ app.use((req, res, next) => {
 // ============================================================
 // ROTAS
 // ============================================================
-// Portal público da Escola de Música
+// Portal público da Escola de Música (injeta configurações do site)
+app.use(async (req, res, next) => {
+  try {
+    res.locals.site = await SiteConfig.getAll();
+  } catch (e) {
+    res.locals.site = {};
+  }
+  next();
+});
 app.use('/', siteRoutes);
 
 // Webhook oficial Mercado Pago (público, chamado pelo Mercado Pago)
@@ -148,6 +157,9 @@ async function start() {
     console.error('   Execute: node scripts/seed.js');
     if (require.main === module) process.exit(1);
   }
+
+  // Garante tabela e valores padrão de configuração do site
+  await SiteConfig.init();
   
   if (require.main === module) {
     app.listen(PORT, () => {

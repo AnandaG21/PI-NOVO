@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>SEM — Escola de Música</title>
+  <title><%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM — Escola de Música' %></title>
   <meta name="description" content="">
   <meta name="keywords" content="">
 
@@ -45,8 +45,8 @@
 
       <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
-        <a href="/" class="logo d-flex align-items-center me-auto" aria-label="Escola Musical Angelo Brewing">
-          <img class="site-logo" src="/assets/img/Escola%20Musical.png" alt="Escola Musical Angelo Brewing">
+        <a href="/" class="logo d-flex align-items-center me-auto" aria-label="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
+          <img class="site-logo" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
         </a>
 
         <nav id="navmenu" class="navmenu">
@@ -108,7 +108,7 @@
         <div class="row gy-4">
 
           <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-            <img src="/assets/img/fotomeio.png" class="img-fluid" alt="">
+            <img src="<%= (typeof site !== 'undefined' && site.sobre_img) || '/assets/img/fotomeio.png' %>" class="img-fluid" alt="">
           </div>
 
           <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
@@ -287,18 +287,18 @@
       <div class="row gy-4">
         <div class="col-lg-4 col-md-6 footer-about">
           <a href="/" class="logo d-flex align-items-center">
-            <span class="sitename">SEM — Escola de Música</span>
+            <span class="sitename"><%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM — Escola de Música' %></span>
           </a>
           <div class="footer-contact pt-3">
-            <p>Avenida da Saudade, 572</p>
-            <p>Presidente Prudente, SP</p>
-            <p class="mt-3"><strong>Telefone:</strong> <span>(18) 3272-2754</span></p>
-            <p><strong>Contato:</strong> <span>Agende uma aula experimental.</span></p>
+            <p><%= (typeof site !== 'undefined' && site.endereco) || 'Avenida da Saudade, 572' %></p>
+            <p><%= (typeof site !== 'undefined' && site.cidade) || 'Presidente Prudente, SP' %></p>
+            <p class="mt-3"><strong>Telefone:</strong> <span><%= (typeof site !== 'undefined' && site.telefone) || '(18) 3272-2754' %></span></p>
+            <p><strong>Contato:</strong> <span><%= (typeof site !== 'undefined' && site.rodape_subtexto) || 'Agende uma aula experimental.' %></span></p>
           </div>
           <div class="social-links d-flex mt-4">
-            <a href=""><i class="bi bi-facebook"></i></a>
-            <a href=""><i class="bi bi-instagram"></i></a>
-            <a href=""><i class="bi bi-linkedin"></i></a>
+            <a href="<%= (typeof site !== 'undefined' && site.facebook_url) || '' %>"><i class="bi bi-facebook"></i></a>
+            <a href="<%= (typeof site !== 'undefined' && site.instagram_url) || '' %>"><i class="bi bi-instagram"></i></a>
+            <a href="<%= (typeof site !== 'undefined' && site.linkedin_url) || '' %>"><i class="bi bi-linkedin"></i></a>
           </div>
         </div>
 

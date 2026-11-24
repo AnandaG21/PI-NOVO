@@ -229,7 +229,7 @@
     <section class="left-panel">
       <div class="icon-box">
         <div class="logo-container">
-          <img src="/assets/img/Escola Musical.png" class="logo-img" alt="Logo SEM - Escola de Música">
+          <img src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola Musical.png' %>" class="logo-img" alt="Logo <%= (typeof site !== 'undefined' && site.nome_escola) || 'SEM - Escola de Música' %>">
         </div>
       </div>
       <div class="welcome-text">

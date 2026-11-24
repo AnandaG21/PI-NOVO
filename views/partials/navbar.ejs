@@ -80,7 +80,7 @@
 <div class="main">
   <header class="topbar">
     <a class="topbar-logo" href="/dashboard" aria-label="Ir para o dashboard">
-      <img src="/assets/img/Escola%20Musical.png" alt="Ateliê Musical SNS">
+      <img src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Ateliê Musical SNS' %>">
     </a>
     <div class="topbar-right">
       <a href="/dashboard" class="btn btn-secondary btn-sm" title="Voltar ao dashboard">

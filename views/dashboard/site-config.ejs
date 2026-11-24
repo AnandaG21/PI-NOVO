@@ -11,9 +11,8 @@
       </div>
 
       <% if (typeof success !== 'undefined' && success) { %>
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success mb-4">
           <i class="bi bi-check-circle-fill"></i> <%= success %>
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
       <% } %>
 
@@ -25,19 +24,19 @@
             <h5><i class="bi bi-building"></i> Identidade da Escola</h5>
           </div>
           <div class="card-body">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Nome da Escola</label>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Nome da Escola</label>
                 <input type="text" class="form-control" name="nome_escola" value="<%= config.nome_escola || '' %>" placeholder="Ex: Ateliê Musical SNS">
               </div>
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Slogan / Título do Hero</label>
+              <div class="form-group">
+                <label class="form-label">Slogan / Título do Hero</label>
                 <input type="text" class="form-control" name="slogan" value="<%= config.slogan || '' %>" placeholder="Ex: Sua música começa aqui">
               </div>
-              <div class="col-12">
-                <label class="form-label fw-bold">Descrição do Hero (subtítulo)</label>
-                <textarea class="form-control" name="descricao_hero" rows="2" placeholder="Ex: Aprenda, pratique e descubra o seu talento..."><%= config.descricao_hero || '' %></textarea>
-              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Descrição do Hero (subtítulo)</label>
+              <textarea class="form-control" name="descricao_hero" rows="2" placeholder="Ex: Aprenda, pratique e descubra o seu talento..."><%= config.descricao_hero || '' %></textarea>
             </div>
           </div>
         </div>
@@ -48,19 +47,19 @@
             <h5><i class="bi bi-image"></i> Imagens</h5>
           </div>
           <div class="card-body">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <label class="form-label fw-bold">Logo</label>
+            <div class="grid grid-3">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Logo</label>
                 <% if (config.logo_url) { %>
                   <div class="mb-2">
                     <img src="<%= config.logo_url %>" alt="Logo atual" style="max-height:60px;background:#f5f5f5;padding:4px;border-radius:8px;border:1px solid #ddd">
                   </div>
                 <% } %>
                 <input type="file" class="form-control" name="logo" accept="image/*">
-                <small class="text-muted">PNG ou JPG até 5 MB. Formato horizontal recomendado.</small>
+                <small class="text-muted">PNG ou JPG até 3 MB. Formato horizontal recomendado.</small>
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">Imagem de Fundo (Hero)</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Imagem de Fundo (Hero)</label>
                 <% if (config.hero_img) { %>
                   <div class="mb-2">
                     <img src="<%= config.hero_img %>" alt="Hero atual" style="max-height:60px;border-radius:8px;border:1px solid #ddd">
@@ -69,8 +68,8 @@
                 <input type="file" class="form-control" name="hero_img" accept="image/*">
                 <small class="text-muted">Foto grande da página inicial.</small>
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">Imagem "Sobre Nós"</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Imagem "Sobre Nós"</label>
                 <% if (config.sobre_img) { %>
                   <div class="mb-2">
                     <img src="<%= config.sobre_img %>" alt="Sobre atual" style="max-height:60px;border-radius:8px;border:1px solid #ddd">
@@ -89,25 +88,27 @@
             <h5><i class="bi bi-info-circle"></i> Seção Sobre</h5>
           </div>
           <div class="card-body">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Título</label>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Título</label>
                 <input type="text" class="form-control" name="sobre_titulo" value="<%= config.sobre_titulo || '' %>">
               </div>
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Citação</label>
+              <div class="form-group">
+                <label class="form-label">Citação</label>
                 <input type="text" class="form-control" name="sobre_citacao" value="<%= config.sobre_citacao || '' %>">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">Destaque 1</label>
+            </div>
+            <div class="grid grid-3">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Destaque 1</label>
                 <input type="text" class="form-control" name="sobre_item1" value="<%= config.sobre_item1 || '' %>">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">Destaque 2</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Destaque 2</label>
                 <input type="text" class="form-control" name="sobre_item2" value="<%= config.sobre_item2 || '' %>">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">Destaque 3</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Destaque 3</label>
                 <input type="text" class="form-control" name="sobre_item3" value="<%= config.sobre_item3 || '' %>">
               </div>
             </div>
@@ -120,25 +121,27 @@
             <h5><i class="bi bi-geo-alt"></i> Contato e Endereço</h5>
           </div>
           <div class="card-body">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Endereço</label>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Endereço</label>
                 <input type="text" class="form-control" name="endereco" value="<%= config.endereco || '' %>" placeholder="Ex: Av. Principal, 123">
               </div>
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Cidade / Estado</label>
+              <div class="form-group">
+                <label class="form-label">Cidade / Estado</label>
                 <input type="text" class="form-control" name="cidade" value="<%= config.cidade || '' %>" placeholder="Ex: São Paulo, SP">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">Telefone</label>
+            </div>
+            <div class="grid grid-3">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Telefone</label>
                 <input type="text" class="form-control" name="telefone" value="<%= config.telefone || '' %>" placeholder="(11) 1234-5678">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">E-mail</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">E-mail</label>
                 <input type="email" class="form-control" name="email" value="<%= config.email || '' %>" placeholder="contato@escola.com">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold">WhatsApp</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">WhatsApp</label>
                 <input type="text" class="form-control" name="whatsapp" value="<%= config.whatsapp || '' %>" placeholder="(11) 91234-5678">
               </div>
             </div>
@@ -151,17 +154,17 @@
             <h5><i class="bi bi-share"></i> Redes Sociais</h5>
           </div>
           <div class="card-body">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <label class="form-label fw-bold"><i class="bi bi-facebook"></i> Facebook</label>
+            <div class="grid grid-3">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label"><i class="bi bi-facebook"></i> Facebook</label>
                 <input type="url" class="form-control" name="facebook_url" value="<%= config.facebook_url || '' %>" placeholder="https://facebook.com/...">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold"><i class="bi bi-instagram"></i> Instagram</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label"><i class="bi bi-instagram"></i> Instagram</label>
                 <input type="url" class="form-control" name="instagram_url" value="<%= config.instagram_url || '' %>" placeholder="https://instagram.com/...">
               </div>
-              <div class="col-md-4">
-                <label class="form-label fw-bold"><i class="bi bi-linkedin"></i> LinkedIn</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label"><i class="bi bi-linkedin"></i> LinkedIn</label>
                 <input type="url" class="form-control" name="linkedin_url" value="<%= config.linkedin_url || '' %>" placeholder="https://linkedin.com/...">
               </div>
             </div>
@@ -174,20 +177,20 @@
             <h5><i class="bi bi-card-text"></i> Rodapé</h5>
           </div>
           <div class="card-body">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Texto do Rodapé</label>
+            <div class="grid grid-2">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Texto do Rodapé</label>
                 <input type="text" class="form-control" name="rodape_texto" value="<%= config.rodape_texto || '' %>">
               </div>
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Subtexto do Rodapé</label>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Subtexto do Rodapé</label>
                 <input type="text" class="form-control" name="rodape_subtexto" value="<%= config.rodape_subtexto || '' %>">
               </div>
             </div>
           </div>
         </div>
 
-        <div class="d-flex justify-content-end gap-2 mb-4">
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:24px">
           <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-x-lg"></i> Cancelar</a>
           <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> Salvar Alterações</button>
         </div>

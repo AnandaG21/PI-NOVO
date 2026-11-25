@@ -1942,14 +1942,10 @@ section,
 
 .contact .info-item {
   background: #ffffff;
-  padding: 18px 20px;
+  padding: 26px 24px;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
-}
-
-.contact .info-item+.info-item {
-  margin-top: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
 }
 
 .contact .info-item i {

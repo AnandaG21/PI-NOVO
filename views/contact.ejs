@@ -96,66 +96,37 @@
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-        <div class="row gy-4">
+        <div class="row gy-4 justify-content-center">
 
-          <div class="col-lg-4">
-            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="200">
+          <div class="col-lg-4 col-md-6 d-flex">
+            <div class="info-item d-flex align-items-center w-100" data-aos="fade-up" data-aos-delay="200">
               <i class="bi bi-geo-alt flex-shrink-0"></i>
               <div>
                 <h3>Endereço</h3>
                 <p><span data-site-field="endereco"><%= (typeof site !== 'undefined' && site.endereco) || 'Av. Principal, 123' %></span> — <span data-site-field="cidade"><%= (typeof site !== 'undefined' && site.cidade) || 'São Paulo, SP' %></span></p>
               </div>
             </div><!-- End Info Item -->
+          </div>
 
-            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
+          <div class="col-lg-4 col-md-6 d-flex">
+            <div class="info-item d-flex align-items-center w-100" data-aos="fade-up" data-aos-delay="300">
               <i class="bi bi-telephone flex-shrink-0"></i>
               <div>
                 <h3>Telefone</h3>
                 <p data-site-field="telefone"><%= (typeof site !== 'undefined' && site.telefone) || '(11) 1234-5678' %></p>
               </div>
             </div><!-- End Info Item -->
+          </div>
 
-            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
+          <div class="col-lg-4 col-md-6 d-flex">
+            <div class="info-item d-flex align-items-center w-100" data-aos="fade-up" data-aos-delay="400">
               <i class="bi bi-envelope flex-shrink-0"></i>
               <div>
                 <h3>Email</h3>
                 <p data-site-field="email"><%= (typeof site !== 'undefined' && site.email) || 'contato@escola.com' %></p>
               </div>
             </div><!-- End Info Item -->
-
           </div>
-
-          <div class="col-lg-8">
-            <form action="/contact" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="500">
-              <div class="row gy-4">
-
-                <div class="col-md-6">
-                  <input type="text" name="name" class="form-control" placeholder="Seu Nome" required>
-                </div>
-
-                <div class="col-md-6 ">
-                  <input type="email" class="form-control" name="email" placeholder="Seu Email" required>
-                </div>
-
-                <div class="col-md-12">
-                  <input type="text" class="form-control" name="subject" placeholder="Assunto" required>
-                </div>
-
-                <div class="col-md-12">
-                  <textarea class="form-control" name="message" rows="6" placeholder="Mensagem" required></textarea>
-                </div>
-
-                <div class="col-md-12 text-center">
-                  <div class="loading">Carregando</div>
-                  <div class="error-message"></div>
-                  <div class="sent-message">Sua mensagem foi enviada. Obrigado!</div>
-
-                  <button type="submit">Enviar Mensagem</button>
-                </div>
-
-              </div>
-            </form>
-          </div><!-- End Contact Form -->
 
         </div>
 

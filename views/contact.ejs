@@ -151,9 +151,9 @@
             <p><strong>Contato:</strong> <span><%= (typeof site !== 'undefined' && site.rodape_subtexto) || 'Agende uma aula experimental.' %></span></p>
           </div>
           <div class="social-links d-flex mt-4">
-            <a href="<%= (typeof site !== 'undefined' && site.facebook_url) || '' %>"><i class="bi bi-facebook"></i></a>
-            <a href="<%= (typeof site !== 'undefined' && site.instagram_url) || '' %>"><i class="bi bi-instagram"></i></a>
-            <a href="<%= (typeof site !== 'undefined' && site.linkedin_url) || '' %>"><i class="bi bi-linkedin"></i></a>
+            <a href="<%= (typeof site !== 'undefined' && site.instagram_url) || '#' %>" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <% const waNum = ((typeof site !== 'undefined' && site.whatsapp) || '').replace(/\D/g, ''); %>
+            <a href="<%= waNum ? 'https://wa.me/' + (waNum.startsWith('55') ? waNum : '55' + waNum) : '#' %>" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
           </div>
         </div>
 
@@ -162,23 +162,12 @@
           <ul>
             <li><a href="/">Home</a></li>
             <li><a href="/about">Sobre</a></li>
-            <li><a href="/courses">Ensino</a></li>
+            <li><a href="/courses">Cursos</a></li>
             <li><a href="/trainers">Professores</a></li>
             <li><a href="/events">Eventos</a></li>
-            <li><a href="/pricing">Preço</a></li>
+            <li><a href="/pricing">Mensalidades</a></li>
             <li><a href="/contact">Contato</a></li>
           </ul>
-        </div>
-
-        <div class="col-lg-4 col-md-12 footer-newsletter">
-          <h4>Boletim Informativo:</h4>
-          <p>Assine nosso Boletim Informativo e receba as últimas novidades sobre nossos produtos e serviços!</p>
-          <form action="forms/newsletter.php" method="post" class="php-email-form">
-            <div class="newsletter-form">
-              <input type="email" name="email" required>
-              <input type="submit" value="Inscrever-se">
-            </div>
-          </form>
         </div>
 
       </div>

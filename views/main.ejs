@@ -217,6 +217,11 @@
             <p class="rodape" data-site-field="rodape_texto"><%= (typeof site !== 'undefined' && site.rodape_texto) || 'Aprenda música do seu jeito.' %></p>
             <p data-site-field="rodape_subtexto"><%= (typeof site !== 'undefined' && site.rodape_subtexto) || 'Agende uma aula experimental.' %></p>
           </div>
+          <div class="social-links d-flex mt-4">
+            <a href="<%= (typeof site !== 'undefined' && site.instagram_url) || '#' %>" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <% const waNum = ((typeof site !== 'undefined' && site.whatsapp) || '').replace(/\D/g, ''); %>
+            <a href="<%= waNum ? 'https://wa.me/' + (waNum.startsWith('55') ? waNum : '55' + waNum) : '#' %>" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+          </div>
         </div>
 
         <div class="col-lg-2 col-md-3 footer-links">
@@ -230,17 +235,6 @@
             <li><a href="/pricing">Mensalidades</a></li>
             <li><a href="/contact">Contato</a></li>
           </ul>
-        </div>
-
-        <div class="col-lg-4 col-md-12 footer-newsletter">
-          <h4>Boletim Informativo:</h4>
-          <p>Assine nosso Boletim Informativo e receba as últimas novidades sobre nossos produtos e serviços!</p>
-          <form action="forms/newsletter.php" method="post" class="php-email-form">
-            <div class="newsletter-form">
-              <input type="email" name="email" required>
-              <input type="submit" value="Inscrever-se" onclick="alert('Cadastro realizado!!')">
-            </div>
-          </form>
         </div>
       </div>
     </div>

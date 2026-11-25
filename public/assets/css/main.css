@@ -1,14 +1,14 @@
 /* Accessibility */
 .visually-hidden {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip: rect(0, 0, 0, 0) !important;
-    white-space: nowrap !important;
-    border: 0 !important;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 /**
@@ -25,29 +25,41 @@
 --------------------------------------------------------------*/
 /* Fonts */
 :root {
-  --default-font: "Open Sans",  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --heading-font: "Raleway",  sans-serif;
-  --nav-font: "Poppins",  sans-serif;
+  --default-font: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --heading-font: "Raleway", sans-serif;
+  --nav-font: "Poppins", sans-serif;
 }
 
 /* Global Colors - The following color variables are used throughout the website. Updating them here will change the color scheme of the entire website */
-:root { 
-  --background-color: #ffffff; /* Background color for the entire website, including individual sections */
-  --default-color: #444444; /* Default color used for the majority of the text content across the entire website */
-  --heading-color: #37423b; /* Color for headings, subheadings and title throughout the website */
-  --accent-color: rgb(10, 126, 194); /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
-  --surface-color: #ffffff; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
-  --contrast-color: #ffffff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
+:root {
+  --background-color: #ffffff;
+  /* Background color for the entire website, including individual sections */
+  --default-color: #444444;
+  /* Default color used for the majority of the text content across the entire website */
+  --heading-color: #37423b;
+  /* Color for headings, subheadings and title throughout the website */
+  --accent-color: rgb(10, 126, 194);
+  /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
+  --surface-color: #ffffff;
+  /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
+  --contrast-color: #ffffff;
+  /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
 }
 
 /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
 :root {
-  --nav-color: #272828;  /* The default color of the main navmenu links */
-  --nav-hover-color: rgb(10, 126, 194); /* Applied to main navmenu links when they are hovered over or active */
-  --nav-mobile-background-color: #ffffff; /* Used as the background color for mobile navigation menu */
-  --nav-dropdown-background-color: #ffffff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
-  --nav-dropdown-color: #272828; /* Used for navigation links of the dropdown items in the navigation menu. */
-  --nav-dropdown-hover-color: rgb(10, 126, 194); /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
+  --nav-color: #272828;
+  /* The default color of the main navmenu links */
+  --nav-hover-color: rgb(10, 126, 194);
+  /* Applied to main navmenu links when they are hovered over or active */
+  --nav-mobile-background-color: #ffffff;
+  /* Used as the background color for mobile navigation menu */
+  --nav-dropdown-background-color: #ffffff;
+  /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
+  --nav-dropdown-color: #272828;
+  /* Used for navigation links of the dropdown items in the navigation menu. */
+  --nav-dropdown-hover-color: rgb(10, 126, 194);
+  /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
 }
 
 /* Paleta SEM — laranja, branco e verde-água. */
@@ -129,7 +141,8 @@ h6 {
 .php-email-form .sent-message {
   display: none;
   color: #ffffff;
-  background: rgb(10, 126, 194);;
+  background: rgb(10, 126, 194);
+  ;
   text-align: center;
   padding: 15px;
   margin-bottom: 24px;
@@ -1208,7 +1221,7 @@ section,
 }
 
 /* Mantém todas as capas dos cursos com a mesma altura, sem distorcer as fotos. */
-.courses .course-item > img {
+.courses .course-item>img {
   display: block;
   width: 100%;
   height: 300px;
@@ -1216,7 +1229,11 @@ section,
 }
 
 /* Página de cursos: imagem à esquerda e informações à direita. */
-.courses-page .courses-list { display: grid; gap: 24px; }
+.courses-page .courses-list {
+  display: grid;
+  gap: 24px;
+}
+
 .courses-page .course-row {
   display: grid;
   grid-template-columns: minmax(220px, 32%) 1fr;
@@ -1226,17 +1243,54 @@ section,
   background: var(--surface-color);
   box-shadow: 0 6px 22px color-mix(in srgb, var(--default-color), transparent 92%);
 }
-.courses-page .course-row > img { width: 100%; height: 210px; object-fit: cover; }
-.courses-page .course-row-content { display: flex; flex-direction: column; justify-content: center; padding: 28px 32px; }
-.courses-page .course-row-content h2 { margin: 0 0 12px; color: var(--heading-color); font-size: 25px; font-weight: 700; }
-.courses-page .course-row-content p { margin: 0; color: color-mix(in srgb, var(--default-color), transparent 25%); font-size: 16px; line-height: 1.7; }
+
+.courses-page .course-row>img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+}
+
+.courses-page .course-row-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 32px;
+}
+
+.courses-page .course-row-content h2 {
+  margin: 0 0 12px;
+  color: var(--heading-color);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.courses-page .course-row-content p {
+  margin: 0;
+  color: color-mix(in srgb, var(--default-color), transparent 25%);
+  font-size: 16px;
+  line-height: 1.7;
+}
 
 @media (max-width: 768px) {
-  .courses .course-item > img { height: 240px; }
-  .courses-page .course-row { grid-template-columns: 1fr; }
-  .courses-page .course-row > img { height: 230px; }
-  .courses-page .course-row-content { padding: 22px; }
-  .courses-page .course-row-content h2 { font-size: 22px; }
+  .courses .course-item>img {
+    height: 240px;
+  }
+
+  .courses-page .course-row {
+    grid-template-columns: 1fr;
+  }
+
+  .courses-page .course-row>img {
+    height: 230px;
+  }
+
+  .courses-page .course-row-content {
+    padding: 22px;
+  }
+
+  .courses-page .course-row-content h2 {
+    font-size: 22px;
+  }
 }
 
 .courses .course-content {
@@ -1883,12 +1937,19 @@ section,
 # Contact Section
 --------------------------------------------------------------*/
 .contact {
-  padding-top: 8px;
-  padding-bottom: 40px;
+  padding: 60px 0 70px;
+}
+
+.contact .info-item {
+  background: #ffffff;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
 }
 
 .contact .info-item+.info-item {
-  margin-top: 40px;
+  margin-top: 18px;
 }
 
 .contact .info-item i {
@@ -1907,9 +1968,9 @@ section,
 
 .contact .info-item h3 {
   padding: 0;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .contact .info-item p {
@@ -1920,18 +1981,23 @@ section,
 
 .contact .php-email-form {
   height: 100%;
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
 }
 
 .contact .php-email-form input[type=text],
 .contact .php-email-form input[type=email],
 .contact .php-email-form textarea {
   font-size: 14px;
-  padding: 10px 15px;
+  padding: 12px 15px;
   box-shadow: none;
-  border-radius: 0;
+  border-radius: 10px;
   color: var(--default-color);
-  background-color: color-mix(in srgb, var(--background-color), transparent 50%);
-  border-color: color-mix(in srgb, var(--default-color), transparent 80%);
+  background-color: #fafafa;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 84%);
 }
 
 .contact .php-email-form input[type=text]:focus,
@@ -1966,19 +2032,22 @@ section,
 .inovart {
   color: #ACDBF7;
 }
+
 .colegio {
   font-family: Arial, Helvetica, sans-serif;
   color: #252525;
   font-size: 15px;
 }
+
 .limpar {
-    color: var(--contrast-color);
-    background: var(--accent-color);
-    border: 0;
-    padding: 10px 30px 12px 30px;
-    transition: 0.4s;
-    border-radius: 50px;
+  color: var(--contrast-color);
+  background: var(--accent-color);
+  border: 0;
+  padding: 10px 30px 12px 30px;
+  transition: 0.4s;
+  border-radius: 50px;
 }
+
 @font-face {
   font-family: Poppins-Regular;
   src: url(../fonts/poppins/Poppins-Regular.ttf)
@@ -2005,13 +2074,14 @@ section,
   box-sizing: border-box
 }
 
-body,html {
+body,
+html {
   height: 100%;
-  font-family: Poppins-Regular,sans-serif
+  font-family: Poppins-Regular, sans-serif
 }
 
 a {
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   font-size: 14px;
   line-height: 1.7;
   color: #666;
@@ -2023,31 +2093,37 @@ a {
 }
 
 a:focus {
-  outline: none!important
+  outline: none !important
 }
 
 a:hover {
   text-decoration: none;
   color: #6a7dfe;
-  color: -webkit-linear-gradient(left,#21d4fd,#b721ff);
-  color: -o-linear-gradient(left,#21d4fd,#b721ff);
-  color: -moz-linear-gradient(left,#21d4fd,#b721ff);
-  color: linear-gradient(left,#21d4fd,#b721ff)
+  color: -webkit-linear-gradient(left, #21d4fd, #b721ff);
+  color: -o-linear-gradient(left, #21d4fd, #b721ff);
+  color: -moz-linear-gradient(left, #21d4fd, #b721ff);
+  color: linear-gradient(left, #21d4fd, #b721ff)
 }
 
-h1,h2,h3,h4,h5,h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   margin: 0
 }
 
 p {
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   font-size: 14px;
   line-height: 1.7;
   color: black;
   margin: 0
 }
 
-ul,li {
+ul,
+li {
   margin: 0;
   list-style-type: none
 }
@@ -2062,8 +2138,9 @@ textarea {
   border: none
 }
 
-textarea:focus,input:focus {
-  border-color: transparent!important
+textarea:focus,
+input:focus {
+  border-color: transparent !important
 }
 
 input:focus::-webkit-input-placeholder {
@@ -2131,7 +2208,7 @@ textarea:-ms-input-placeholder {
 }
 
 button {
-  outline: none!important;
+  outline: none !important;
   border: none;
   background: 0 0
 }
@@ -2141,18 +2218,18 @@ button:hover {
 }
 
 iframe {
-  border: none!important
+  border: none !important
 }
 
 .txt1 {
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   font-size: 13px;
   color: #666;
   line-height: 1.5
 }
 
 .txt2 {
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   font-size: 13px;
   color: #333;
   line-height: 1.5
@@ -2184,21 +2261,21 @@ iframe {
   border-radius: 10px;
   overflow: hidden;
   padding: 40px 55px 33px;
-  box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -moz-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -webkit-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -o-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -ms-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1)
+  box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -moz-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -webkit-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -o-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -ms-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1)
 }
 
 .login100-form {
   width: 100%;
-  
+
 }
 
 .login100-form-title {
   display: block;
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   font-size: 30px;
   color: #333;
   line-height: 1.2;
@@ -2251,11 +2328,11 @@ iframe {
   -moz-transition: all .4s;
   transition: all .4s;
   background: var(--accent-color);
-  
+
 }
 
 .focus-input100::after {
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   font-size: 15px;
   color: #999;
   line-height: 1.2;
@@ -2315,18 +2392,18 @@ iframe {
 
 .btn-show-pass:hover {
   color: #6a7dfe;
-  color: -webkit-linear-gradient(left,#21d4fd,#b721ff);
-  color: -o-linear-gradient(left,#21d4fd,#b721ff);
-  color: -moz-linear-gradient(left,#21d4fd,#b721ff);
-  color: linear-gradient(left,#21d4fd,#b721ff)
+  color: -webkit-linear-gradient(left, #21d4fd, #b721ff);
+  color: -o-linear-gradient(left, #21d4fd, #b721ff);
+  color: -moz-linear-gradient(left, #21d4fd, #b721ff);
+  color: linear-gradient(left, #21d4fd, #b721ff)
 }
 
 .btn-show-pass.active {
   color: #6a7dfe;
-  color: -webkit-linear-gradient(left,#21d4fd,#b721ff);
-  color: -o-linear-gradient(left,#21d4fd,#b721ff);
-  color: -moz-linear-gradient(left,#21d4fd,#b721ff);
-  color: linear-gradient(left,#21d4fd,#b721ff)
+  color: -webkit-linear-gradient(left, #21d4fd, #b721ff);
+  color: -o-linear-gradient(left, #21d4fd, #b721ff);
+  color: -moz-linear-gradient(left, #21d4fd, #b721ff);
+  color: linear-gradient(left, #21d4fd, #b721ff)
 }
 
 .container-login100-form-btn {
@@ -2348,7 +2425,7 @@ iframe {
   border-radius: 25px;
   overflow: hidden;
   margin: 0 auto;
-  
+
   transition: 0.3s;
   color: var(--contrast-color);
 }
@@ -2358,7 +2435,7 @@ iframe {
   z-index: -1;
   width: 300%;
   height: 100%;
-  background-color:  rgb(10, 126, 194);
+  background-color: rgb(10, 126, 194);
   top: 0;
   left: -100%;
   -webkit-transition: all .4s;
@@ -2368,7 +2445,7 @@ iframe {
 }
 
 .login100-form-btn {
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   font-size: 15px;
   color: #fff;
   line-height: 1.2;
@@ -2382,7 +2459,7 @@ iframe {
   padding: 0 20px;
   width: 100%;
   height: 50px;
-  
+
   transition: 0.3s;
   color: var(--contrast-color);
 }
@@ -2393,7 +2470,7 @@ iframe {
 
 @media(max-width: 576px) {
   .wrap-login100 {
-      padding:77px 15px 33px
+    padding: 77px 15px 33px
   }
 }
 
@@ -2417,7 +2494,7 @@ iframe {
   transform: translateY(-50%);
   right: 0;
   pointer-events: none;
-  font-family: "Raleway",  sans-serif;
+  font-family: "Raleway", sans-serif;
   color: #c80000;
   font-size: 13px;
   line-height: 1.4;
@@ -2454,12 +2531,12 @@ iframe {
 
 @media(max-width: 992px) {
   .alert-validate::before {
-      visibility:visible;
-      opacity: 1
-    }
+    visibility: visible;
+    opacity: 1
+  }
 }
 
-.cadastro{
+.cadastro {
   width: 950px;
   display: block;
   position: relative;
@@ -2473,29 +2550,31 @@ iframe {
   border-radius: 10px;
   overflow: hidden;
   padding: 77px 55px 33px;
-  box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -moz-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -webkit-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -o-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
-  -ms-box-shadow: 0 5px 10px 0 rgba(0,0,0,.1);
+  box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -moz-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -webkit-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -o-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
+  -ms-box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .1);
 }
-.div2{
+
+.div2 {
   display: flex;
   float: left;
 }
 
-.div1{
+.div1 {
   display: flex;
   float: right;
 }
 
-.login{
+.login {
   width: 100px;
   position: relative;
   margin-bottom: 37px;
-  
+
 }
-.cards{
+
+.cards {
   background-color: var(--background-color);
   width: 800px;
   margin-bottom: 150px;

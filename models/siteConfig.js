@@ -54,6 +54,8 @@ const DEFAULTS = {
   // Professores
   prof_pagina_titulo:      'Professores',
   prof_pagina_subtitulo:   'Professores que unem técnica, repertório e paixão por ensinar música.',
+  prof_secao_titulo:       'Professores',
+  prof_secao_subtitulo:    'Nossa equipe de ensino',
 
   prof1_nome:              'Gustavo França',
   prof1_especialidade:     'Violão e Guitarra',

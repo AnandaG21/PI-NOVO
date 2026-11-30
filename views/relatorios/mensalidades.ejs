@@ -1,4 +1,4 @@
-﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/head', {title}) %>
 <%- include('../partials/sidebar') %>
 <%- include('../partials/navbar', {title}) %>
 <div class="page-header no-print">
@@ -24,18 +24,28 @@
   <div><span class="text-muted fs-sm">A receber:</span> <strong style="color:var(--warning)"><%= formatarMoeda(totalValor-totalPago) %></strong></div>
 </div></div></div>
 <div class="card"><div class="card-body" style="padding:0">
-  <table class="table">
-    <thead><tr><th>Aluno</th><th>Turma</th><th>Mês/Ano</th><th>Valor</th><th>Vencimento</th><th>Pago em</th><th>Status</th></tr></thead>
+  <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+    <thead>
+      <tr style="background:#e6f4ea !important">
+        <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+        <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Turma</th>
+        <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Mês/Ano</th>
+        <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Valor</th>
+        <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Vencimento</th>
+        <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Pago em</th>
+        <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Status</th>
+      </tr>
+    </thead>
     <tbody>
       <% dados.forEach(d=>{ %>
       <tr>
-        <td><strong><%= d.aluno_nome %></strong></td>
-        <td><%= d.turma_nome %></td>
-        <td><strong><%= mesesNomes[d.mes_referencia-1] %>/<%= d.ano_referencia %></strong></td>
-        <td><%= formatarMoeda(d.valor) %></td>
-        <td><%= formatarData(d.vencimento) %></td>
-        <td><%= d.data_pagamento ? formatarData(d.data_pagamento) : '—' %></td>
-        <td><% if(d.status==='pago'){ %><span class="badge badge-success">Pago</span><% }else if(d.status==='vencido'){ %><span class="badge badge-danger">Vencido</span><% }else{ %><span class="badge badge-warning">Pendente</span><% } %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= d.aluno_nome %></strong></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><%= d.turma_nome %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= mesesNomes[d.mes_referencia-1] %>/<%= d.ano_referencia %></strong></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarMoeda(d.valor) %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarData(d.vencimento) %></td>
+        <td style="text-align:center;border-right:1px solid var(--border)"><%= d.data_pagamento ? formatarData(d.data_pagamento) : '—' %></td>
+        <td style="text-align:center"><% if(d.status==='pago'){ %><span class="badge badge-success">Pago</span><% }else if(d.status==='vencido'){ %><span class="badge badge-danger">Vencido</span><% }else{ %><span class="badge badge-warning">Pendente</span><% } %></td>
       </tr>
       <% }) %>
     </tbody>

@@ -726,10 +726,43 @@ body {
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  @page {
+    margin: 14mm 12mm;
+  }
   .sidebar, .topbar, .no-print, .btn, .alert { display: none !important; }
-  .main { margin-left: 0 !important; }
+  .main { margin-left: 0 !important; width: 100% !important; }
   .content { padding: 0 !important; }
-  body { background: white !important; }
+  body { background: #ffffff !important; color: #000000 !important; }
+  body::before, body::after { display: none !important; }
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    margin-bottom: 12px !important;
+  }
+  .card-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding: 10px 14px !important;
+  }
+  .table {
+    table-layout: auto !important;
+    width: 100% !important;
+    font-size: 12px !important;
+  }
+  .table th, .table td {
+    padding: 8px 10px !important;
+    border-color: #cbd5e1 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+  }
+  .badge {
+    border: 1px solid #cbd5e1 !important;
+    padding: 2px 8px !important;
+  }
 }
 
 /* ============================================================

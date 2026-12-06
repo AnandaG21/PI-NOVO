@@ -22,7 +22,6 @@ const diarioRoutes = require('./routes/diarioRoutes');
 const avaliacaoRoutes = require('./routes/avaliacaoRoutes');
 const mensalidadeRoutes = require('./routes/mensalidadeRoutes');
 const boletoRoutes = require('./routes/boletoRoutes');
-const materialRoutes = require('./routes/materialRoutes');
 const relatorioRoutes = require('./routes/relatorioRoutes');
 const responsavelRoutes = require('./routes/responsavelRoutes');
 const siteRoutes = require('./routes/siteRoutes');
@@ -122,7 +121,6 @@ app.use('/diario', authMiddleware.verificarAutenticacao, diarioRoutes);
 app.use('/desempenho', authMiddleware.verificarAutenticacao, avaliacaoRoutes);
 app.use('/mensalidades', authMiddleware.verificarAutenticacao, mensalidadeRoutes);
 app.use('/boletos', authMiddleware.verificarAutenticacao, boletoRoutes);
-app.use('/materiais', authMiddleware.verificarAutenticacao, materialRoutes);
 app.use('/relatorios', authMiddleware.verificarAutenticacao, relatorioRoutes);
 app.use('/responsaveis', authMiddleware.verificarAutenticacao, responsavelRoutes);
 

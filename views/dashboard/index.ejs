@@ -70,7 +70,6 @@
           </div>
           <div class="module-links">
             <a href="/mensalidades"><i class="bi bi-wallet2"></i> Mensalidades</a>
-            <a href="/materiais"><i class="bi bi-box-seam-fill"></i> Materiais</a>
             <a href="/relatorios/mensalidades"><i class="bi bi-bar-chart-line-fill"></i> Rel. Mensalidades</a>
           </div>
         </article>
@@ -199,26 +198,20 @@
                 <p>Nenhuma mensalidade vencendo em breve. ✅</p>
               </div>
               <% } else { %>
-                <table class="table">
+                <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
                   <thead>
-                    <tr>
-                      <th>Aluno</th>
-                      <th>Valor</th>
-                      <th>Vencimento</th>
+                    <tr style="background:#e6f4ea !important">
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Valor</th>
+                      <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Vencimento</th>
                     </tr>
                   </thead>
                   <tbody>
                     <% vencendoEm7.forEach(m=> { %>
                       <tr>
-                        <td><strong>
-                            <%= m.aluno_nome %>
-                          </strong></td>
-                        <td style="font-weight:600;color:var(--primary)">
-                          <%= formatarMoeda(m.valor) %>
-                        </td>
-                        <td><span class="badge badge-warning">
-                            <%= formatarData(m.vencimento) %>
-                          </span></td>
+                        <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= m.aluno_nome %></strong></td>
+                        <td style="text-align:center;border-right:1px solid var(--border);font-weight:600;color:var(--primary)"><%= formatarMoeda(m.valor) %></td>
+                        <td style="text-align:center"><span class="badge badge-warning"><%= formatarData(m.vencimento) %></span></td>
                       </tr>
                       <% }) %>
                   </tbody>

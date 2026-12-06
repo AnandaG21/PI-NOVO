@@ -172,7 +172,6 @@
             <button type="button" class="editor-section-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
             <button type="button" class="editor-section-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
             <button type="button" class="editor-section-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-eventos" data-url="/events">Eventos</button>
             <button type="button" class="editor-section-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
             <button type="button" class="editor-section-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
           </div>
@@ -380,47 +379,6 @@
             <% }) %>
           </div>
 
-          <!-- ABA EVENTOS -->
-          <div id="pane-eventos" class="editor-tab-pane">
-            <div class="card dashboard-card-header-white editor-group-card">
-              <div class="card-header"><h5><i class="bi bi-calendar-event"></i> Cabeçalho de Eventos</h5></div>
-              <div class="card-body">
-                <div class="form-group">
-                  <label class="form-label">Título da Página</label>
-                  <input type="text" class="form-control" name="eventos_pagina_titulo" data-live-field="eventos_pagina_titulo" value="<%= config.eventos_pagina_titulo || '' %>">
-                </div>
-                <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">Subtítulo da Página</label>
-                  <input type="text" class="form-control" name="eventos_pagina_subtitulo" data-live-field="eventos_pagina_subtitulo" value="<%= config.eventos_pagina_subtitulo || '' %>">
-                </div>
-              </div>
-            </div>
-            <% [1, 2, 3, 4].forEach((n) => { %>
-              <div class="card dashboard-card-header-white editor-group-card">
-                <div class="card-header"><h5><i class="bi bi-calendar2-heart"></i> Evento <%= n %></h5></div>
-                <div class="card-body">
-                  <div class="form-group">
-                    <label class="form-label">Foto do Evento <%= n %></label>
-                    <img id="thumb_evento<%= n %>_img" src="<%= config['evento' + n + '_img'] || '' %>" class="img-thumb-preview">
-                    <input type="file" class="form-control" name="evento<%= n %>_img" data-live-img="evento<%= n %>_img" data-thumb="thumb_evento<%= n %>_img" accept="image/*">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Título</label>
-                    <input type="text" class="form-control" name="evento<%= n %>_titulo" data-live-field="evento<%= n %>_titulo" value="<%= config['evento' + n + '_titulo'] || '' %>">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Data / Horário</label>
-                    <input type="text" class="form-control" name="evento<%= n %>_data" data-live-field="evento<%= n %>_data" value="<%= config['evento' + n + '_data'] || '' %>">
-                  </div>
-                  <div class="form-group" style="margin-bottom:0">
-                    <label class="form-label">Descrição</label>
-                    <textarea class="form-control" name="evento<%= n %>_desc" data-live-field="evento<%= n %>_desc" rows="2"><%= config['evento' + n + '_desc'] || '' %></textarea>
-                  </div>
-                </div>
-              </div>
-            <% }) %>
-          </div>
-
           <!-- ABA PREÇOS -->
           <div id="pane-precos" class="editor-tab-pane">
             <div class="card dashboard-card-header-white editor-group-card">
@@ -528,7 +486,6 @@
               <button type="button" class="preview-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
               <button type="button" class="preview-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
               <button type="button" class="preview-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
-              <button type="button" class="preview-tab" data-pane="pane-eventos" data-url="/events">Eventos</button>
               <button type="button" class="preview-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
               <button type="button" class="preview-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
             </div>

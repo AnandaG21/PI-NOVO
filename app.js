@@ -181,6 +181,8 @@ async function start() {
   }
 }
 
-start();
+start().catch((err) => {
+  console.error('Erro na inicialização (não-fatal):', err.message);
+});
 
 module.exports = app;

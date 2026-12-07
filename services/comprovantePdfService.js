@@ -1,7 +1,13 @@
 const fs = require('fs');
 const path = require('path');
-const PDFDocument = require('pdfkit');
-const SVGtoPDF = require('svg-to-pdfkit');
+
+let _PDFDocument = null;
+let _SVGtoPDF = null;
+function carregarPdfDeps() {
+  if (!_PDFDocument) _PDFDocument = require('pdfkit');
+  if (!_SVGtoPDF) _SVGtoPDF = require('svg-to-pdfkit');
+  return { PDFDocument: _PDFDocument, SVGtoPDF: _SVGtoPDF };
+}
 
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 
@@ -112,6 +118,7 @@ function resolverLogo(logoUrl) {
  */
 function gerarComprovanteMatriculaPDF(matricula, site = {}) {
   return new Promise((resolve, reject) => {
+    const { PDFDocument, SVGtoPDF } = carregarPdfDeps();
     // Margens equivalentes a @page { size: A4 portrait; margin: 10mm 12mm; }
     const M = 34;
     const TOP = 30;

@@ -1,6 +1,12 @@
-const PDFDocument = require('pdfkit');
-const SVGtoPDF = require('svg-to-pdfkit');
 const { resolverLogo, limparTexto, formatarMoedaBR } = require('./comprovantePdfService');
+
+let _PDFDocument = null;
+let _SVGtoPDF = null;
+function carregarPdfDeps() {
+  if (!_PDFDocument) _PDFDocument = require('pdfkit');
+  if (!_SVGtoPDF) _SVGtoPDF = require('svg-to-pdfkit');
+  return { PDFDocument: _PDFDocument, SVGtoPDF: _SVGtoPDF };
+}
 
 const MESES_EXTENSO = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -69,6 +75,7 @@ function formatarDataHoraBR(valor) {
  */
 function gerarReciboPagamentoPDF(mens, site = {}, mpDetalhes = null) {
   return new Promise((resolve, reject) => {
+    const { PDFDocument, SVGtoPDF } = carregarPdfDeps();
     const M = 34;
     const TOP = 30;
     const doc = new PDFDocument({

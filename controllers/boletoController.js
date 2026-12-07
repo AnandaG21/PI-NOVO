@@ -2,19 +2,25 @@ const Boleto = require('../models/boleto');
 const Mensalidade = require('../models/mensalidade');
 const db = require('../utils/db');
 const Responsavel = require('../models/responsavel');
-const mercadoPagoService = require('../services/mercadoPagoService');
+
+const STATUS_VALIDOS = new Set(['aberto', 'pago', 'vencido', 'cancelado']);
 
 const boletoController = {
 
   listar: async (req, res) => {
     try {
       await db.ensureFinanceiroSchema();
-      const { status, aluno_id } = req.query;
+      const statusRaw = String(req.query.status || '').trim().toLowerCase();
+      const status = STATUS_VALIDOS.has(statusRaw) ? statusRaw : '';
+      const alunoIdRaw = req.query.aluno_id;
+      const alunoIdParsed = alunoIdRaw ? parseInt(alunoIdRaw, 10) : null;
       const perfil = req.session.usuario.perfil;
       const where = {};
       if (status) where['b.status'] = status;
-      if (perfil === 'aluno') where['b.aluno_id'] = req.session.aluno_id;
-      if (perfil === 'responsavel') {
+
+      if (perfil === 'aluno') {
+        where['b.aluno_id'] = req.session.aluno_id;
+      } else if (perfil === 'responsavel') {
         const [boletos] = await db.query(`
           SELECT b.*, a.nome as aluno_nome, a.ra as aluno_ra, ms.mes_referencia, ms.ano_referencia,
                  t.nome as turma_nome, c.nome as curso_nome
@@ -28,20 +34,31 @@ const boletoController = {
           ${status ? 'AND b.status = $2' : ''}
           ORDER BY b.vencimento DESC
         `, status ? [req.session.usuario.id, status] : [req.session.usuario.id]);
-        return res.render('boletos/index', { title: 'Boletos', boletos, filtros: { status: status || '', aluno_id: '' } });
+        return res.render('boletos/index', { title: 'Boletos', boletos, filtros: { status, aluno_id: '' } });
+      } else if (perfil === 'admin' && Number.isInteger(alunoIdParsed) && alunoIdParsed > 0) {
+        where['b.aluno_id'] = alunoIdParsed;
       }
-      else if (aluno_id) where['b.aluno_id'] = parseInt(aluno_id);
+
       const boletos = await Boleto.findAll({ where });
-      res.render('boletos/index', { title: 'Boletos', boletos, filtros: { status: status||'', aluno_id: aluno_id||'' } });
+      res.render('boletos/index', {
+        title: 'Boletos',
+        boletos,
+        filtros: { status, aluno_id: perfil === 'admin' && Number.isInteger(alunoIdParsed) ? String(alunoIdParsed) : '' }
+      });
     } catch (err) {
       req.session.error = 'Erro ao listar boletos.';
       res.redirect('/dashboard');
     }
   },
 
-  // POST /boletos/gerar/:mensalidadeId — Redireciona para Checkout Pro oficial do Mercado Pago (modo Boleto)
+  // POST /boletos/gerar/:mensalidadeId — Redireciona para geração de boleto via Mercado Pago
   gerar: async (req, res) => {
-    return res.redirect('/mensalidades/' + req.params.mensalidadeId + '/checkout-pro?metodo=boleto');
+    const id = parseInt(req.params.mensalidadeId, 10);
+    if (!Number.isInteger(id) || id <= 0) {
+      req.session.error = 'Mensalidade inválida.';
+      return res.redirect('/mensalidades');
+    }
+    return res.redirect('/mensalidades/' + id + '/checkout-pro?metodo=boleto');
   },
 
   // GET /boletos/:id — Visualiza/imprime boleto

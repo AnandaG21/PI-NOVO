@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const Professor = require('../models/professor');
 const Curso = require('../models/curso');
 const Usuario = require('../models/usuario');
@@ -10,10 +11,10 @@ const professorController = {
     try {
       const { search, status } = req.query;
       const options = {};
-      if (status) options.where = { status };
-      if (search) options.search = search;
+      if (status === 'ativo' || status === 'inativo') options.where = { status };
+      if (search) options.search = String(search).trim();
       const professores = await Professor.findAll(options);
-      res.render('professores/index', { title: 'Professores', professores, search: search||'', statusFiltro: status||'' });
+      res.render('professores/index', { title: 'Professores', professores, search: search || '', statusFiltro: status || '' });
     } catch (err) {
       req.session.error = 'Erro ao listar professores.';
       res.redirect('/dashboard');
@@ -21,29 +22,44 @@ const professorController = {
   },
 
   novo: async (req, res) => {
-    const codigo = await Professor.gerarCodigo();
-    const cursos = await Curso.findAll({ where: { status: 'ativo' } });
-    res.render('professores/form', { title: 'Novo Professor', professor: null, codigo, cursos, cursosSelecionados: [] });
+    try {
+      const codigo = await Professor.gerarCodigo();
+      const cursos = await Curso.findAll({ where: { status: 'ativo' } });
+      res.render('professores/form', { title: 'Novo Professor', professor: null, codigo, cursos, cursosSelecionados: [] });
+    } catch (err) {
+      console.error(err);
+      req.session.error = 'Erro ao carregar formulário de professor.';
+      res.redirect('/professores');
+    }
   },
 
   criar: async (req, res) => {
     try {
       const codigo = await Professor.gerarCodigo();
       const { nome, email, cpf } = req.body;
+      if (!nome || !nome.trim()) {
+        req.session.error = 'Informe o nome do professor.';
+        return res.redirect('/professores/novo');
+      }
 
       let usuarioId = null;
+      let avisoAcesso = '';
 
-      // Se informou e-mail, cria automaticamente a conta de usuário para o professor
       if (email && email.trim()) {
         const emailNormalizado = email.toLowerCase().trim();
         const usuarioExistente = await Usuario.findOne({ where: { email: emailNormalizado } });
 
         if (usuarioExistente) {
+          if (usuarioExistente.perfil !== 'professor') {
+            req.session.error = 'Este e-mail já está em uso por outra conta com perfil diferente de professor.';
+            return res.redirect('/professores/novo');
+          }
           usuarioId = usuarioExistente.id;
+          avisoAcesso = ' Vinculado à conta de professor já existente.';
         } else {
-          // Senha inicial é o CPF (apenas números) ou 'prof123' caso não tenha CPF
           const cpfDigitos = (cpf || '').replace(/\D/g, '');
-          const senhaInicial = cpfDigitos.length >= 6 ? cpfDigitos : 'prof123';
+          const usouCpf = cpfDigitos.length >= 6;
+          const senhaInicial = usouCpf ? cpfDigitos : crypto.randomBytes(4).toString('hex');
           const senhaHash = await bcrypt.hash(senhaInicial, 10);
 
           const novoUsuario = await Usuario.create({
@@ -55,27 +71,38 @@ const professorController = {
             trocar_senha: true
           });
           usuarioId = novoUsuario.id;
+          avisoAcesso = usouCpf
+            ? ' Acesso criado automaticamente (senha inicial: CPF).'
+            : ` Acesso criado automaticamente (senha temporária: ${senhaInicial} — trocar no 1º acesso).`;
         }
       }
 
-      const prof = await Professor.create({ ...req.body, codigo, usuario_id: usuarioId });
+      const prof = await Professor.create({ ...req.body, nome: nome.trim(), codigo, usuario_id: usuarioId });
 
-      // Vincula cursos
-      const cursoIds = [].concat(req.body.curso_ids || []).filter(Boolean).map(Number);
+      const cursoIds = [].concat(req.body.curso_ids || []).filter(Boolean).map(Number).filter(n => Number.isInteger(n) && n > 0);
       if (cursoIds.length) await Professor.setCursos(prof.id, cursoIds);
 
-      req.session.success = 'Professor cadastrado com sucesso! Acesso criado automaticamente.';
+      req.session.success = 'Professor cadastrado com sucesso!' + avisoAcesso;
       res.redirect('/professores');
     } catch (err) {
       console.error(err);
-      req.session.error = 'Erro ao cadastrar professor: ' + err.message;
+      if (err.code === '23505') {
+        req.session.error = 'CPF ou e-mail já cadastrado.';
+      } else {
+        req.session.error = 'Não foi possível cadastrar o professor. Verifique os dados informados.';
+      }
       res.redirect('/professores/novo');
     }
   },
 
   visualizar: async (req, res) => {
     try {
-      const professor = await Professor.findByPk(req.params.id);
+      const id = parseInt(req.params.id, 10);
+      if (!Number.isInteger(id) || id <= 0) {
+        req.session.error = 'Professor inválido.';
+        return res.redirect('/professores');
+      }
+      const professor = await Professor.findByPk(id);
       if (!professor) { req.session.error = 'Professor não encontrado.'; return res.redirect('/professores'); }
       const cursosProf = await Professor.getCursos(professor.id);
       const [turmas] = await db.query(`
@@ -97,7 +124,12 @@ const professorController = {
 
   editar: async (req, res) => {
     try {
-      const professor = await Professor.findByPk(req.params.id);
+      const id = parseInt(req.params.id, 10);
+      if (!Number.isInteger(id) || id <= 0) {
+        req.session.error = 'Professor inválido.';
+        return res.redirect('/professores');
+      }
+      const professor = await Professor.findByPk(id);
       if (!professor) { req.session.error = 'Professor não encontrado.'; return res.redirect('/professores'); }
       const cursos = await Curso.findAll({ where: { status: 'ativo' } });
       const cursosProf = await Professor.getCursos(professor.id);
@@ -110,26 +142,44 @@ const professorController = {
   },
 
   atualizar: async (req, res) => {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) {
+      req.session.error = 'Professor inválido.';
+      return res.redirect('/professores');
+    }
     try {
-      await Professor.update(req.body, { where: { id: req.params.id } });
-      const cursoIds = [].concat(req.body.curso_ids || []).filter(Boolean).map(Number);
-      await Professor.setCursos(parseInt(req.params.id), cursoIds);
+      await Professor.update(req.body, { where: { id } });
+      const cursoIds = [].concat(req.body.curso_ids || []).filter(Boolean).map(Number).filter(n => Number.isInteger(n) && n > 0);
+      await Professor.setCursos(id, cursoIds);
       req.session.success = 'Professor atualizado com sucesso!';
-      res.redirect('/professores/' + req.params.id);
+      res.redirect('/professores/' + id);
     } catch (err) {
-      req.session.error = 'Erro ao atualizar professor: ' + err.message;
-      res.redirect('/professores/' + req.params.id + '/editar');
+      console.error(err);
+      if (err.code === '23505') {
+        req.session.error = 'CPF já cadastrado em outro professor.';
+      } else {
+        req.session.error = 'Não foi possível atualizar o professor.';
+      }
+      res.redirect('/professores/' + id + '/editar');
     }
   },
 
   toggleStatus: async (req, res) => {
     try {
-      const prof = await Professor.findByPk(req.params.id);
+      const id = parseInt(req.params.id, 10);
+      if (!Number.isInteger(id) || id <= 0) {
+        req.session.error = 'Professor inválido.';
+        return res.redirect('/professores');
+      }
+      const prof = await Professor.findByPk(id);
       if (!prof) { req.session.error = 'Professor não encontrado.'; return res.redirect('/professores'); }
       const novoStatus = prof.status === 'ativo' ? 'inativo' : 'ativo';
-      await Professor.update({ status: novoStatus }, { where: { id: req.params.id } });
+      await Professor.update({ status: novoStatus }, { where: { id } });
+      if (prof.usuario_id) {
+        await Usuario.update({ ativo: novoStatus === 'ativo' }, { where: { id: prof.usuario_id } });
+      }
       req.session.success = `Professor ${novoStatus === 'ativo' ? 'ativado' : 'desativado'}.`;
-      res.redirect('/professores/' + req.params.id);
+      res.redirect('/professores/' + id);
     } catch (err) {
       req.session.error = 'Erro ao alterar status.';
       res.redirect('/professores');

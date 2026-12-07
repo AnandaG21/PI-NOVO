@@ -40,7 +40,7 @@
         <% } %>
       </div>
       <div class="info-grid">
-        <div class="info-item"><label>Aluno</label><span><a href="/alunos/<%= avaliacao.aluno_id %>"><%= avaliacao.aluno_nome %></a></span></div>
+        <div class="info-item"><label>Aluno</label><span><% if (isAdmin) { %><a href="/alunos/<%= avaliacao.aluno_id %>"><%= avaliacao.aluno_nome %></a><% } else { %><%= avaliacao.aluno_nome %><% } %></span></div>
         <div class="info-item"><label>Turma</label><span><%= avaliacao.turma_nome %></span></div>
         <div class="info-item"><label>Curso</label><span><span class="badge badge-purple"><%= avaliacao.curso_nome %></span></span></div>
         <div class="info-item"><label>Data</label><span><%= formatarData(avaliacao.data_avaliacao) %></span></div>

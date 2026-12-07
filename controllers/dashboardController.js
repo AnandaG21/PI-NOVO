@@ -1,8 +1,4 @@
 const db = require('../utils/db');
-const Aluno = require('../models/aluno');
-const Professor = require('../models/professor');
-const Turma = require('../models/turma');
-const Curso = require('../models/curso');
 const Mensalidade = require('../models/mensalidade');
 const Responsavel = require('../models/responsavel');
 
@@ -21,7 +17,8 @@ const dashboardController = {
         const [cursosAtivos] = await db.query(`SELECT COUNT(*) as total FROM cursos WHERE status = 'ativo'`);
         const [matriculasAtivas] = await db.query(`SELECT COUNT(*) as total FROM matriculas WHERE status = 'ativa'`);
 
-        const resumo = await Mensalidade.resumo({ ano: new Date().getFullYear() });
+        const anoAtualBR = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 4));
+        const resumo = await Mensalidade.resumo({ ano: anoAtualBR });
 
         // Últimas matrículas
         const [ultimasMatriculas] = await db.query(`
@@ -42,7 +39,8 @@ const dashboardController = {
           JOIN matriculas mt ON ms.matricula_id = mt.id
           JOIN turmas t ON mt.turma_id = t.id
           WHERE ms.status = 'pendente'
-            AND ms.vencimento BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '7 days'
+            AND ms.vencimento BETWEEN (NOW() AT TIME ZONE 'America/Sao_Paulo')::date
+                                  AND ((NOW() AT TIME ZONE 'America/Sao_Paulo')::date + INTERVAL '7 days')
           ORDER BY ms.vencimento
           LIMIT 5
         `);

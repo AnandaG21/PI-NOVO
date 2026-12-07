@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -270,7 +271,7 @@
         <span><%= email %></span>
       </div>
 
-      <form action="/redefinir-senha" method="POST">
+      <form id="form-redefinir-senha" action="/redefinir-senha" method="POST">
         <% if (typeof token !== 'undefined' && token) { %>
           <input type="hidden" name="token" value="<%= token %>">
         <% } %>
@@ -324,6 +325,20 @@
         }
       });
     });
+
+    const formRedefinir = document.getElementById('form-redefinir-senha');
+    if (formRedefinir) {
+      formRedefinir.addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.style.opacity = '0.75';
+          btn.style.cursor = 'wait';
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Salvando...';
+        }
+      });
+    }
   </script>
 </body>
 </html>

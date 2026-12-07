@@ -11,8 +11,7 @@
   <meta name="keywords" content="">
 
   <!-- Favicons -->
-  <link href="/assets/img/favicon.png" rel="icon">
-  <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -25,19 +24,9 @@
   <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
-  <link href="/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
 
   <!-- Main CSS File -->
   <link href="/assets/css/main.css" rel="stylesheet">
-
-  <!-- =======================================================
-  * Template Name: Mentor
-  * Template URL: https://bootstrapmade.com/mentor-free-education-bootstrap-theme/
-  * Updated: Aug 07 2024 with Bootstrap v5.3.3
-  * Author: BootstrapMade.com
-  * License: https://bootstrapmade.com/license/
-  ======================================================== -->
 </head>
 
 <body class="index-page">
@@ -55,7 +44,7 @@
 
       <nav id="navmenu" class="navmenu" aria-label="Menu principal">
         <ul>
-          <li><a href="/" class="active" aria-current="page">Home<br></a></li>
+          <li><a href="/" class="active" aria-current="page">Home</a></li>
           <li><a href="/about">Sobre</a></li>
           <li><a href="/courses">Cursos</a></li>
           <li><a href="/trainers">Professores</a></li>
@@ -296,13 +285,20 @@
               <%= (typeof site !=='undefined' && site.rodape_subtexto) || 'Agende uma aula experimental.' %>
             </p>
           </div>
+          <%
+            const igUrl = (typeof site !== 'undefined' && site.instagram_url && /^https?:\/\//i.test(site.instagram_url)) ? site.instagram_url : '';
+            const waNum = ((typeof site !== 'undefined' && site.whatsapp) || '').replace(/\D/g, '');
+          %>
+          <% if (igUrl || waNum) { %>
           <div class="social-links d-flex mt-4">
-            <a href="<%= (typeof site !== 'undefined' && site.instagram_url) || '#' %>" target="_blank" rel="noopener"
-              aria-label="Instagram (abre em nova aba)"><i class="bi bi-instagram" aria-hidden="true"></i></a>
-            <% const waNum=((typeof site !=='undefined' && site.whatsapp) || '' ).replace(/\D/g, '' ); %>
-              <a href="<%= waNum ? 'https://wa.me/' + (waNum.startsWith('55') ? waNum : '55' + waNum) : '#' %>"
-                target="_blank" rel="noopener" aria-label="WhatsApp (abre em nova aba)"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+            <% if (igUrl) { %>
+              <a href="<%= igUrl %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram (abre em nova aba)"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+            <% } %>
+            <% if (waNum) { %>
+              <a href="https://wa.me/<%= waNum.startsWith('55') ? waNum : '55' + waNum %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (abre em nova aba)"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+            <% } %>
           </div>
+          <% } %>
         </div>
 
         <div class="col-lg-2 col-md-3 footer-links">
@@ -326,11 +322,7 @@
 
   <!-- Vendor JS Files -->
   <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="/assets/vendor/php-email-form/validate.js"></script>
   <script src="/assets/vendor/aos/aos.js"></script>
-  <script src="/assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="/assets/vendor/purecounter/purecounter_vanilla.js"></script>
-  <script src="/assets/vendor/swiper/swiper-bundle.min.js"></script>
 
   <!-- Main JS File -->
   <script src="/assets/js/main.js"></script>

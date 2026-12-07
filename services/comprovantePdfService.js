@@ -22,9 +22,19 @@ function limparTexto(valor) {
 
 function formatarDataBR(valor) {
   if (!valor) return 'Não informado';
+  if (typeof valor === 'string') {
+    const m = valor.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  }
   const d = valor instanceof Date ? valor : new Date(valor);
   if (Number.isNaN(d.getTime())) return 'Não informado';
-  return d.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+  if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) {
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  }
+  if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0) {
+    return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+  }
+  return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 }
 
 function formatarMoedaBR(valor) {
@@ -92,7 +102,7 @@ function resolverLogo(logoUrl) {
     try {
       const relativo = decodeURIComponent(trimmed.split('?')[0]).replace(/^\/+/, '');
       const absoluto = path.resolve(PUBLIC_DIR, relativo);
-      if (!absoluto.startsWith(PUBLIC_DIR) || !fs.existsSync(absoluto)) return null;
+      if (!absoluto.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(absoluto)) return null;
       const ext = path.extname(absoluto).toLowerCase();
       if (ext === '.svg') {
         const svg = fs.readFileSync(absoluto, 'utf8');

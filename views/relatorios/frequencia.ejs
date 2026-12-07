@@ -55,6 +55,8 @@
     </table>
   </div>
 </div>
+<% } else if (filtros.turma_id) { %>
+<div class="card"><div class="card-body"><div class="empty-state" style="padding:30px"><p>Nenhum aluno ativo encontrado para esta turma no período selecionado.</p></div></div></div>
 <% } %>
 <script>
   document.querySelectorAll('.freq-bar-fill').forEach((el) => {

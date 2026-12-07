@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Boleto — SEM</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
@@ -28,6 +29,7 @@
         </a>
       <% } else { %>
         <form action="/mensalidades/<%= boleto.mensalidade_id %>/confirmar" method="POST" style="display:inline">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
           <input type="hidden" name="metodo" value="boleto">
           <button type="submit" class="btn btn-success"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Verificar Pagamento no Mercado Pago</button>
         </form>
@@ -88,7 +90,7 @@
   </div>
 
   <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:16px">
-    SEM — Sistema Escola Musical · Gerado em <%= new Date().toLocaleDateString('pt-BR') %>
+    SEM — Sistema Escola Musical · Gerado em <%= new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %>
   </p>
 </div>
 

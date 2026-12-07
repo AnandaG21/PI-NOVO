@@ -1,7 +1,6 @@
 const DiarioClasse = require('../models/diarioClasse');
 const Presenca = require('../models/presenca');
 const Turma = require('../models/turma');
-const Professor = require('../models/professor');
 const db = require('../utils/db');
 
 const diarioController = {
@@ -13,7 +12,10 @@ const diarioController = {
       if (perfil === 'professor') {
         options.where = { 'professor_id': req.session.professor_id };
       }
-      if (req.query.turma_id) options.where = { ...(options.where||{}), turma_id: parseInt(req.query.turma_id) };
+      const turmaIdFiltro = req.query.turma_id ? parseInt(req.query.turma_id, 10) : null;
+      if (Number.isInteger(turmaIdFiltro) && turmaIdFiltro > 0) {
+        options.where = { ...(options.where || {}), turma_id: turmaIdFiltro };
+      }
 
       let diarios = await DiarioClasse.findAll(options);
       // Filtra registros que são apenas chamadas (sem conteúdo pedagógico de aula)

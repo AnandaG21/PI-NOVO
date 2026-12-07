@@ -373,6 +373,14 @@ const mercadoPagoService = {
 
     if (!partes.ts || !partes.v1) return false;
 
+    // Proteção contra replay: valida janela de ±5 minutos quando ts for numérico
+    const tsNum = Number(partes.ts);
+    if (!Number.isFinite(tsNum) || tsNum <= 0) return false;
+    const tsMs = tsNum > 1e12 ? tsNum : tsNum * 1000;
+    if (Math.abs(Date.now() - tsMs) > 5 * 60 * 1000) {
+      return false;
+    }
+
     const manifestParts = [];
     if (dataId) manifestParts.push(`id:${String(dataId).toLowerCase()};`);
     if (xRequestId) manifestParts.push(`request-id:${xRequestId};`);

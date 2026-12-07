@@ -13,7 +13,7 @@
     </p>
   </div>
   <div style="display:flex;gap:10px">
-    <a href="/relatorios/comprovante/<%= matricula.id %>" class="btn btn-secondary no-print" target="_blank"><i class="bi bi-printer"></i> Comprovante</a>
+    <a href="/relatorios/comprovante/<%= matricula.id %>" class="btn btn-secondary no-print" target="_blank" rel="noopener noreferrer"><i class="bi bi-printer"></i> Comprovante</a>
     <% if (isAdmin && matricula.status === 'ativa') { %>
     <button type="button" class="btn btn-outline-danger" onclick="document.getElementById('modal-cancelar-mat').style.display='flex'">
       <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar Matrícula

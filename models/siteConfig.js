@@ -1,6 +1,9 @@
 const db = require('../utils/db');
 
 let initPromise = null;
+let cacheConfig = null;
+let cacheExpiraEm = 0;
+const CACHE_TTL_MS = 30 * 1000;
 
 const DEFAULTS = {
   // Identidade & Home
@@ -21,7 +24,7 @@ const DEFAULTS = {
   sobre_item3:            'Um ambiente acolhedor para aprender e criar.',
   sobre_img:              '/assets/img/fotomeio.png',
 
-  // Cursos & Preços
+  // Cursos & Mensalidades
   cursos_pagina_titulo:    'Cursos',
   cursos_pagina_subtitulo: 'Encontre o instrumento, a voz e o ritmo que fazem sentido para você.',
   cursos_secao_titulo:     'Cursos',
@@ -29,7 +32,7 @@ const DEFAULTS = {
 
   curso1_titulo:           'Musicalização Infantil',
   curso1_preco:            'A partir de R$ 199',
-  curso1_preco_cheio:      'R$399,00',
+  curso1_preco_cheio:      'R$ 199,00',
   curso1_desc:             'Atividades lúdicas que apresentam ritmo, canto e instrumentos para crianças aprenderem brincando.',
   curso1_desc_longa:       'Uma iniciação lúdica para crianças conhecerem ritmo, canto, instrumentos e a alegria de fazer música.',
   curso1_alunos:           '210',
@@ -37,7 +40,7 @@ const DEFAULTS = {
 
   curso2_titulo:           'Instrumentos',
   curso2_preco:            'A partir de R$ 249',
-  curso2_preco_cheio:      'R$499,00',
+  curso2_preco_cheio:      'R$ 249,00',
   curso2_desc:             'Aulas de violão, piano, teclado, bateria e outros instrumentos, no seu ritmo.',
   curso2_desc_longa:       'Aulas práticas de violão, guitarra, piano, teclado, bateria e outros instrumentos, do iniciante ao avançado.',
   curso2_alunos:           '145',
@@ -45,7 +48,7 @@ const DEFAULTS = {
 
   curso3_titulo:           'Canto e Performance',
   curso3_preco:            'A partir de R$ 249',
-  curso3_preco_cheio:      'R$599,00',
+  curso3_preco_cheio:      'R$ 249,00',
   curso3_desc:             'Desenvolva técnica vocal, presença de palco e expressão artística em aulas práticas.',
   curso3_desc_longa:       'Desenvolva técnica vocal, interpretação e segurança para apresentar a sua música ao mundo.',
   curso3_alunos:           '80',
@@ -62,16 +65,16 @@ const DEFAULTS = {
   prof1_bio:               'Aprendizado prático, repertório e técnica para cada etapa da sua jornada musical.',
   prof1_img:               '/assets/img/trainers/trainer-1.jpg',
   prof1_facebook:          '',
-  prof1_instagram:         'https://www.instagram.com/g.pontes9/',
+  prof1_instagram:         '',
   prof1_linkedin:          '',
 
   prof2_nome:              'Vanessa Castro',
   prof2_especialidade:     'Piano e Teclado',
   prof2_bio:               '"Os maiores limites que você enfrentará são aqueles que você impõe a si mesmo."',
   prof2_img:               '/assets/img/trainers/trainer-2.jpg',
-  prof2_facebook:          'https://www.facebook.com/anakaroliny.dossantosneves',
-  prof2_instagram:         'https://www.instagram.com/karol_neves325/',
-  prof2_linkedin:          'https://www.linkedin.com/in/ana-karoliny-dos-santos-neves-a36479295/',
+  prof2_facebook:          '',
+  prof2_instagram:         '',
+  prof2_linkedin:          '',
 
   prof3_nome:              'Emily Romano',
   prof3_especialidade:     'Canto',
@@ -81,35 +84,11 @@ const DEFAULTS = {
   prof3_instagram:         '',
   prof3_linkedin:          '',
 
-  // Eventos
-  eventos_pagina_titulo:    'Eventos',
-  eventos_pagina_subtitulo: 'Encontros para tocar, ouvir, aprender e celebrar a música em comunidade.',
-
-  evento1_titulo:          'Jam Session',
-  evento1_data:            'Sexta-feira, 8 de Março de 2025',
-  evento1_desc:            'Um encontro aberto para alunos compartilharem repertório, improvisarem e tocarem juntos em um ambiente leve e acolhedor.',
-  evento1_img:             '/assets/img/events-item-1.jpg',
-
-  evento2_titulo:          'Oficina de Ritmo',
-  evento2_data:            'Segunda-Feira, 26 de abril de 2025',
-  evento2_desc:            'Explore percussão, pulsação e diferentes estilos em uma oficina prática para alunos de todos os níveis.',
-  evento2_img:             '/assets/img/events-item-2.jpg',
-
-  evento3_titulo:          'Masterclass de Instrumentos',
-  evento3_data:            'Terça-feira, 3 de Junho de 2025',
-  evento3_desc:            'Uma aula especial com foco em técnica, interpretação e dicas de estudo para evoluir no seu instrumento.',
-  evento3_img:             '/assets/img/events-item-3.jpg',
-
-  evento4_titulo:          'Recital de Alunos',
-  evento4_data:            'Sábado, 15 de Julho de 2025',
-  evento4_desc:            'Uma noite para celebrar o desenvolvimento dos alunos em apresentações cheias de personalidade e música.',
-  evento4_img:             '/assets/img/events-item-4.jpg',
-
-  // Preços
-  precos_pagina_titulo:    'Preços',
-  precos_pagina_subtitulo: 'Investindo no futuro com planos acessíveis para uma educação de qualidade.',
-  precos_secao_titulo:     'Ensinos',
-  precos_secao_subtitulo:  'Principais Ensinos',
+  // Mensalidades / Planos
+  precos_pagina_titulo:    'Mensalidades',
+  precos_pagina_subtitulo: 'Planos acessíveis para começar e evoluir na música com qualidade.',
+  precos_secao_titulo:     'Planos',
+  precos_secao_subtitulo:  'Nossas Mensalidades',
 
   // Contato & Rodapé
   contato_pagina_titulo:    'Contato',
@@ -127,9 +106,6 @@ const DEFAULTS = {
 };
 
 class SiteConfig {
-  /**
-   * Garante que a tabela site_config exista e insere valores padrão (executa apenas uma vez por instância).
-   */
   static async init() {
     if (!initPromise) {
       initPromise = SiteConfig._runInit().catch((err) => {
@@ -149,51 +125,62 @@ class SiteConfig {
       )
     `);
 
-    for (const [chave, valor] of Object.entries(DEFAULTS)) {
-      await db.pool.query(
-        `INSERT INTO site_config (chave, valor) VALUES ($1, $2) ON CONFLICT (chave) DO NOTHING`,
-        [chave, valor]
-      );
-    }
+    const chaves = Object.keys(DEFAULTS);
+    const valores = chaves.map(k => DEFAULTS[k]);
+    await db.pool.query(
+      `INSERT INTO site_config (chave, valor)
+       SELECT k, v FROM UNNEST($1::text[], $2::text[]) AS t(k, v)
+       ON CONFLICT (chave) DO NOTHING`,
+      [chaves, valores]
+    );
   }
 
-  /**
-   * Retorna todas as configurações como um objeto { chave: valor }, mesclando com os padrões.
-   */
+  static invalidarCache() {
+    cacheConfig = null;
+    cacheExpiraEm = 0;
+  }
+
   static async getAll() {
+    const agora = Date.now();
+    if (cacheConfig && agora < cacheExpiraEm) {
+      return { ...cacheConfig };
+    }
     try {
       await SiteConfig.init();
       const [rows] = await db.query('SELECT chave, valor FROM site_config ORDER BY chave');
       const config = { ...DEFAULTS };
       rows.forEach(r => { config[r.chave] = r.valor; });
-      return config;
+      cacheConfig = config;
+      cacheExpiraEm = agora + CACHE_TTL_MS;
+      return { ...config };
     } catch (err) {
       console.error('SiteConfig.getAll erro:', err.message);
       return { ...DEFAULTS };
     }
   }
 
-  /**
-   * Atualiza uma configuração.
-   */
   static async set(chave, valor) {
     await db.query(
       `INSERT INTO site_config (chave, valor, updated_at) VALUES ($1, $2, NOW())
        ON CONFLICT (chave) DO UPDATE SET valor = $2, updated_at = NOW()`,
       [chave, valor]
     );
+    SiteConfig.invalidarCache();
   }
 
-  /**
-   * Atualiza várias configurações de uma vez.
-   */
   static async setMany(obj) {
     await SiteConfig.init();
-    for (const [chave, valor] of Object.entries(obj)) {
-      if (valor !== undefined && valor !== null) {
-        await SiteConfig.set(chave, valor);
-      }
-    }
+    const entradas = Object.entries(obj).filter(([, v]) => v !== undefined && v !== null);
+    if (!entradas.length) return;
+    const chaves = entradas.map(([k]) => k);
+    const valores = entradas.map(([, v]) => String(v));
+    await db.pool.query(
+      `INSERT INTO site_config (chave, valor, updated_at)
+       SELECT k, v, NOW() FROM UNNEST($1::text[], $2::text[]) AS t(k, v)
+       ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, updated_at = NOW()`,
+      [chaves, valores]
+    );
+    SiteConfig.invalidarCache();
   }
 }
 

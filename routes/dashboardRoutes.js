@@ -9,6 +9,6 @@ router.get('/', dashboardController.index);
 
 // Personalização do site (somente admin)
 router.get('/site', authMiddleware.apenasAdmin, siteConfigController.edit);
-router.post('/site', authMiddleware.apenasAdmin, uploadSite.any(), siteConfigController.save);
+router.post('/site', authMiddleware.apenasAdmin, uploadSite.uploadSiteMiddleware, siteConfigController.save);
 
 module.exports = router;

@@ -11,6 +11,8 @@
   <button class="btn btn-primary" onclick="document.getElementById('modal-gerar').style.display='flex'">
     <i class="bi bi-plus-circle"></i> Nova Mensalidade
   </button>
+  <% } else { %>
+  <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
   <% } %>
 </div>
 
@@ -363,9 +365,11 @@ function toggleAllAccordions() {
   todosAbertos = !todosAbertos;
   const cards = document.querySelectorAll('.aluno-accordion-item');
   cards.forEach(item => {
+    const header = item.querySelector('.aluno-accordion-header');
     const body = item.querySelector('.aluno-accordion-body');
     const chevronBox = item.querySelector('.accordion-chevron-box');
     if (!body) return;
+    if (header) header.setAttribute('aria-expanded', String(todosAbertos));
 
     if (todosAbertos) {
       body.style.display = 'block';
@@ -428,7 +432,7 @@ function filtrarEmTempoReal() {
 
   const contadorEl = document.getElementById('contador-alunos-encontrados');
   if (contadorEl) {
-    contadorEl.innerHTML = '<strong>' + visiveis + '</strong> aluno' + (visiveis > 1 ? 's' : '') + ' encontrado' + (visiveis > 1 ? 's' : '');
+    contadorEl.innerHTML = '<strong>' + visiveis + '</strong> aluno' + (visiveis !== 1 ? 's' : '') + ' encontrado' + (visiveis !== 1 ? 's' : '');
   }
 
   const feedbackEl = document.getElementById('busca-vazia-feedback');
@@ -471,18 +475,20 @@ function filtrarEmTempoReal() {
           </select>
           <input type="hidden" name="aluno_id" id="inp-aluno-id">
         </div>
+        <% const hojeBrStr = typeof hojeISOBR === 'function' ? hojeISOBR() : new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+           const [anoAtualBr, mesAtualBr] = hojeBrStr.split('-').map(Number); %>
         <div class="form-row form-row-2">
           <div class="form-group">
             <label for="gerar-mes" class="form-label">Mês <span class="required" aria-hidden="true">*</span></label>
             <select id="gerar-mes" name="mes_referencia" class="form-select" required>
               <% mesesNomes.forEach((m,i)=>{ %>
-              <option value="<%= i+1 %>" <%= (new Date().getMonth()===i)?'selected':'' %>><%= m %></option>
+              <option value="<%= i+1 %>" <%= (mesAtualBr === i + 1)?'selected':'' %>><%= m %></option>
               <% }) %>
             </select>
           </div>
           <div class="form-group">
             <label for="gerar-ano" class="form-label">Ano <span class="required" aria-hidden="true">*</span></label>
-            <input id="gerar-ano" type="number" name="ano_referencia" class="form-control" value="<%= new Date().getFullYear() %>" min="2020" max="2030" required>
+            <input id="gerar-ano" type="number" name="ano_referencia" class="form-control" value="<%= anoAtualBr %>" min="2020" max="2030" required>
           </div>
         </div>
         <div class="form-row form-row-2">
@@ -492,7 +498,6 @@ function filtrarEmTempoReal() {
           </div>
           <div class="form-group">
             <label for="gerar-vencimento" class="form-label">Vencimento <span class="required" aria-hidden="true">*</span></label>
-            <% const hojeBrStr = typeof hojeISOBR === 'function' ? hojeISOBR() : new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); %>
             <input id="gerar-vencimento" type="date" name="vencimento" class="form-control" required
               value="<%= hojeBrStr.slice(0, 8) %>10">
           </div>

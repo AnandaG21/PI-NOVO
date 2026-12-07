@@ -6,10 +6,25 @@
   <div>
     <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Minhas Turmas</h1>
   </div>
+  <a href="/horarios" class="btn btn-secondary btn-sm"><i class="bi bi-clock-history"></i> Meus Horários</a>
 </div>
 
-<!-- Layout Principal: Turmas à esquerda, Calendário expandido (580px) à direita -->
-<div style="display:grid;grid-template-columns: 1fr 580px;gap:32px;align-items:start">
+<style>
+  .professor-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 520px);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 992px) {
+    .professor-dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<!-- Layout Principal Responsivo: Turmas à esquerda, Calendário à direita -->
+<div class="professor-dashboard-grid">
 
   <!-- Coluna da Esquerda: Turmas -->
   <div style="display:flex;flex-direction:column;gap:16px">

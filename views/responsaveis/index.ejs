@@ -12,7 +12,7 @@
 
 <div class="card"><div class="card-header"><h5><i class="bi bi-people" aria-hidden="true"></i> Vínculos ativos</h5></div><div class="card-body" style="padding:0">
   <% if (!vinculos.length) { %><div class="empty-state"><p>Nenhum vínculo cadastrado.</p></div><% } else { %>
-  <table class="table"><thead><tr><th scope="col">Responsável</th><th scope="col">Aluno</th><th scope="col">Ação</th></tr></thead><tbody><% vinculos.forEach(v => { %><tr><td><strong><%= v.responsavel_nome %></strong><div class="text-muted fs-sm"><%= v.responsavel_email %></div></td><td><strong><%= v.aluno_nome %></strong><div class="text-muted fs-sm">RA <%= v.aluno_ra %></div></td><td><form action="/responsaveis/vinculos/<%= v.responsavel_id %>/<%= v.aluno_id %>/excluir" method="POST"><button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Remover este vínculo?')"><i class="bi bi-x-lg" aria-hidden="true"></i> Remover</button></form></td></tr><% }) %></tbody></table><% } %>
+  <table class="table"><thead><tr><th scope="col">Responsável</th><th scope="col">Aluno</th><th scope="col">Ação</th></tr></thead><tbody><% vinculos.forEach(v => { %><tr><td><strong><%= v.responsavel_nome %></strong><div class="text-muted fs-sm"><%= v.responsavel_email %></div></td><td><strong><%= v.aluno_nome %></strong><div class="text-muted fs-sm">RA <%= v.aluno_ra %></div></td><td><form action="/responsaveis/vinculos/<%= v.responsavel_id %>/<%= v.aluno_id %>/excluir" method="POST"><button type="submit" class="btn btn-danger btn-sm" data-confirm="Remover este vínculo?"><i class="bi bi-x-lg" aria-hidden="true"></i> Remover</button></form></td></tr><% }) %></tbody></table><% } %>
 </div></div>
 
 <%- include('../partials/footer') %>

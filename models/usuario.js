@@ -49,11 +49,16 @@ class Usuario {
   }
 
   static async update(data, options) {
+    const allowed = ['nome', 'email', 'senha', 'perfil', 'ativo', 'trocar_senha', 'reset_token', 'reset_token_expira'];
     const fields = [];
     const params = [];
-    for (const [k, v] of Object.entries(data)) {
-      if (v !== undefined) { params.push(v); fields.push(`${k} = $${params.length}`); }
+    for (const k of allowed) {
+      if (data[k] !== undefined) {
+        params.push(data[k]);
+        fields.push(`${k} = $${params.length}`);
+      }
     }
+    if (!fields.length) return [0];
     params.push(options.where.id);
     const sql = `UPDATE usuarios SET ${fields.join(', ')}, updated_at = NOW() WHERE id = $${params.length}`;
     const [, meta] = await db.query(sql, params);

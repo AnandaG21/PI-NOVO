@@ -170,7 +170,7 @@ function copiarCodigoPix() {
 let pixChecando = false;
 let pixConfirmado = false;
 const pixInicio = Date.now();
-const pixVoltarUrl = <%- JSON.stringify(voltarUrl) %>;
+const pixVoltarUrl = <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>;
 
 function mostrarFeedbackPix(tipo, texto) {
   const el = document.getElementById('mp-pix-feedback');

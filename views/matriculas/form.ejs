@@ -162,7 +162,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Data de Matrícula</label>
-          <input type="date" name="data_matricula" class="form-control" value="<%= new Date().toISOString().slice(0,10) %>">
+          <input type="date" name="data_matricula" class="form-control" value="<%= hojeISOBR() %>">
         </div>
       </div>
       <hr class="divider">
@@ -236,29 +236,6 @@
       document.getElementById('numero').focus();
     } catch (erro) {
       cepStatus.textContent = 'Não foi possível encontrar esse CEP. Preencha o endereço manualmente.';
-    }
-  });
-
-  document.getElementById('curso_id').addEventListener('change', async function () {
-    const turmaSelect = document.getElementById('turma_id');
-    const cursoSelecionado = this.options[this.selectedIndex];
-    document.getElementById('valor_mensalidade').value = cursoSelecionado?.dataset.valor || '';
-
-    if (!this.value) {
-      turmaSelect.innerHTML = '<option value="">Selecione um curso primeiro</option>';
-      return;
-    }
-
-    turmaSelect.innerHTML = '<option value="">Carregando turmas...</option>';
-    try {
-      const response = await fetch('/matriculas/turmas/' + this.value);
-      const turmas = await response.json();
-      const disponiveis = turmas.filter(turma => turma.vagas > 0);
-      turmaSelect.innerHTML = '<option value="">Selecione a turma</option>' +
-        disponiveis.map(turma => `<option value="${turma.id}">${turma.nome} — ${turma.vagas} vaga(s)</option>`).join('');
-      if (!disponiveis.length) turmaSelect.innerHTML = '<option value="">Nenhuma turma com vaga</option>';
-    } catch (error) {
-      turmaSelect.innerHTML = '<option value="">Não foi possível carregar as turmas</option>';
     }
   });
 </script>

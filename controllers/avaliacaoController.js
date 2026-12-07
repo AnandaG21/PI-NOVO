@@ -338,28 +338,37 @@ const avaliacaoController = {
     }
   },
 
-  // API - alunos de uma turma
+  // API - alunos de uma turma (retorna apenas dados mínimos necessários — LGPD)
   alunosPorTurma: async (req, res) => {
     try {
+      const turmaId = parseInt(req.params.turmaId, 10);
+      if (!Number.isInteger(turmaId) || turmaId <= 0) {
+        return res.status(400).json({ error: 'Turma inválida.' });
+      }
       if (req.session.usuario.perfil === 'professor' &&
-          !await professorResponsavelPelaTurma(req.params.turmaId, req.session.professor_id)) {
+          !await professorResponsavelPelaTurma(turmaId, req.session.professor_id)) {
         return res.status(403).json({ error: 'Acesso negado.' });
       }
-      const alunos = await Turma.getAlunos(req.params.turmaId);
-      res.json(alunos);
+      const alunos = await Turma.getAlunos(turmaId);
+      res.json(alunos.map(a => ({
+        id: a.id,
+        ra: a.ra,
+        nome: a.nome,
+        nome_exibicao: a.nome_exibicao || a.nome
+      })));
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      console.error(err);
+      res.status(500).json({ error: 'Erro ao listar alunos da turma.' });
     }
   },
 
   // Página de histórico de avaliações de um aluno em uma turma
   historicoAlunoPagina: async (req, res) => {
     try {
-      const { alunoId, turmaId } = req.params;
-
-      const aluno = await Aluno.findByPk(alunoId);
-      if (!aluno) {
-        req.session.error = 'Aluno não encontrado.';
+      const alunoId = parseInt(req.params.alunoId, 10);
+      const turmaId = parseInt(req.params.turmaId, 10);
+      if (!Number.isInteger(alunoId) || !Number.isInteger(turmaId)) {
+        req.session.error = 'Parâmetros inválidos.';
         return res.redirect('/desempenho');
       }
 
@@ -381,6 +390,19 @@ const avaliacaoController = {
          ORDER BY data_avaliacao DESC, id DESC`,
         [alunoId, turmaId]
       );
+
+      // Impede enumeração de alunos não matriculados na turma pelo professor
+      if (req.session.usuario.perfil === 'professor' && rows.length === 0 &&
+          !await alunoMatriculadoNaTurma(alunoId, turmaId)) {
+        req.session.error = 'Acesso negado.';
+        return res.redirect('/desempenho?turma_id=' + turmaId);
+      }
+
+      const aluno = await Aluno.findByPk(alunoId);
+      if (!aluno) {
+        req.session.error = 'Aluno não encontrado.';
+        return res.redirect('/desempenho');
+      }
 
       const avaliacoes = rows.map((av) => ({
         ...av,
@@ -406,7 +428,11 @@ const avaliacaoController = {
   // API - todas as avaliações de um aluno em uma turma (para o histórico no modal)
   historicoAluno: async (req, res) => {
     try {
-      const { alunoId, turmaId } = req.params;
+      const alunoId = parseInt(req.params.alunoId, 10);
+      const turmaId = parseInt(req.params.turmaId, 10);
+      if (!Number.isInteger(alunoId) || !Number.isInteger(turmaId)) {
+        return res.status(400).json({ error: 'Parâmetros inválidos.' });
+      }
       if (req.session.usuario.perfil === 'professor' &&
           !await professorResponsavelPelaTurma(turmaId, req.session.professor_id)) {
         return res.status(403).json({ error: 'Acesso negado.' });
@@ -419,6 +445,10 @@ const avaliacaoController = {
          ORDER BY av.data_avaliacao DESC, av.id DESC`,
         [alunoId, turmaId]
       );
+      if (req.session.usuario.perfil === 'professor' && rows.length === 0 &&
+          !await alunoMatriculadoNaTurma(alunoId, turmaId)) {
+        return res.status(403).json({ error: 'Acesso negado.' });
+      }
       res.json(rows.map((av) => ({
         id: av.id,
         data_iso: extrairDataISO(av.data_avaliacao),
@@ -426,7 +456,8 @@ const avaliacaoController = {
         resumo: gerarResumoAvaliacao(av)
       })));
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      console.error(err);
+      res.status(500).json({ error: 'Erro ao carregar histórico.' });
     }
   }
 };

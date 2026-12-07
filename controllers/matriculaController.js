@@ -4,8 +4,24 @@ const Turma = require('../models/turma');
 const Curso = require('../models/curso');
 const Mensalidade = require('../models/mensalidade');
 const Usuario = require('../models/usuario');
+const uploadAlunoFoto = require('../middleware/uploadAlunoFoto');
 const bcrypt = require('bcryptjs');
 const db = require('../utils/db');
+
+async function listarTurmasAtivasComVagas() {
+  const [rows] = await db.query(`
+    SELECT t.*, c.nome as curso_nome, c.valor as curso_valor, p.nome as professor_nome,
+           GREATEST(0, t.capacidade_maxima - COUNT(m.id) FILTER (WHERE m.status = 'ativa'))::int as vagas
+    FROM turmas t
+    LEFT JOIN cursos c ON t.curso_id = c.id
+    LEFT JOIN professores p ON t.professor_id = p.id
+    LEFT JOIN matriculas m ON m.turma_id = t.id
+    WHERE t.status = 'ativa'
+    GROUP BY t.id, c.nome, c.valor, p.nome
+    ORDER BY t.nome
+  `);
+  return rows;
+}
 
 const matriculaController = {
 
@@ -35,17 +51,22 @@ const matriculaController = {
   },
 
   novo: async (req, res) => {
-    const cursos = await Curso.findAll({ where: { status: 'ativo' } });
-    const turmas = await Turma.findAll({ where: { status: 'ativa' } });
-    // Adiciona vagas disponíveis
-    for (const t of turmas) {
-      const matriculados = await Turma.contarAlunos(t.id);
-      t.vagas = t.capacidade_maxima - matriculados;
+    try {
+      const cursos = await Curso.findAll({ where: { status: 'ativo' } });
+      const turmas = await listarTurmasAtivasComVagas();
+      res.render('matriculas/form', { title: 'Nova Matrícula', cursos, turmas });
+    } catch (err) {
+      console.error(err);
+      req.session.error = 'Erro ao carregar formulário de matrícula.';
+      res.redirect('/matriculas');
     }
-    res.render('matriculas/form', { title: 'Nova Matrícula', cursos, turmas });
   },
 
   criar: async (req, res) => {
+    let alunoCriado = null;
+    let usuarioCriado = null;
+    let responsavelCriado = null;
+    let responsavel2Criado = null;
     try {
       const { turma_id, valor_mensalidade, dia_vencimento, data_matricula,
               gerar_mensalidades, qtd_parcelas, nome, cpf, rg, data_nascimento,
@@ -151,13 +172,14 @@ const matriculaController = {
         responsavel_2, parentesco_responsavel_2, cpf_responsavel_2, rg_responsavel_2,
         telefone_responsavel_2, email_responsavel_2, contato_recado_responsavel_2,
         escola_atual, escolaridade, serie_escolar, turno_escolar, situacao_escolar,
-        foto_url: req.file ? `/uploads/alunos/${req.file.filename}` : null,
+        foto_url: req.file ? uploadAlunoFoto.arquivoParaDataUrl(req.file) : null,
         autoriza_acompanhamento_medico: autorizacao_medica === 'sim',
         autoriza_saida_desacompanhada: autorizacao_saida === 'sim',
         autoriza_uso_imagem_voz: autorizacao_imagem_voz === 'sim',
         autoriza_whatsapp_email: autorizacao_whatsapp_email === 'sim',
         observacoes, status: status || 'ativo'
       });
+      alunoCriado = aluno;
 
       // O acesso do aluno é criado junto com a matrícula.
       const senhaHash = await bcrypt.hash(senhaInicial, 10);
@@ -165,6 +187,7 @@ const matriculaController = {
         nome: nome.trim(), email: emailNormalizado, senha: senhaHash,
         perfil: 'aluno', trocar_senha: true
       });
+      usuarioCriado = usuario;
       await Aluno.update({ usuario_id: usuario.id }, { where: { id: aluno.id } });
 
       // Um responsável já cadastrado pode ser vinculado a mais de um aluno.
@@ -175,6 +198,7 @@ const matriculaController = {
           nome: responsavel.trim(), email: emailResponsavel, senha: senhaHashResponsavel,
           perfil: 'responsavel', trocar_senha: true
         });
+        responsavelCriado = contaResponsavel;
       }
       if (contaResponsavel) {
         await db.query(
@@ -190,6 +214,7 @@ const matriculaController = {
           nome: responsavel2.nome.trim(), email: responsavel2.email,
           senha: await bcrypt.hash(responsavel2.cpf, 10), perfil: 'responsavel', trocar_senha: true
         });
+        responsavel2Criado = contaResponsavel2;
       }
       if (contaResponsavel2) {
         await db.query(
@@ -236,7 +261,12 @@ const matriculaController = {
       res.redirect('/matriculas/' + matricula.id);
     } catch (err) {
       console.error(err);
-      req.session.error = 'Erro ao realizar matrícula: ' + err.message;
+      // Limpa registros recém-criados para não deixar aluno/usuário órfão em caso de falha parcial
+      try { if (alunoCriado?.id) await db.query('DELETE FROM alunos WHERE id = $1', [alunoCriado.id]); } catch (_) {}
+      try { if (usuarioCriado?.id) await db.query('DELETE FROM usuarios WHERE id = $1', [usuarioCriado.id]); } catch (_) {}
+      try { if (responsavelCriado?.id) await db.query('DELETE FROM usuarios WHERE id = $1', [responsavelCriado.id]); } catch (_) {}
+      try { if (responsavel2Criado?.id) await db.query('DELETE FROM usuarios WHERE id = $1', [responsavel2Criado.id]); } catch (_) {}
+      req.session.error = 'Erro ao realizar matrícula. Verifique os dados informados e tente novamente.';
       res.redirect('/matriculas/nova');
     }
   },
@@ -330,7 +360,7 @@ const matriculaController = {
       return res.json({ encontrado: true, aluno, matriculas });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ erro: err.message });
+      res.status(500).json({ erro: 'Erro ao buscar aluno por CPF.' });
     }
   },
 
@@ -338,13 +368,9 @@ const matriculaController = {
   novaParaAlunoExistente: async (req, res) => {
     try {
       const cursos = await Curso.findAll({ where: { status: 'ativo' } });
-      const turmas = await Turma.findAll({ where: { status: 'ativa' } });
-      for (const t of turmas) {
-        const matriculados = await Turma.contarAlunos(t.id);
-        t.vagas = t.capacidade_maxima - matriculados;
-      }
-      // Se já vier CPF na query, pré-preenche
-      const cpf = req.query.cpf || '';
+      const turmas = await listarTurmasAtivasComVagas();
+      // Sanitiza CPF para apenas dígitos (previne XSS na pré-carga da tela)
+      const cpf = String(req.query.cpf || '').replace(/\D/g, '').slice(0, 11);
       res.render('matriculas/adicionar-curso', { title: 'Adicionar Curso ao Aluno', cursos, turmas, cpf });
     } catch (err) {
       req.session.error = 'Erro ao carregar formulário.';

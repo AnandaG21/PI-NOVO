@@ -27,6 +27,34 @@ pool.on('error', (err) => {
 
 let schemaFinanceiroPromise = null;
 let schemaAvaliacaoPromise = null;
+let schemaAlunoFotoPromise = null;
+
+async function ensureAlunoFotoSchema() {
+  if (!schemaAlunoFotoPromise) {
+    schemaAlunoFotoPromise = (async () => {
+      try {
+        await pool.query(`
+          DO $$
+          BEGIN
+            IF EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public'
+                AND table_name = 'alunos'
+                AND column_name = 'foto_url'
+                AND data_type <> 'text'
+            ) THEN
+              ALTER TABLE alunos ALTER COLUMN foto_url TYPE TEXT;
+            END IF;
+          END $$;
+        `);
+      } catch (colErr) {
+        schemaAlunoFotoPromise = null;
+        console.warn('⚠️ Aviso ao garantir coluna foto_url:', colErr.message);
+      }
+    })();
+  }
+  return schemaAlunoFotoPromise;
+}
 
 async function ensureAvaliacaoSchema() {
   if (!schemaAvaliacaoPromise) {
@@ -106,8 +134,9 @@ const db = {
       return [result.rows, { rowCount: result.rowCount }];
     } catch (error) {
       console.error('Erro na query SQL:', error.message);
-      console.error('SQL:', sql);
-      console.error('Params:', params);
+      if (process.env.NODE_ENV !== 'production') {
+        console.error('SQL:', sql);
+      }
       throw error;
     }
   },
@@ -115,6 +144,7 @@ const db = {
   pool,
   ensureFinanceiroSchema,
   ensureAvaliacaoSchema,
+  ensureAlunoFotoSchema,
 
   // Testa a conexão com o banco e garante colunas necessárias
   testConnection: async () => {
@@ -127,6 +157,9 @@ const db = {
 
       // Garante tamanho suficiente em avaliacoes.conceito (ex: 'Em evolução', 'Insuficiente')
       await ensureAvaliacaoSchema();
+
+      // Garante alunos.foto_url como TEXT para compatibilidade com Data URL em ambiente serverless
+      await ensureAlunoFotoSchema();
 
       // Garante colunas de reset de senha na tabela usuarios
       try {

@@ -52,7 +52,7 @@
       <tbody>
         <% matriculas.forEach(m => { %>
         <tr>
-          <td style="text-align:center;border-right:1px solid var(--border)"><a href="/alunos/<%= m.aluno_id %>" style="font-weight:600;font-size:12px"><%= m.numero %></a></td>
+          <td style="text-align:center;border-right:1px solid var(--border)"><a href="/matriculas/<%= m.id %>" style="font-weight:600;font-size:12px"><%= m.numero %></a></td>
           <td style="text-align:center;border-right:1px solid var(--border)">
             <a href="/alunos/<%= m.aluno_id %>" style="font-weight:600"><%= m.aluno_nome %></a>
             <span class="badge badge-secondary fs-sm"><%= m.aluno_ra %></span>
@@ -67,8 +67,8 @@
             <% }else{ %><span class="badge badge-secondary"><%= m.status %></span><% } %>
           </td>
           <td class="actions" style="text-align:center;justify-content:center">
-            <a href="/alunos/<%= m.aluno_id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver matrícula de <%= m.aluno_nome %> no perfil" title="Ver no Perfil do Aluno"><i class="bi bi-eye" aria-hidden="true"></i></a>
-            <a href="/relatorios/comprovante/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Imprimir comprovante de <%= m.aluno_nome %> (abre em nova aba)" title="Comprovante" target="_blank" rel="noopener"><i class="bi bi-printer" aria-hidden="true"></i></a>
+            <a href="/matriculas/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver detalhes e opções da matrícula <%= m.numero %>" title="Ver Detalhes da Matrícula"><i class="bi bi-eye" aria-hidden="true"></i></a>
+            <a href="/relatorios/comprovante/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Imprimir comprovante de <%= m.aluno_nome %> (abre em nova aba)" title="Comprovante" target="_blank" rel="noopener noreferrer"><i class="bi bi-printer" aria-hidden="true"></i></a>
           </td>
         </tr>
         <% }) %>

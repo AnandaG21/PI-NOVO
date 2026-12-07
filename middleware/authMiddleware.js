@@ -2,11 +2,36 @@
  * Middleware de Autenticação e Autorização
  * Sistema Escola Musical (SEM)
  */
+const db = require('../utils/db');
+
 const authMiddleware = {
 
-  // Verifica se o usuário está autenticado
+  // Verifica se o usuário está autenticado e revalida status/perfil no banco
   verificarAutenticacao: async (req, res, next) => {
     if (req.session && req.session.usuario) {
+      try {
+        const [rows] = await db.query(
+          'SELECT id, nome, email, perfil, ativo, trocar_senha FROM usuarios WHERE id = $1 LIMIT 1',
+          [req.session.usuario.id]
+        );
+        const usuarioAtual = rows[0];
+        if (!usuarioAtual || !usuarioAtual.ativo) {
+          return req.session.destroy(() => {
+            res.clearCookie('connect.sid');
+            return res.redirect('/login');
+          });
+        }
+        // Mantém perfil e flag trocar_senha sincronizados com o banco
+        req.session.usuario.perfil = usuarioAtual.perfil;
+        req.session.usuario.email = usuarioAtual.email;
+        req.session.usuario.trocar_senha = Boolean(usuarioAtual.trocar_senha);
+        if (usuarioAtual.perfil !== 'aluno' && usuarioAtual.nome) {
+          req.session.usuario.nome = usuarioAtual.nome;
+        }
+      } catch (dbErr) {
+        console.error('Erro ao revalidar sessão:', dbErr.message);
+      }
+
       req.user = req.session.usuario;
       if (req.session.usuario.trocar_senha) {
         req.session.warning = 'Defina uma nova senha para continuar usando o sistema.';
@@ -40,17 +65,18 @@ const authMiddleware = {
 
       return next();
     }
-    req.session.urlOriginal = req.originalUrl;
-    req.session.error = 'Faça login para acessar o sistema.';
-    return res.redirect('/');
+    if (req.session) {
+      req.session.urlOriginal = req.originalUrl;
+      req.session.error = 'Faça login para acessar o sistema.';
+    }
+    return res.redirect('/login');
   },
 
   // Verifica permissão por perfil
-  // perfisPermitidos: array de perfis permitidos, ex: ['admin', 'professor']
   verificarPermissao: (perfisPermitidos = []) => {
     return (req, res, next) => {
       if (!req.session || !req.session.usuario) {
-        return res.redirect('/');
+        return res.redirect('/login');
       }
       const perfil = req.session.usuario.perfil;
       if (perfisPermitidos.length === 0 || perfisPermitidos.includes(perfil)) {
@@ -102,21 +128,22 @@ const authMiddleware = {
   // Personaliza variáveis locais para as views (perfil, flash, etc.)
   personalizarInterface: (req, res, next) => {
     const usuario = req.session?.usuario || null;
-    res.locals.usuario   = usuario;
-    res.locals.perfil    = usuario?.perfil || null;
+    res.locals.usuario       = usuario;
+    res.locals.perfil        = usuario?.perfil || null;
     res.locals.isAdmin       = usuario?.perfil === 'admin';
     res.locals.isProfessor   = usuario?.perfil === 'professor';
     res.locals.isAluno       = usuario?.perfil === 'aluno';
+    res.locals.isResponsavel = usuario?.perfil === 'responsavel';
 
     // Flash messages
-    res.locals.success = req.session.success || null;
-    res.locals.error   = req.session.error   || null;
-    res.locals.warning = req.session.warning || null;
-    res.locals.resetLink = req.session.resetLink || null;
-    delete req.session.success;
-    delete req.session.error;
-    delete req.session.warning;
-    delete req.session.resetLink;
+    res.locals.success = req.session?.success || null;
+    res.locals.error   = req.session?.error   || null;
+    res.locals.warning = req.session?.warning || null;
+    if (req.session) {
+      delete req.session.success;
+      delete req.session.error;
+      delete req.session.warning;
+    }
 
     next();
   }

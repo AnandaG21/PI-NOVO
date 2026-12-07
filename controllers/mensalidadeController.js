@@ -30,14 +30,15 @@ function formatarDataISOBR(valor) {
   return base.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 }
 
-/** Resolve a URL base usada em back_urls, notification_url e link de recibo */
+/** Resolve a URL base usada em back_urls, notification_url e link de recibo (prioriza BASE_URL em produção contra Host Header Injection) */
 function resolverBaseUrl(req) {
-  if (!req) {
-    return (process.env.BASE_URL || '').trim().replace(/\/+$/, '');
+  const envUrl = (process.env.BASE_URL || '').trim().replace(/\/+$/, '');
+  if (process.env.NODE_ENV === 'production' && /^https?:\/\//i.test(envUrl)) {
+    return envUrl;
   }
+  if (!req) return envUrl;
   const host = (req.get('host') || 'localhost:3000').trim();
   const hostLocal = host.includes('localhost') || host.includes('127.0.0.1');
-  const envUrl = (process.env.BASE_URL || '').trim().replace(/\/+$/, '');
   if (hostLocal && envUrl && /^https:\/\//i.test(envUrl) && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
     return envUrl;
   }
@@ -171,8 +172,8 @@ async function cancelarTransacoesPendentes(ids = [], excetoId = null) {
   }
 }
 
-/** Envia e-mail de confirmação de pagamento de forma assíncrona (nunca bloqueia ou falha o fluxo) */
-function dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo, baseUrl }) {
+/** Envia e-mail de confirmação aguardando com timeout curto (compatível com Vercel serverless) */
+async function dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo, baseUrl }) {
   try {
     const referencia = `${MESES_CURTOS[(Number(mens.mes_referencia) || 1) - 1] || mens.mes_referencia}/${mens.ano_referencia}`;
     const protocolo = `REC-${mens.ano_referencia || new Date().getFullYear()}-${String(mens.id).padStart(5, '0')}`;
@@ -192,7 +193,7 @@ function dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo, base
     addDest(mens.aluno_email, mens.aluno_nome);
     addDest(mens.aluno_email_responsavel, mens.aluno_responsavel || mens.aluno_nome);
 
-    for (const d of destinatarios) {
+    const envios = destinatarios.map((d) =>
       enviarConfirmacaoPagamento({
         destino: d.email,
         nomeDestinatario: d.nome,
@@ -207,7 +208,13 @@ function dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo, base
         linkRecibo
       }).catch((err) => {
         console.warn(`⚠️ [E-mail] Falha ao enviar confirmação para ${d.email}:`, err.message);
-      });
+      })
+    );
+    if (envios.length) {
+      await Promise.race([
+        Promise.allSettled(envios),
+        new Promise((resolve) => setTimeout(resolve, 3500))
+      ]);
     }
   } catch (err) {
     console.warn('⚠️ [E-mail] Erro ao agendar confirmação:', err.message);
@@ -288,11 +295,14 @@ async function baixarMensalidadePorPagamentoMP(mens, mpPayment, origem = 'Mercad
 
   if (meta.rowCount > 0) {
     await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
-    // Cancela outras ordens pendentes da mesma mensalidade em segundo plano (best-effort)
-    listarGatewayIdsMensalidade(mens.id)
-      .then((outros) => cancelarTransacoesPendentes(outros, paymentIdStr))
-      .catch(() => {});
-    dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo, baseUrl });
+    // Aguarda tarefas pós-baixa com timeout curto para compatibilidade com Vercel Serverless
+    await Promise.race([
+      Promise.allSettled([
+        listarGatewayIdsMensalidade(mens.id).then((outros) => cancelarTransacoesPendentes(outros, paymentIdStr)),
+        dispararEmailConfirmacao(mens, { valorPago, dataPagamento, metodo, baseUrl })
+      ]),
+      new Promise((resolve) => setTimeout(resolve, 4000))
+    ]);
     return { baixada: true, valorPago, metodo, paymentId: paymentIdStr };
   }
   return { baixada: false, motivo: 'ja_paga' };
@@ -338,9 +348,18 @@ const mensalidadeController = {
   listar: async (req, res) => {
     try {
       await Mensalidade.atualizarVencidas();
-      const { status, aluno_id, mes, ano, search, curso_id } = req.query;
+      const statusRaw = String(req.query.status || '').trim().toLowerCase();
+      const status = STATUS_PERMITIDOS.includes(statusRaw) ? statusRaw : '';
+      const alunoIdInt = req.query.aluno_id ? parseInt(req.query.aluno_id, 10) : null;
+      const aluno_id = Number.isInteger(alunoIdInt) && alunoIdInt > 0 ? alunoIdInt : '';
+      const cursoIdInt = req.query.curso_id ? parseInt(req.query.curso_id, 10) : null;
+      const curso_id = Number.isInteger(cursoIdInt) && cursoIdInt > 0 ? cursoIdInt : '';
+      const mesInt = req.query.mes ? parseInt(req.query.mes, 10) : null;
+      const mes = Number.isInteger(mesInt) && mesInt >= 1 && mesInt <= 12 ? mesInt : '';
+      const anoInt = req.query.ano ? parseInt(req.query.ano, 10) : null;
+      const anoFiltro = Number.isInteger(anoInt) && anoInt >= 2020 && anoInt <= 2100 ? anoInt : '';
+      const search = String(req.query.search || '').trim();
       const perfil = req.session.usuario.perfil;
-      const anoFiltro = ano === '' ? '' : (ano || '');
 
       let sql = `
         SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra, a.foto_url as aluno_foto,
@@ -488,6 +507,7 @@ const mensalidadeController = {
       const nomeArquivo = `recibo-mensalidade-${mens.ano_referencia}-${String(mens.mes_referencia).padStart(2, '0')}-${mens.id}.pdf`;
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `${disposition}; filename="${nomeArquivo}"`);
+      res.setHeader('Cache-Control', 'no-store');
       return res.send(pdfBuffer);
     } catch (err) {
       console.error('Erro ao gerar recibo PDF:', err);
@@ -573,9 +593,10 @@ const mensalidadeController = {
           `UPDATE boletos SET status = 'cancelado' WHERE mensalidade_id = $1 AND status <> 'pago'`,
           [req.params.id]
         );
-        listarGatewayIdsMensalidade(atual.id, atual.gateway_ref)
-          .then((ids) => cancelarTransacoesPendentes(ids))
-          .catch(() => {});
+        await Promise.race([
+          listarGatewayIdsMensalidade(atual.id, atual.gateway_ref).then((ids) => cancelarTransacoesPendentes(ids)),
+          new Promise((resolve) => setTimeout(resolve, 3500))
+        ]).catch(() => {});
       } else {
         // pendente ou vencido
         if (atual.status === 'pago') {
@@ -1358,6 +1379,7 @@ const mensalidadeController = {
       const { type, data, action } = req.body || {};
       const topic = req.query.topic || req.query.type;
       const resourceId = data?.id || req.query['data.id'] || req.query.id;
+      const signatureDataId = req.query['data.id'] || req.query.id || data?.id;
       const ehOrdem =
         type === 'order' ||
         topic === 'order' ||
@@ -1370,7 +1392,7 @@ const mensalidadeController = {
       if ((ehOrdem || ehPagamento) && resourceId) {
         const assinaturaValida = mercadoPagoService.validarAssinaturaWebhook({
           headers: req.headers,
-          dataId: resourceId
+          dataId: signatureDataId
         });
         if (!assinaturaValida) {
           console.warn(`⚠️ [Webhook MP] Assinatura inválida recebida para transação #${resourceId}.`);
@@ -1516,17 +1538,19 @@ const mensalidadeController = {
 
       await db.query(`UPDATE boletos SET status = 'pago' WHERE mensalidade_id = $1`, [mens.id]);
 
-      // Cancela eventuais cobranças online pendentes no Mercado Pago para evitar pagamento duplicado
-      listarGatewayIdsMensalidade(mens.id, gatewayAnterior)
-        .then((ids) => cancelarTransacoesPendentes(ids))
-        .catch(() => {});
-
-      dispararEmailConfirmacao(mens, {
-        valorPago: valorPagoFinal,
-        dataPagamento: dataPagFinal,
-        metodo,
-        baseUrl: resolverBaseUrl(req)
-      });
+      // Cancela cobranças online pendentes e envia e-mail de confirmação antes da resposta (serverless-safe)
+      await Promise.race([
+        Promise.allSettled([
+          listarGatewayIdsMensalidade(mens.id, gatewayAnterior).then((ids) => cancelarTransacoesPendentes(ids)),
+          dispararEmailConfirmacao(mens, {
+            valorPago: valorPagoFinal,
+            dataPagamento: dataPagFinal,
+            metodo,
+            baseUrl: resolverBaseUrl(req)
+          })
+        ]),
+        new Promise((resolve) => setTimeout(resolve, 4000))
+      ]);
 
       const icones = { dinheiro: '💵', pix: '📱', cartao_credito: '💳', cartao_debito: '💳', transferencia: '🏦', boleto: '🏧' };
       req.session.success = `${icones[metodo] || '✅'} Pagamento via ${metodoLabel}${detalhesCartao} registrado com sucesso!`;
@@ -1564,9 +1588,20 @@ const mensalidadeController = {
         return res.redirect('/mensalidades');
       }
 
+      const matIdNum = parseInt(matricula_id, 10);
+      const alunoIdNum = parseInt(aluno_id, 10);
+      const [matRows] = await db.query(
+        'SELECT id FROM matriculas WHERE id = $1 AND aluno_id = $2 LIMIT 1',
+        [matIdNum, alunoIdNum]
+      );
+      if (!matRows.length) {
+        req.session.error = 'A matrícula informada não pertence ao aluno selecionado.';
+        return res.redirect('/mensalidades');
+      }
+
       await Mensalidade.create({
-        matricula_id: parseInt(matricula_id, 10),
-        aluno_id: parseInt(aluno_id, 10),
+        matricula_id: matIdNum,
+        aluno_id: alunoIdNum,
         mes_referencia: mesNum,
         ano_referencia: anoNum,
         valor: Number(valorNum.toFixed(2)),
@@ -1576,8 +1611,8 @@ const mensalidadeController = {
       req.session.success = '✅ Mensalidade gerada com sucesso!';
       res.redirect('/mensalidades');
     } catch (err) {
-      if (err.code === '23505') req.session.error = '⚠️ Já existe mensalidade para este aluno neste mês/ano.';
-      else req.session.error = 'Erro ao gerar mensalidade: ' + err.message;
+      if (err.code === '23505') req.session.error = '⚠️ Já existe mensalidade para esta matrícula neste mês/ano.';
+      else req.session.error = 'Não foi possível gerar a mensalidade.';
       res.redirect('/mensalidades');
     }
   }

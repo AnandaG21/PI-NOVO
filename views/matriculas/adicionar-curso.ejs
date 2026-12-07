@@ -117,7 +117,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Data de Matrícula</label>
-                <input type="date" name="data_matricula" class="form-control" value="<%= new Date().toISOString().slice(0,10) %>">
+                <input type="date" name="data_matricula" class="form-control" value="<%= hojeISOBR() %>">
               </div>
             </div>
             <div class="form-check mb-2">
@@ -223,22 +223,37 @@
         if (a.foto_url) { fotoEl.src = a.foto_url; fotoEl.style.display = 'block'; }
         else fotoEl.style.display = 'none';
 
-        // Lista matrículas existentes
+        // Lista matrículas existentes (DOM seguro contra XSS)
         const listaEl = document.getElementById('listaMatriculas');
+        listaEl.textContent = '';
         if (matriculasAluno.length === 0) {
-          listaEl.innerHTML = '<p class="text-muted">Este aluno não possui matrículas ativas.</p>';
+          const pVazio = document.createElement('p');
+          pVazio.className = 'text-muted';
+          pVazio.textContent = 'Este aluno não possui matrículas ativas.';
+          listaEl.appendChild(pVazio);
         } else {
-          listaEl.innerHTML = matriculasAluno.map(m => {
+          matriculasAluno.forEach(m => {
             const hi = m.horario_inicio ? m.horario_inicio.slice(0,5) : '—';
             const hf = m.horario_fim ? m.horario_fim.slice(0,5) : '—';
-            return `<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--border-color);margin-bottom:8px">
-              <i class="bi bi-music-note-beamed" style="color:var(--primary);font-size:18px"></i>
-              <div>
-                <div style="font-weight:700">${m.curso_nome}</div>
-                <div style="font-size:12px;color:#64748b">${m.turma_nome} &nbsp;·&nbsp; ${m.dia_semana || '—'} ${hi}–${hf} &nbsp;·&nbsp; Matrícula: ${m.numero}</div>
-              </div>
-            </div>`;
-          }).join('');
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px';
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-music-note-beamed';
+            icon.style.cssText = 'color:var(--primary);font-size:18px';
+            icon.setAttribute('aria-hidden', 'true');
+            const info = document.createElement('div');
+            const titulo = document.createElement('div');
+            titulo.style.fontWeight = '700';
+            titulo.textContent = m.curso_nome || '';
+            const sub = document.createElement('div');
+            sub.style.cssText = 'font-size:12px;color:#64748b';
+            sub.textContent = `${m.turma_nome || ''} · ${m.dia_semana || '—'} ${hi}–${hf} · Matrícula: ${m.numero || ''}`;
+            info.appendChild(titulo);
+            info.appendChild(sub);
+            row.appendChild(icon);
+            row.appendChild(info);
+            listaEl.appendChild(row);
+          });
         }
 
         // Mostra resumo de horários
@@ -275,14 +290,23 @@
       const response = await fetch('/matriculas/turmas/' + this.value);
       const turmas = await response.json();
       const disponiveis = turmas.filter(t => t.vagas > 0);
-      turmaSelect.innerHTML = '<option value="">Selecione a turma</option>' +
-        disponiveis.map(t => {
-          const hi = t.horario_inicio ? t.horario_inicio.slice(0,5) : '';
-          const hf = t.horario_fim ? t.horario_fim.slice(0,5) : '';
-          const hor = t.dia_semana && hi ? ` — ${t.dia_semana} ${hi}–${hf}` : '';
-          return `<option value="${t.id}" data-dia="${t.dia_semana||''}" data-inicio="${t.horario_inicio||''}" data-fim="${t.horario_fim||''}">${t.nome}${hor} — ${t.vagas} vaga(s)</option>`;
-        }).join('');
-      if (!disponiveis.length) turmaSelect.innerHTML = '<option value="">Nenhuma turma com vaga</option>';
+      turmaSelect.textContent = '';
+      const optPadrao = document.createElement('option');
+      optPadrao.value = '';
+      optPadrao.textContent = disponiveis.length ? 'Selecione a turma' : 'Nenhuma turma com vaga';
+      turmaSelect.appendChild(optPadrao);
+      disponiveis.forEach(t => {
+        const hi = t.horario_inicio ? t.horario_inicio.slice(0,5) : '';
+        const hf = t.horario_fim ? t.horario_fim.slice(0,5) : '';
+        const hor = t.dia_semana && hi ? ` — ${t.dia_semana} ${hi}–${hf}` : '';
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.dataset.dia = t.dia_semana || '';
+        opt.dataset.inicio = t.horario_inicio || '';
+        opt.dataset.fim = t.horario_fim || '';
+        opt.textContent = `${t.nome}${hor} — ${t.vagas} vaga(s)`;
+        turmaSelect.appendChild(opt);
+      });
     } catch (error) {
       turmaSelect.innerHTML = '<option value="">Não foi possível carregar as turmas</option>';
     }
@@ -335,13 +359,15 @@
       resumo.style.display = 'none';
       return;
     }
-    lista.innerHTML = matriculasAluno.map(m => {
+    lista.textContent = '';
+    matriculasAluno.forEach(m => {
       const hi = m.horario_inicio ? m.horario_inicio.slice(0,5) : '—';
       const hf = m.horario_fim ? m.horario_fim.slice(0,5) : '—';
-      return `<span style="display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:6px;padding:3px 10px;margin:2px;font-size:12px">
-        ${m.dia_semana||'—'} ${hi}–${hf} · ${m.curso_nome}
-      </span>`;
-    }).join('');
+      const badge = document.createElement('span');
+      badge.style.cssText = 'display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:6px;padding:3px 10px;margin:2px;font-size:12px';
+      badge.textContent = `${m.dia_semana || '—'} ${hi}–${hf} · ${m.curso_nome || ''}`;
+      lista.appendChild(badge);
+    });
     resumo.style.display = 'block';
   }
 

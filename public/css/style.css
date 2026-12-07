@@ -265,7 +265,7 @@ a:hover { color: var(--primary-dark); }
 /* ============================================================
    TABLES
    ============================================================ */
-.table-responsive { border-radius: var(--border-radius); overflow: hidden; }
+.table-responsive { border-radius: var(--border-radius); overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table {
   width: 100%; border-collapse: collapse; font-size: 13px;
 }
@@ -726,8 +726,13 @@ body {
   .dashboard-modules { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
-  .content { padding: 18px 16px 28px; }
-  .topbar { height: 62px; padding: 0 16px; }
+  .content { padding: 18px 14px 28px; }
+  .topbar { height: 62px; padding: 0 12px; gap: 8px; }
+  .topbar-logo { width: auto; max-width: 135px; }
+  .topbar-right { gap: 6px; }
+  .topbar-btn, .topbar-user-btn { padding: 6px 10px; font-size: 12px; }
+  .card-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table { min-width: 640px; }
   .welcome-banner { min-height: 190px; padding: 26px 23px; }
   .welcome-art { display: none; }
   .welcome-banner p { font-size: 13px; }

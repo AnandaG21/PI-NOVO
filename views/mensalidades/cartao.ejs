@@ -99,16 +99,16 @@
   }
 
   try {
-    const mp = new MercadoPago(<%- JSON.stringify(publicKey) %>, { locale: 'pt-BR' });
+    const mp = new MercadoPago(<%- JSON.stringify(publicKey).replace(/</g, '\\u003c') %>, { locale: 'pt-BR' });
     const bricksBuilder = mp.bricks();
 
     const initialization = {
       amount: <%- JSON.stringify(valorFinal) %>,
       payer: {
-        email: <%- JSON.stringify(payerEmail || '') %>
+        email: <%- JSON.stringify(payerEmail || '').replace(/</g, '\\u003c') %>
       }
     };
-    const cpfInicial = <%- JSON.stringify(payerCpf || '') %>;
+    const cpfInicial = <%- JSON.stringify(payerCpf || '').replace(/</g, '\\u003c') %>;
     if (cpfInicial) {
       initialization.payer.identification = { type: 'CPF', number: cpfInicial };
     }
@@ -140,11 +140,13 @@
               payer: cardFormData.payer
             };
 
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
             const res = await fetch('/mensalidades/<%= mens.id %>/cartao', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                'X-CSRF-Token': csrfMeta ? csrfMeta.getAttribute('content') : ''
               },
               body: JSON.stringify(payload)
             });
@@ -158,12 +160,12 @@
             const data = await res.json();
             if (data.ok && data.status === 'approved') {
               mostrarFeedback('sucesso', '✅ ' + (data.mensagem || 'Pagamento aprovado! Redirecionando...'));
-              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl) %>; }, 1200);
+              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>; }, 1200);
               return;
             }
             if (data.ok && data.status === 'pending') {
               mostrarFeedback('aviso', '⏳ ' + (data.mensagem || 'Pagamento em análise. Redirecionando...'));
-              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl) %>; }, 1800);
+              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>; }, 1800);
               return;
             }
 

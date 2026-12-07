@@ -5,6 +5,7 @@ const methodOverride = require('method-override');
 const path = require('path');
 const db = require('./utils/db');
 const authMiddleware = require('./middleware/authMiddleware');
+const { securityHeaders, csrfProtection, criarRateLimiter } = require('./middleware/securityMiddleware');
 const PgSession = require('connect-pg-simple')(session);
 
 // Importações de rotas
@@ -27,7 +28,9 @@ const responsavelRoutes = require('./routes/responsavelRoutes');
 const siteRoutes = require('./routes/siteRoutes');
 
 const app = express();
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
+app.use(securityHeaders);
 const sessionSecret = process.env.SESSION_SECRET;
 
 if (!sessionSecret) {
@@ -45,7 +48,8 @@ app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Webhook oficial Mercado Pago (antes da sessão e de SiteConfig para evitar queries extras)
-app.post('/webhook/mercadopago', require('./controllers/mensalidadeController').webhookMp);
+const webhookRateLimit = criarRateLimiter({ windowMs: 60 * 1000, max: 120, mensagem: 'Muitas notificações.', responderJson: true });
+app.post('/webhook/mercadopago', webhookRateLimit, require('./controllers/mensalidadeController').webhookMp);
 
 // Sessão
 app.use(session({
@@ -60,6 +64,9 @@ app.use(session({
     maxAge: 24 * 60 * 60 * 1000 // 24h
   }
 }));
+
+// Proteção CSRF (Fetch Metadata + Same-Origin + Token sincronizado)
+app.use(csrfProtection);
 
 // Middleware de interface (flash + user locals)
 app.use(authMiddleware.personalizarInterface);
@@ -83,6 +90,22 @@ app.use((req, res, next) => {
     return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   };
   res.locals.hojeISOBR = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  res.locals.formatarDataISO = (data) => {
+    if (!data) return '';
+    if (typeof data === 'string') {
+      const m = data.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    }
+    const d = data instanceof Date ? data : new Date(data);
+    if (Number.isNaN(d.getTime())) return '';
+    if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0) {
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+    }
+    return d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  };
   res.locals.formatarMoeda = (valor) => {
     if (valor === null || valor === undefined) return 'R$ 0,00';
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
@@ -165,7 +188,6 @@ async function start() {
   const conectado = await db.testConnection();
   if (!conectado) {
     console.error('❌ Falha na conexão com o banco de dados. Verifique o .env e tente novamente.');
-    console.error('   Execute: node scripts/seed.js');
     if (require.main === module) process.exit(1);
   }
 

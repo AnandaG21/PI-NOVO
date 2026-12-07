@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -272,7 +273,7 @@
         </div>
       <% } %>
 
-      <form action="/esqueci-senha" method="POST">
+      <form id="form-esqueci-senha" action="/esqueci-senha" method="POST">
         <div class="field">
           <label for="email" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Seu e-mail cadastrado</label>
           <div class="input-wrap">
@@ -281,7 +282,7 @@
           </div>
         </div>
 
-        <button type="submit" class="btn-submit">
+        <button id="btn-enviar-codigo" type="submit" class="btn-submit">
           <i class="bi bi-send"></i>
           <span>Enviar Código de Recuperação</span>
         </button>
@@ -294,5 +295,20 @@
       <a href="/login" class="link-login">Lembrou a senha? <span>Fazer login</span></a>
     </section>
   </main>
+  <script>
+    const formEsqueci = document.getElementById('form-esqueci-senha');
+    if (formEsqueci) {
+      formEsqueci.addEventListener('submit', function() {
+        const btn = document.getElementById('btn-enviar-codigo');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.style.opacity = '0.75';
+          btn.style.cursor = 'wait';
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Enviando código...';
+        }
+      });
+    }
+  </script>
 </body>
 </html>

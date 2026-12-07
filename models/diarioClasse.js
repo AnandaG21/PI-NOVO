@@ -53,11 +53,12 @@ class DiarioClasse {
   }
 
   static async update(data, options) {
-    const allowed = ['conteudo','atividades','observacoes','horario_inicio','horario_fim'];
+    const allowed = ['data_aula','conteudo','atividades','observacoes','horario_inicio','horario_fim'];
     const fields = []; const params = [];
     for (const k of allowed) {
       if (data[k] !== undefined) {
-        const val = (k === 'horario_inicio' || k === 'horario_fim') ? (data[k] || null) : data[k];
+        const val = (k === 'horario_inicio' || k === 'horario_fim' || k === 'data_aula') ? (data[k] || null) : data[k];
+        if (k === 'data_aula' && !val) continue;
         params.push(val);
         fields.push(`${k} = $${params.length}`);
       }

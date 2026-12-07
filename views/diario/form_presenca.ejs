@@ -6,7 +6,7 @@
   <div>
     <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0"><i class="bi bi-journal-check" style="color:var(--primary)"></i> Registrar Presença</h1>
   </div>
-  <a href="/diario" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  <a href="<%= isProfessor ? '/dashboard' : '/diario' %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
 </div>
 
 <form action="/diario<%= diario ? '/' + diario.id + '?_method=PUT' : '' %>" method="POST">
@@ -41,7 +41,7 @@
 
   <div style="display:flex;gap:12px;margin-top:16px">
     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar Registro</button>
-    <a href="/diario" class="btn btn-secondary">Cancelar</a>
+    <a href="<%= isProfessor ? '/dashboard' : '/diario' %>" class="btn btn-secondary">Cancelar</a>
   </div>
 </form>
 

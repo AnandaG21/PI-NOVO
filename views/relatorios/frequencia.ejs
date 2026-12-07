@@ -4,16 +4,16 @@
 <div class="page-header no-print">
   <h1><i class="bi bi-calendar-check" style="color:var(--primary)"></i> Relatório de Frequência</h1>
   <div style="display:flex;gap:10px">
-    <% if (dados.length>0) { %><button class="btn btn-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button><% } %>
+    <% if (dados.length>0) { %><button type="button" class="btn btn-secondary" onclick="baixarPDF(this, '#main-content', 'relatorio-frequencia.pdf')"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Baixar PDF</button><button type="button" class="btn btn-secondary" onclick="imprimirPDF(this, '#main-content')"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button><% } %>
     <a href="/relatorios" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
   </div>
 </div>
 <div class="card mb-3 no-print"><div class="card-body" style="padding:14px 20px">
   <form method="GET" action="/relatorios/frequencia" class="filter-bar">
-    <select name="turma_id" class="form-select" style="width:auto"><option value="">Selecione a turma</option><% turmas.forEach(t=>{ %><option value="<%= t.id %>" <%= filtros.turma_id==t.id?'selected':'' %>><%= t.nome %></option><% }) %></select>
-    <input type="date" name="data_inicio" class="form-control" style="width:auto" value="<%= filtros.data_inicio %>" title="Data início">
-    <input type="date" name="data_fim" class="form-control" style="width:auto" value="<%= filtros.data_fim %>" title="Data fim">
-    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Gerar</button>
+    <select name="turma_id" class="form-select" aria-label="Selecionar turma" style="width:auto"><option value="">Selecione a turma</option><% turmas.forEach(t=>{ %><option value="<%= t.id %>" <%= filtros.turma_id==t.id?'selected':'' %>><%= t.nome %></option><% }) %></select>
+    <input type="date" name="data_inicio" class="form-control" style="width:auto" value="<%= filtros.data_inicio %>" aria-label="Data de início" title="Data início">
+    <input type="date" name="data_fim" class="form-control" style="width:auto" value="<%= filtros.data_fim %>" aria-label="Data de fim" title="Data fim">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Gerar</button>
   </form>
 </div></div>
 <% if (dados.length > 0) { %>
@@ -23,13 +23,13 @@
     <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
       <thead>
         <tr style="background:#e6f4ea !important">
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">RA</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aulas</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Presenças</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Faltas</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">%</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Situação</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">RA</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aulas</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Presenças</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Faltas</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">%</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Situação</th>
         </tr>
       </thead>
       <tbody>
@@ -42,7 +42,7 @@
           <td style="text-align:center;border-right:1px solid var(--border);color:var(--danger);font-weight:600"><%= d.faltas %></td>
           <td style="text-align:center;border-right:1px solid var(--border)">
             <div style="display:flex;align-items:center;justify-content:center;gap:8px">
-              <div style="background:#e2e8f0;border-radius:4px;height:8px;width:80px;overflow:hidden">
+              <div role="progressbar" aria-label="Frequência de <%= d.aluno_nome %>" aria-valuenow="<%= parseFloat(d.percentual) %>" aria-valuemin="0" aria-valuemax="100" style="background:#e2e8f0;border-radius:4px;height:8px;width:80px;overflow:hidden">
                 <div class="freq-bar-fill" data-width="<%= d.percentual %>" data-ok="<%= parseFloat(d.percentual)>=75 ? '1' : '0' %>" style="height:100%"></div>
               </div>
               <strong><%= d.percentual %>%</strong>

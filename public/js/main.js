@@ -4,11 +4,19 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-  // Auto-fechar alertas após 5 segundos
+  // Auto-fechar alertas após 5 segundos (pausa ao passar o mouse ou focar)
   document.querySelectorAll('.alert').forEach(alert => {
-    setTimeout(() => fadeOut(alert), 5000);
+    let timer = setTimeout(() => fadeOut(alert), 5000);
+    alert.addEventListener('mouseenter', () => clearTimeout(timer));
+    alert.addEventListener('focusin', () => clearTimeout(timer));
+    alert.addEventListener('mouseleave', () => {
+      timer = setTimeout(() => fadeOut(alert), 3000);
+    });
     const btn = alert.querySelector('.alert-close');
-    if (btn) btn.addEventListener('click', () => fadeOut(alert));
+    if (btn) btn.addEventListener('click', () => {
+      clearTimeout(timer);
+      fadeOut(alert);
+    });
   });
 
   // Confirmação de exclusão/cancelamento
@@ -33,6 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const href = link.getAttribute('href');
     if (href && href !== '/' && current.startsWith(href)) {
       link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
     }
   });
 
@@ -114,14 +123,15 @@ document.addEventListener('DOMContentLoaded', function () {
       try {
         const resp = await fetch(`/desempenho/alunos/${turmaId}`);
         const alunos = await resp.json();
-        let html = '<div class="card mt-3"><div class="card-header" style="background:#e6f4ea;color:#000000"><h5 style="margin:0;font-weight:600;color:#000000">Alunos da Turma</h5></div><div class="card-body" style="padding:0"><table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse"><thead><tr style="background:#fef3c7"><th style="color:#000000;text-align:center;width:30%;border-right:1px solid var(--border)">RA</th><th style="color:#000000;text-align:center;width:45%;border-right:1px solid var(--border)">NOME</th><th style="color:#000000;text-align:center;width:25%">PRESENTE (MARCADO)</th></tr></thead><tbody>';
+        let html = '<div class="card mt-3"><div class="card-header" style="background:#e6f4ea;color:#000000"><h5 style="margin:0;font-weight:600;color:#000000">Alunos da Turma</h5></div><div class="card-body" style="padding:0"><table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse"><thead><tr style="background:#fef3c7"><th scope="col" style="color:#000000;text-align:center;width:30%;border-right:1px solid var(--border)">RA</th><th scope="col" style="color:#000000;text-align:center;width:45%;border-right:1px solid var(--border)">NOME</th><th scope="col" style="color:#000000;text-align:center;width:25%">PRESENTE (MARCADO)</th></tr></thead><tbody>';
         alunos.forEach(a => {
+          const nomeAluno = a.nome_exibicao || a.nome;
           html += `<tr style="color:#000000">
             <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-secondary" style="color:#000000">${a.ra}</span></td>
-            <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600">${a.nome_exibicao || a.nome}</td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600">${nomeAluno}</td>
             <td style="text-align:center">
               <label style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
-                <input type="checkbox" name="presenca_${a.id}" value="presente" checked style="width:18px;height:18px;cursor:pointer">
+                <input type="checkbox" name="presenca_${a.id}" value="presente" checked aria-label="Presença de ${nomeAluno}" style="width:18px;height:18px;cursor:pointer">
               </label>
             </td>
           </tr>`;

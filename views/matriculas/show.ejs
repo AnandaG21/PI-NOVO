@@ -15,9 +15,9 @@
   <div style="display:flex;gap:10px">
     <a href="/relatorios/comprovante/<%= matricula.id %>" class="btn btn-secondary no-print" target="_blank"><i class="bi bi-printer"></i> Comprovante</a>
     <% if (isAdmin && matricula.status === 'ativa') { %>
-    <form action="/matriculas/<%= matricula.id %>/cancelar?_method=PUT" method="POST" style="margin:0">
-      <button class="btn btn-outline-danger" data-confirm="Cancelar esta matrícula?"><i class="bi bi-x-circle"></i> Cancelar Matrícula</button>
-    </form>
+    <button type="button" class="btn btn-outline-danger" onclick="document.getElementById('modal-cancelar-mat').style.display='flex'">
+      <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar Matrícula
+    </button>
     <% } %>
     <a href="/matriculas" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
   </div>
@@ -81,11 +81,13 @@
         <tr>
           <td style="text-align:center;border-right:1px solid var(--border)"><strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong></td>
           <td style="text-align:center;border-right:1px solid var(--border);font-weight:600">
-            <% if(m.status !== 'pago' && m.estaVencido) { %>
+            <% if(m.status !== 'pago' && m.status !== 'cancelado' && m.estaVencido) { %>
               <div style="font-weight:700;color:#dc2626"><%= formatarMoeda(m.valorTotal) %></div>
               <div style="font-size:10px;color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></div>
             <% } else if(m.status === 'pago') { %>
-              <%= formatarMoeda(m.valor_pago || m.valor) %>
+              <%= formatarMoeda(m.valor_pago != null ? m.valor_pago : m.valor) %>
+            <% } else if(m.status === 'cancelado') { %>
+              <span style="color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></span>
             <% } else { %>
               <%= formatarMoeda(m.valor) %>
             <% } %>
@@ -93,10 +95,11 @@
           <td style="text-align:center;border-right:1px solid var(--border)"><%= formatarData(m.vencimento) %></td>
           <td style="text-align:center;border-right:1px solid var(--border)"><%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %></td>
           <td style="text-align:center;border-right:1px solid var(--border)">
-            <% if(m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
-            <% }else if(m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
-            <% }else if(m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
-            <% }else if(m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
+            <% if(m.status==='pago' && m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento==='transferencia'){ %><span style="color:#0284c7;font-weight:600;font-size:12px"><i class="bi bi-bank"></i> Transferência</span>
+            <% }else if(m.status==='pago' && m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
             <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
           </td>
           <td style="text-align:center;border-right:1px solid var(--border)">
@@ -104,7 +107,11 @@
               <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#1a9e6e">
                 <span style="width:10px;height:10px;border-radius:50%;background:#22c77e;display:inline-block;box-shadow:0 0 6px rgba(34,199,126,.5)"></span>Pago
               </span>
-            <% }else if(m.status==='vencido'){ %>
+            <% }else if(m.status==='cancelado'){ %>
+              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#64748b">
+                <span style="width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block"></span>Cancelado
+              </span>
+            <% }else if(m.status==='vencido' || m.estaVencido){ %>
               <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#dc2626">
                 <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 6px rgba(239,68,68,.5)"></span>Vencido
               </span>
@@ -115,7 +122,7 @@
             <% } %>
           </td>
           <td class="actions" style="text-align:center;padding:8px 6px">
-            <% if(m.status!=='pago'){ %>
+            <% if(m.status!=='pago' && m.status!=='cancelado'){ %>
               <div class="pay-options-group">
                 <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
                   <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
@@ -146,6 +153,9 @@
                 <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Editar"><i class="bi bi-pencil"></i></a>
               <% } %>
               <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
+            <% } else if (m.status === 'pago') { %>
+              <a href="/mensalidades/<%= m.id %>/recibo" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Recibo PDF" aria-label="Baixar recibo em PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+              <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
             <% } else { %>
               <span class="text-muted" style="font-size:12px">—</span>
             <% } %>
@@ -157,5 +167,41 @@
     <% } %>
   </div>
 </div>
+
+<% if (isAdmin && matricula.status === 'ativa') { %>
+<div id="modal-cancelar-mat" role="dialog" aria-modal="true" aria-labelledby="modal-cancelar-mat-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99999;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="width:100%;max-width:440px;border-radius:16px;overflow:hidden;background:#fff">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <h5 id="modal-cancelar-mat-titulo" style="margin:0;color:#dc2626"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Cancelar Matrícula</h5>
+      <button type="button" onclick="document.getElementById('modal-cancelar-mat').style.display='none'" aria-label="Fechar modal" style="background:none;border:none;font-size:22px;cursor:pointer;color:#475569">&times;</button>
+    </div>
+    <div class="card-body">
+      <p style="font-size:14px;color:#334155;margin-top:0">Tem certeza que deseja cancelar a matrícula <strong><%= matricula.numero %></strong> de <strong><%= matricula.aluno_nome %></strong>?</p>
+      <form action="/matriculas/<%= matricula.id %>/cancelar?_method=PUT" method="POST">
+        <% const qtdAberto = typeof totalEmAberto !== 'undefined' ? totalEmAberto : 0; %>
+        <% if (qtdAberto > 0) { %>
+        <label style="display:flex;align-items:flex-start;gap:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px;margin-bottom:16px;cursor:pointer;font-size:13px;color:#9a3412">
+          <input type="checkbox" name="cancelar_mensalidades" value="1" checked style="margin-top:2px;width:16px;height:16px">
+          <span>Cancelar também as <strong><%= qtdAberto %> mensalidade<%= qtdAberto > 1 ? 's' : '' %> em aberto</strong> (pendentes/vencidas) vinculadas a esta matrícula.</span>
+        </label>
+        <% } %>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-cancelar-mat').style.display='none'">Voltar</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Confirmar Cancelamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('modal-cancelar-mat')?.addEventListener('click', function(e) {
+    if (e.target === this) this.style.display = 'none';
+  });
+  document.addEventListener('keydown', function(e) {
+    const m = document.getElementById('modal-cancelar-mat');
+    if (e.key === 'Escape' && m && m.style.display === 'flex') m.style.display = 'none';
+  });
+</script>
+<% } %>
 
 <%- include('../partials/footer') %>

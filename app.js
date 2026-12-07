@@ -44,6 +44,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Webhook oficial Mercado Pago (antes da sessão e de SiteConfig para evitar queries extras)
+app.post('/webhook/mercadopago', require('./controllers/mensalidadeController').webhookMp);
+
 // Sessão
 app.use(session({
   store: new PgSession({ pool: db.pool, tableName: 'user_sessions', createTableIfMissing: true }),
@@ -65,8 +68,21 @@ app.use(authMiddleware.personalizarInterface);
 app.use((req, res, next) => {
   res.locals.formatarData = (data) => {
     if (!data) return '—';
-    return new Date(data).toLocaleDateString('pt-BR');
+    if (typeof data === 'string') {
+      const m = data.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+    const d = data instanceof Date ? data : new Date(data);
+    if (Number.isNaN(d.getTime())) return '—';
+    if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0) {
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+    if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0) {
+      return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+    }
+    return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   };
+  res.locals.hojeISOBR = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   res.locals.formatarMoeda = (valor) => {
     if (valor === null || valor === undefined) return 'R$ 0,00';
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
@@ -103,9 +119,6 @@ app.use(async (req, res, next) => {
   next();
 });
 app.use('/', siteRoutes);
-
-// Webhook oficial Mercado Pago (público, chamado pelo Mercado Pago)
-app.post('/webhook/mercadopago', require('./controllers/mensalidadeController').webhookMp);
 
 // Acesso ao sistema acadêmico
 app.use('/', authRoutes);

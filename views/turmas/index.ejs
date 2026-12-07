@@ -40,14 +40,14 @@
     <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
       <thead>
         <tr style="background:#e6f4ea !important">
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nome</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Curso</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Professor</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Período</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Dia/Horário</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Vagas</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nome</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Curso</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Professor</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Período</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Dia/Horário</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Vagas</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -72,9 +72,9 @@
           </td>
           <td style="text-align:center;border-right:1px solid var(--border)"><% if(t.status==='ativa'){ %><span class="badge badge-success">Ativa</span><% }else{ %><span class="badge badge-secondary">Inativa</span><% } %></td>
           <td class="actions" style="text-align:center;justify-content:center">
-            <a href="/turmas/<%= t.id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver"><i class="bi bi-eye"></i></a>
+            <a href="/turmas/<%= t.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver detalhes da turma <%= t.nome %>" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a>
             <% if (isAdmin) { %>
-            <a href="/turmas/<%= t.id %>/editar" class="btn btn-secondary btn-sm btn-icon" title="Editar"><i class="bi bi-pencil"></i></a>
+            <a href="/turmas/<%= t.id %>/editar" class="btn btn-secondary btn-sm btn-icon" aria-label="Editar turma <%= t.nome %>" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
             <% } %>
           </td>
         </tr>

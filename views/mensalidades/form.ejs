@@ -26,11 +26,7 @@
       <div class="form-group mb-3">
         <label class="form-label" for="vencimento">Data de Vencimento</label>
         <% 
-          let vencFormatado = '';
-          if (mens.vencimento) {
-            const d = new Date(mens.vencimento);
-            vencFormatado = d.toISOString().split('T')[0];
-          }
+          const vencFormatado = mens.vencimento_iso || (mens.vencimento ? new Date(mens.vencimento).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) : '');
         %>
         <input type="date" id="vencimento" name="vencimento" class="form-control" value="<%= vencFormatado %>" required>
       </div>
@@ -41,7 +37,7 @@
           <option value="pendente" <%= mens.status === 'pendente' ? 'selected' : '' %>>Pendente</option>
           <option value="pago" <%= mens.status === 'pago' ? 'selected' : '' %>>Pago</option>
           <option value="vencido" <%= mens.status === 'vencido' ? 'selected' : '' %>>Vencido</option>
-          <option value="cancelada" <%= mens.status === 'cancelada' ? 'selected' : '' %>>Cancelada</option>
+          <option value="cancelado" <%= mens.status === 'cancelado' ? 'selected' : '' %>>Cancelado</option>
         </select>
       </div>
 

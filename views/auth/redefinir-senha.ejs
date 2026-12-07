@@ -259,8 +259,8 @@
       </div>
 
       <% if (typeof error !== 'undefined' && error) { %>
-        <div class="alert alert-error">
-          <i class="bi bi-exclamation-circle-fill"></i>
+        <div class="alert alert-error" role="alert">
+          <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
           <span><%= error %></span>
         </div>
       <% } %>
@@ -279,10 +279,10 @@
         <div class="field">
           <label for="nova_senha">Nova senha</label>
           <div class="input-wrap">
-            <i class="bi bi-lock field-icon"></i>
+            <i class="bi bi-lock field-icon" aria-hidden="true"></i>
             <input id="nova_senha" type="password" name="nova_senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password" minlength="6" required>
-            <button type="button" class="toggle-password" data-target="nova_senha" aria-label="Mostrar senha">
-              <i class="bi bi-eye"></i>
+            <button type="button" class="toggle-password" data-target="nova_senha" aria-label="Mostrar senha" aria-pressed="false">
+              <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
           </div>
           <p class="hint">Use pelo menos 6 caracteres.</p>
@@ -291,10 +291,10 @@
         <div class="field">
           <label for="confirmar_senha">Confirme a nova senha</label>
           <div class="input-wrap">
-            <i class="bi bi-lock-fill field-icon"></i>
+            <i class="bi bi-lock-fill field-icon" aria-hidden="true"></i>
             <input id="confirmar_senha" type="password" name="confirmar_senha" placeholder="Repita a nova senha" autocomplete="new-password" minlength="6" required>
-            <button type="button" class="toggle-password" data-target="confirmar_senha" aria-label="Mostrar confirmação">
-              <i class="bi bi-eye"></i>
+            <button type="button" class="toggle-password" data-target="confirmar_senha" aria-label="Mostrar confirmação" aria-pressed="false">
+              <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -316,9 +316,11 @@
         if (input.type === 'password') {
           input.type = 'text';
           icon.classList.replace('bi-eye', 'bi-eye-slash');
+          btn.setAttribute('aria-pressed', 'true');
         } else {
           input.type = 'password';
           icon.classList.replace('bi-eye-slash', 'bi-eye');
+          btn.setAttribute('aria-pressed', 'false');
         }
       });
     });

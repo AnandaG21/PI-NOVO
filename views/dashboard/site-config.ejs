@@ -167,13 +167,13 @@
         <form id="siteConfigForm" class="site-editor-panel" method="POST" action="/dashboard/site" enctype="multipart/form-data">
 
           <!-- ABAS POR SEÇÃO/PÁGINA -->
-          <div class="editor-section-tabs" id="editorSectionTabs">
-            <button type="button" class="editor-section-tab active" data-pane="pane-home" data-url="/">Home & Logo</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
+          <div class="editor-section-tabs" id="editorSectionTabs" role="tablist" aria-label="Seções do site">
+            <button type="button" role="tab" aria-selected="true" aria-controls="pane-home" class="editor-section-tab active" data-pane="pane-home" data-url="/">Home & Logo</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-sobre" class="editor-section-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-cursos" class="editor-section-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-professores" class="editor-section-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-precos" class="editor-section-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-contato" class="editor-section-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
           </div>
 
           <!-- ABA HOME & LOGO -->
@@ -481,17 +481,17 @@
         <!-- PRÉVIA VISUAL AO VIVO (DIREITA) -->
         <div class="site-editor-preview">
           <div class="preview-toolbar">
-            <div class="preview-tabs" id="previewPageTabs">
-              <button type="button" class="preview-tab active" data-pane="pane-home" data-url="/">Home</button>
-              <button type="button" class="preview-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
-              <button type="button" class="preview-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
-              <button type="button" class="preview-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
-              <button type="button" class="preview-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
-              <button type="button" class="preview-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
+            <div class="preview-tabs" id="previewPageTabs" role="tablist" aria-label="Páginas da prévia">
+              <button type="button" role="tab" aria-selected="true" class="preview-tab active" data-pane="pane-home" data-url="/">Home</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
             </div>
             <div style="display:flex;align-items:center;gap:6px">
-              <button type="button" class="preview-tab active" id="btnDesktop" title="Visualizar no computador"><i class="bi bi-laptop"></i></button>
-              <button type="button" class="preview-tab" id="btnMobile" title="Visualizar no celular"><i class="bi bi-phone"></i></button>
+              <button type="button" class="preview-tab active" id="btnDesktop" aria-label="Visualizar no computador" title="Visualizar no computador"><i class="bi bi-laptop" aria-hidden="true"></i></button>
+              <button type="button" class="preview-tab" id="btnMobile" aria-label="Visualizar no celular" title="Visualizar no celular"><i class="bi bi-phone" aria-hidden="true"></i></button>
             </div>
           </div>
           <div class="preview-frame-wrap">
@@ -507,13 +507,17 @@
 
           function activatePane(paneId, url, shouldLoadIframe) {
             document.querySelectorAll('#editorSectionTabs .editor-section-tab').forEach(b => {
-              b.classList.toggle('active', b.getAttribute('data-pane') === paneId);
+              const ativo = b.getAttribute('data-pane') === paneId;
+              b.classList.toggle('active', ativo);
+              b.setAttribute('aria-selected', String(ativo));
             });
             document.querySelectorAll('.editor-tab-pane').forEach(p => {
               p.classList.toggle('active', p.id === paneId);
             });
             document.querySelectorAll('#previewPageTabs .preview-tab').forEach(b => {
-              b.classList.toggle('active', b.getAttribute('data-pane') === paneId);
+              const ativo = b.getAttribute('data-pane') === paneId;
+              b.classList.toggle('active', ativo);
+              b.setAttribute('aria-selected', String(ativo));
             });
             if (shouldLoadIframe && url && iframe.getAttribute('src') !== url) {
               iframe.setAttribute('src', url);

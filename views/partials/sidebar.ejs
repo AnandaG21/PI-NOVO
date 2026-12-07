@@ -10,7 +10,7 @@
   </div>
 
   <!-- Navigation -->
-  <nav class="sidebar-nav">
+  <nav class="sidebar-nav" aria-label="Menu lateral">
 
     <!-- Dashboard -->
     <div class="nav-item">
@@ -176,8 +176,8 @@
         <div class="user-role"><%= perfil %></div>
       </div>
       <form action="/logout" method="POST" style="margin:0">
-        <button type="submit" class="user-logout" title="Sair">
-          <i class="bi bi-box-arrow-right"></i>
+        <button type="submit" class="user-logout" title="Sair" aria-label="Sair do sistema">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
         </button>
       </form>
     </div>

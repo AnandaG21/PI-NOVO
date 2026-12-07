@@ -27,9 +27,9 @@
   </div>
   <div class="stat-card">
     <div class="stat-info">
-      <div class="stat-label">Pendente</div>
+      <div class="stat-label">Em Aberto</div>
       <div class="stat-value" style="font-size:20px;color:var(--warning)"><%= formatarMoeda(resumo.receita_pendente) %></div>
-      <div class="stat-sub"><%= resumo.total_pendentes %> pendentes</div>
+      <div class="stat-sub"><%= resumo.total_pendentes %> pendente(s)<% if (Number(resumo.total_vencidas) > 0) { %> + <%= resumo.total_vencidas %> vencida(s)<% } %></div>
     </div>
     <div class="stat-icon amber"><i class="bi bi-clock"></i></div>
   </div>
@@ -68,12 +68,13 @@
       <option value="pago" <%= filtros.status==='pago'?'selected':'' %>>Pago</option>
       <option value="pendente" <%= filtros.status==='pendente'?'selected':'' %>>Pendente</option>
       <option value="vencido" <%= filtros.status==='vencido'?'selected':'' %>>Vencido</option>
+      <option value="cancelado" <%= filtros.status==='cancelado'?'selected':'' %>>Cancelado</option>
     </select>
     <select name="mes" class="form-select" style="width:auto">
       <option value="">Todos os meses</option>
       <% mesesNomes.forEach((m,i)=>{ %><option value="<%= i+1 %>" <%= filtros.mes==(i+1)?'selected':'' %>><%= m %></option><% }) %>
     </select>
-    <input type="number" name="ano" class="form-control" style="width:90px" value="<%= filtros.ano %>" min="2020" max="2030">
+    <input type="number" name="ano" class="form-control" style="width:90px" value="<%= filtros.ano %>" placeholder="Ano" min="2020" max="2035">
     <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
     <a href="/mensalidades" class="btn btn-secondary btn-sm">Limpar</a>
   </form>
@@ -105,10 +106,10 @@
     }
     const g = gruposMap.get(key);
     g.itens.push(m);
-    g.valor_total += parseFloat(m.valor || 0);
+    if (m.status !== 'cancelado') g.valor_total += parseFloat(m.valor || 0);
     if (m.status === 'pago') g.total_pagas++;
     else if (m.status === 'vencido') g.total_vencidas++;
-    else g.total_pendentes++;
+    else if (m.status === 'pendente') g.total_pendentes++;
   });
   const listaGrupos = Array.from(gruposMap.values());
 %>
@@ -120,6 +121,12 @@
   </div>
 </div>
 <% } else { %>
+
+<% if (typeof listaTruncada !== 'undefined' && listaTruncada) { %>
+<div class="alert alert-warning mb-3" role="status" style="font-size:13px">
+  <i class="bi bi-info-circle" aria-hidden="true"></i> Exibindo os primeiros 1.000 registros. Use os filtros de mês, ano, curso ou busca para refinar a listagem.
+</div>
+<% } %>
 
 <!-- Barra de Ações do Accordion -->
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px">
@@ -152,7 +159,7 @@
        style="border-radius:16px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(92,66,34,0.04);overflow:hidden;transition:all 0.2s ease">
     
     <!-- Cabeçalho do Aluno (Clicável) -->
-    <div class="aluno-accordion-header" onclick="toggleAlunoAccordion(this)" style="padding:14px 20px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:16px;transition:background 0.2s">
+    <div class="aluno-accordion-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleAlunoAccordion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAlunoAccordion(this);}" style="padding:14px 20px;background:#ffffff;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:16px;transition:background 0.2s">
       
       <!-- Lado Esquerdo: Foto/Avatar + Nome e Matrícula -->
       <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0">
@@ -230,10 +237,12 @@
                 <strong><%= mesesNomes[m.mes_referencia-1] %>/<%= m.ano_referencia %></strong>
               </td>
               <td style="text-align:center;border-right:1px solid var(--border);font-weight:600">
-                <% if(m.status !== 'pago' && m.estaVencido) { %>
+                <% if(m.status !== 'pago' && m.status !== 'cancelado' && m.estaVencido) { %>
                   <span style="font-weight:700;color:#dc2626;font-size:13px"><%= formatarMoeda(m.valorTotal) %></span>
                 <% } else if(m.status === 'pago') { %>
-                  <%= formatarMoeda(m.valor_pago || m.valor) %>
+                  <%= formatarMoeda(m.valor_pago != null ? m.valor_pago : m.valor) %>
+                <% } else if(m.status === 'cancelado') { %>
+                  <span style="color:#94a3b8;text-decoration:line-through"><%= formatarMoeda(m.valor) %></span>
                 <% } else { %>
                   <%= formatarMoeda(m.valor) %>
                 <% } %>
@@ -245,12 +254,13 @@
                 <%= m.data_pagamento ? formatarData(m.data_pagamento) : '—' %>
               </td>
               <td style="text-align:center;border-right:1px solid var(--border)">
-                <% if(m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
-                <% }else if(m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
-                <% }else if(m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
-                <% }else if(m.metodo_pagamento==='cartao_credito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Crédito</span>
-                <% }else if(m.metodo_pagamento==='cartao_debito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card-2-back"></i> Débito</span>
-                <% }else if(m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
+                <% if(m.status==='pago' && m.metodo_pagamento==='pix'){ %><span style="color:#00c48c;font-weight:600;font-size:12px"><i class="bi bi-qr-code"></i> Pix</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='boleto'){ %><span style="color:#6c757d;font-weight:600;font-size:12px"><i class="bi bi-upc-scan"></i> Boleto</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='dinheiro'){ %><span style="color:#28a745;font-weight:600;font-size:12px"><i class="bi bi-cash"></i> Dinheiro</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='transferencia'){ %><span style="color:#0284c7;font-weight:600;font-size:12px"><i class="bi bi-bank"></i> Transferência</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='cartao_credito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Crédito</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento==='cartao_debito'){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card-2-back"></i> Débito</span>
+                <% }else if(m.status==='pago' && m.metodo_pagamento && m.metodo_pagamento.startsWith('cartao')){ %><span style="color:#6f42c1;font-weight:600;font-size:12px"><i class="bi bi-credit-card"></i> Cartão</span>
                 <% }else{ %><span class="text-muted" style="font-size:12px">—</span><% } %>
               </td>
               <td style="text-align:center;border-right:1px solid var(--border)">
@@ -258,7 +268,11 @@
                   <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#16a34a">
                     <i class="bi bi-check-circle-fill"></i> Pago
                   </span>
-                <% }else if(m.status==='vencido'){ %>
+                <% }else if(m.status==='cancelado'){ %>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#64748b">
+                    <i class="bi bi-slash-circle-fill"></i> Cancelado
+                  </span>
+                <% }else if(m.status==='vencido' || m.estaVencido){ %>
                   <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#dc2626">
                     <i class="bi bi-exclamation-circle-fill"></i> Vencido
                   </span>
@@ -269,7 +283,7 @@
                 <% } %>
               </td>
               <td class="actions" style="text-align:center;padding:8px 6px">
-                <% if(m.status!=='pago'){ %>
+                <% if(m.status!=='pago' && m.status!=='cancelado'){ %>
                   <div class="pay-options-group">
                     <button type="button" onclick="abrirCheckoutMP('<%= m.id %>', 'pix')" class="pay-btn-opt" title="Pagar com Pix via Mercado Pago">
                       <i class="bi bi-qr-code" style="color:#00a878"></i> Pix
@@ -296,9 +310,11 @@
                       </button>
                     <% } %>
                   </div>
-                  <% if(isAdmin){ %>
-                    <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Editar"><i class="bi bi-pencil"></i></a>
-                  <% } %>
+                <% } else if(m.status==='pago') { %>
+                  <a href="/mensalidades/<%= m.id %>/recibo" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Recibo PDF" aria-label="Baixar recibo em PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                <% } %>
+                <% if(isAdmin && m.status!=='pago'){ %>
+                  <a href="/mensalidades/<%= m.id %>/editar" class="btn btn-warning btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Editar"><i class="bi bi-pencil"></i></a>
                 <% } %>
                 <a href="/mensalidades/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" style="height:32px;width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center" title="Ver Detalhes"><i class="bi bi-eye"></i></a>
               </td>
@@ -322,6 +338,7 @@ function toggleAlunoAccordion(header) {
   if (!body) return;
 
   const isHidden = body.style.display === 'none';
+  header.setAttribute('aria-expanded', String(isHidden));
   if (isHidden) {
     body.style.display = 'block';
     if (chevronBox) {
@@ -434,16 +451,16 @@ function filtrarEmTempoReal() {
 
 <!-- ═══════════ MODAL: GERAR MENSALIDADE (admin) ═══════════ -->
 <% if (isAdmin) { %>
-<div id="modal-gerar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<div id="modal-gerar" role="dialog" aria-modal="true" aria-labelledby="modal-gerar-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow-y:auto">
     <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
-      <h5 style="margin:0"><i class="bi bi-plus-circle" style="color:var(--primary)"></i> Nova Mensalidade</h5>
-      <button onclick="document.getElementById('modal-gerar').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted)">&times;</button>
+      <h5 id="modal-gerar-titulo" style="margin:0"><i class="bi bi-plus-circle" aria-hidden="true" style="color:var(--primary)"></i> Nova Mensalidade</h5>
+      <button type="button" onclick="document.getElementById('modal-gerar').style.display='none'" aria-label="Fechar modal" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);padding:4px 8px">&times;</button>
     </div>
     <div class="card-body">
       <form action="/mensalidades/gerar" method="POST">
         <div class="form-group">
-          <label class="form-label">Aluno / Matrícula <span class="required">*</span></label>
+          <label for="sel-matricula" class="form-label">Aluno / Matrícula <span class="required" aria-hidden="true">*</span></label>
           <select name="matricula_id" id="sel-matricula" class="form-select" required onchange="preencherAluno(this)">
             <option value="">— Selecione a matrícula ativa —</option>
             <% matriculas.forEach(mt=>{ %>
@@ -456,27 +473,28 @@ function filtrarEmTempoReal() {
         </div>
         <div class="form-row form-row-2">
           <div class="form-group">
-            <label class="form-label">Mês <span class="required">*</span></label>
-            <select name="mes_referencia" class="form-select" required>
+            <label for="gerar-mes" class="form-label">Mês <span class="required" aria-hidden="true">*</span></label>
+            <select id="gerar-mes" name="mes_referencia" class="form-select" required>
               <% mesesNomes.forEach((m,i)=>{ %>
               <option value="<%= i+1 %>" <%= (new Date().getMonth()===i)?'selected':'' %>><%= m %></option>
               <% }) %>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Ano <span class="required">*</span></label>
-            <input type="number" name="ano_referencia" class="form-control" value="<%= new Date().getFullYear() %>" min="2020" max="2030" required>
+            <label for="gerar-ano" class="form-label">Ano <span class="required" aria-hidden="true">*</span></label>
+            <input id="gerar-ano" type="number" name="ano_referencia" class="form-control" value="<%= new Date().getFullYear() %>" min="2020" max="2030" required>
           </div>
         </div>
         <div class="form-row form-row-2">
           <div class="form-group">
-            <label class="form-label">Valor (R$) <span class="required">*</span></label>
+            <label for="inp-valor" class="form-label">Valor (R$) <span class="required" aria-hidden="true">*</span></label>
             <input type="number" name="valor" id="inp-valor" class="form-control" step="0.01" min="0.01" required placeholder="0,00">
           </div>
           <div class="form-group">
-            <label class="form-label">Vencimento <span class="required">*</span></label>
-            <input type="date" name="vencimento" class="form-control" required
-              value="<%= new Date(new Date().getFullYear(), new Date().getMonth(), 10).toISOString().slice(0,10) %>">
+            <label for="gerar-vencimento" class="form-label">Vencimento <span class="required" aria-hidden="true">*</span></label>
+            <% const hojeBrStr = typeof hojeISOBR === 'function' ? hojeISOBR() : new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); %>
+            <input id="gerar-vencimento" type="date" name="vencimento" class="form-control" required
+              value="<%= hojeBrStr.slice(0, 8) %>10">
           </div>
         </div>
         <div style="display:flex;gap:10px">
@@ -495,9 +513,15 @@ function preencherAluno(sel) {
   const valor = opt.dataset.valor;
   if (valor) document.getElementById('inp-valor').value = parseFloat(valor).toFixed(2);
 }
-// Fecha modal clicando fora
+// Fecha modal clicando fora ou pressionando Escape
 document.getElementById('modal-gerar').addEventListener('click', function(e) {
   if (e.target === this) this.style.display = 'none';
+});
+document.addEventListener('keydown', function(e) {
+  const modalGerar = document.getElementById('modal-gerar');
+  if (e.key === 'Escape' && modalGerar && modalGerar.style.display !== 'none') {
+    modalGerar.style.display = 'none';
+  }
 });
 </script>
 <% } %>

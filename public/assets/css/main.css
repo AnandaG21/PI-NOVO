@@ -1,4 +1,44 @@
 /* Accessibility */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100000;
+  background: #174d48;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 0 0 10px 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+  outline: 3px solid #ef7434;
+  outline-offset: 2px;
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 3px solid #174d48 !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -2088,8 +2128,9 @@ a {
   -moz-transition: all .4s
 }
 
-a:focus {
-  outline: none !important
+a:focus-visible {
+  outline: 3px solid #174d48 !important;
+  outline-offset: 2px;
 }
 
 a:hover {

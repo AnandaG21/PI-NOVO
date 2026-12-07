@@ -1,4 +1,6 @@
 const db = require('../utils/db');
+const Mensalidade = require('../models/mensalidade');
+const { gerarComprovanteMatriculaPDF } = require('../services/comprovantePdfService');
 
 const relatorioController = {
 
@@ -89,6 +91,7 @@ const relatorioController = {
   // RF_S3 — Situação de mensalidades
   mensalidades: async (req, res) => {
     try {
+      await Mensalidade.atualizarVencidas();
       const { status, turma_id, mes, ano } = req.query;
       let sql = `
         SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra,
@@ -108,16 +111,32 @@ const relatorioController = {
       sql += ' ORDER BY ms.vencimento, a.nome';
       const [dados] = await db.query(sql, params);
 
+      dados.forEach((r) => Object.assign(r, Mensalidade.calcularEncargos(r)));
+
       const [turmas] = await db.query(`SELECT t.*, c.nome as curso_nome FROM turmas t JOIN cursos c ON t.curso_id = c.id ORDER BY t.nome`);
-      const totalValor = dados.reduce((s, r) => s + parseFloat(r.valor||0), 0);
-      const totalPago = dados.filter(r => r.status === 'pago').reduce((s, r) => s + parseFloat(r.valor_pago||r.valor||0), 0);
+      const ativos = dados.filter((r) => r.status !== 'cancelado');
+      const totalPago = ativos
+        .filter((r) => r.status === 'pago')
+        .reduce((s, r) => s + parseFloat(r.valor_pago != null ? r.valor_pago : (r.valor || 0)), 0);
+      const totalAReceber = ativos
+        .filter((r) => r.status === 'pendente' || r.status === 'vencido')
+        .reduce((s, r) => s + parseFloat(r.valorTotal || r.valor || 0), 0);
+      const totalValor = Number((totalPago + totalAReceber).toFixed(2));
+      const totalOriginal = ativos.reduce((s, r) => s + parseFloat(r.valor || 0), 0);
 
       res.render('relatorios/mensalidades', {
-        title: 'Situação de Mensalidades', dados, turmas, totalValor, totalPago,
-        filtros: { status: status||'', turma_id: turma_id||'', mes: mes||'', ano: ano||new Date().getFullYear() }
+        title: 'Situação de Mensalidades',
+        dados,
+        turmas,
+        totalValor,
+        totalOriginal,
+        totalPago: Number(totalPago.toFixed(2)),
+        totalAReceber: Number(totalAReceber.toFixed(2)),
+        filtros: { status: status || '', turma_id: turma_id || '', mes: mes || '', ano: ano || '' }
       });
     } catch (err) {
-      req.session.error = 'Erro.'; res.redirect('/relatorios');
+      console.error(err);
+      req.session.error = 'Erro ao gerar relatório de mensalidades.'; res.redirect('/relatorios');
     }
   },
 
@@ -141,9 +160,19 @@ const relatorioController = {
         WHERE m.id = $1
       `, [id]);
       if (!rows.length) { req.session.error = 'Matrícula não encontrada.'; return res.redirect('/matriculas'); }
-      res.render('relatorios/comprovante', { title: 'Comprovante de Matrícula', matricula: rows[0] });
+      const matricula = rows[0];
+      const pdfBuffer = await gerarComprovanteMatriculaPDF(matricula, res.locals.site || {});
+      const codigoLimpo = String(matricula.numero || matricula.id).replace(/[^a-zA-Z0-9_-]/g, '');
+      const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `${disposition}; filename="comprovante-matricula-${codigoLimpo}.pdf"`);
+      res.setHeader('Content-Length', pdfBuffer.length);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.send(pdfBuffer);
     } catch (err) {
-      req.session.error = 'Erro.'; res.redirect('/relatorios');
+      console.error('Erro ao gerar PDF do comprovante:', err);
+      req.session.error = 'Erro ao gerar comprovante em PDF.'; res.redirect('/relatorios');
     }
   }
 };

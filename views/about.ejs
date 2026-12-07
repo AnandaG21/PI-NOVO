@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
   <meta charset="utf-8">
@@ -39,6 +39,7 @@
 </head>
 
 <body class="about-page">
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
 
   <header id="header" class="header d-flex align-items-center sticky-top">
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
@@ -49,16 +50,16 @@
           <img class="site-logo" data-site-field="logo_url" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
         </a>
 
-        <nav id="navmenu" class="navmenu">
+        <nav id="navmenu" class="navmenu" aria-label="Menu principal">
           <ul>
-            <li><a href="/" class="active">Home</a></li>
-            <li><a href="/about">Sobre</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about" class="active" aria-current="page">Sobre</a></li>
             <li><a href="/courses">Cursos</a></li>
             <li><a href="/trainers">Professores</a></li>
             <li><a href="/pricing">Mensalidades</a></li>
             <li><a href="/contact">Contato</a></li>
-            <li class="dropdown"><a href="#"><span class="btn-getstarted">Entrar</span> <i
-                  class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <li class="dropdown"><a href="#" aria-haspopup="true" aria-expanded="false"><span class="btn-getstarted">Entrar</span> <i
+                  class="bi bi-chevron-down toggle-dropdown" aria-hidden="true"></i></a>
               <ul>
                 <li><a href="/administrador">Administrador</a></li>
                 <li><a href="/professor">Professor</a></li>
@@ -66,13 +67,13 @@
               </ul>
             </li>
           </ul>
-          <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+          <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="navmenu"></button>
         </nav>
 
       </div>
   </header>
 
-  <main class="main">
+  <main id="main-content" class="main">
 
     <!-- Page Title -->
     <div class="page-title" data-aos="fade">
@@ -87,11 +88,11 @@
           </div>
         </div>
       </div>
-      <nav class="breadcrumbs">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
         <div class="container">
           <ol>
             <li><a href="/">Home</a></li>
-            <li class="current">Sobre<br></li>
+            <li class="current" aria-current="page">Sobre<br></li>
           </ol>
         </div>
       </nav>
@@ -105,11 +106,11 @@
         <div class="row gy-4">
 
           <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-            <img data-site-field="sobre_img" src="<%= (typeof site !== 'undefined' && site.sobre_img) || '/assets/img/fotomeio.png' %>" class="img-fluid" alt="">
+            <img data-site-field="sobre_img" src="<%= (typeof site !== 'undefined' && site.sobre_img) || '/assets/img/fotomeio.png' %>" class="img-fluid" alt="Atividades musicais na escola">
           </div>
 
           <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
-            <h3>Despertando conhecimento, transformando vidas.</h3>
+            <h2>Despertando conhecimento, transformando vidas.</h2>
             <p class="fst-italic">
               "Preparando os lideres e inovadores do amanhã com uma educação de excelência e valores sólidos."
             </p>
@@ -138,7 +139,13 @@
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-        <div class="swiper init-swiper">
+        <div class="d-flex justify-content-end mb-2">
+          <button type="button" id="toggleTestimonialsAutoplay" class="btn btn-sm btn-outline-secondary" aria-pressed="false" aria-label="Pausar carrossel de comentários">
+            <i class="bi bi-pause-fill" aria-hidden="true"></i> <span>Pausar carrossel</span>
+          </button>
+        </div>
+
+        <div class="swiper init-swiper" id="testimonialsSwiper" aria-roledescription="carrossel" aria-label="Comentários de alunos e parceiros">
           <script type="application/json" class="swiper-config">
             {
               "loop": true,
@@ -169,7 +176,7 @@
             <div class="swiper-slide">
               <div class="testimonial-wrap">
                 <div class="testimonial-item">
-                  <img src="assets/img/testimonials/testimonials-1.jpg" class="testimonial-img" alt="">
+                  <img src="assets/img/testimonials/testimonials-1.jpg" class="testimonial-img" alt="Foto de Ana Karoliny">
                   <h3>Ana Karoliny</h3>
                   <h4>Ceo &amp; Fundadora</h4>
                   <div class="stars">
@@ -250,19 +257,17 @@
             <div class="swiper-slide">
               <div class="testimonial-wrap">
                 <div class="testimonial-item">
-                  <img src="assets/img/testimonials/testimonials-5.jpg" class="testimonial-img" alt="">
+                  <img src="assets/img/testimonials/testimonials-5.jpg" class="testimonial-img" alt="Foto de Vanessa Castro">
                   <h3>Vanessa Castro</h3>
                   <h4>Empreendedora</h4>
-                  <div class="stars">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
-                      class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                  <div class="stars" aria-label="Avaliação: 5 de 5 estrelas">
+                    <i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i
+                      class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i>
                   </div>
                   <p>
-                    <i class="bi bi-quote quote-icon-left"></i>
-                    <span>Quis quorum aliqua sint quem legam fore sunt eram irure aliqua veniam tempor noster veniam
-                      enim culpa labore duis sunt culpa nulla illum cillum fugiat legam esse veniam culpa fore nisi
-                      cillum quid.</span>
-                    <i class="bi bi-quote quote-icon-right"></i>
+                    <i class="bi bi-quote quote-icon-left" aria-hidden="true"></i>
+                    <span>Acompanhamento atencioso e aulas práticas que realmente motivam. Recomendo a escola para quem quer aprender música com qualidade.</span>
+                    <i class="bi bi-quote quote-icon-right" aria-hidden="true"></i>
                   </p>
                 </div>
               </div>
@@ -275,6 +280,41 @@
       </div>
 
     </section><!-- /Testimonials Section -->
+
+    <script>
+      window.addEventListener('load', function () {
+        const swiperEl = document.getElementById('testimonialsSwiper');
+        const btn = document.getElementById('toggleTestimonialsAutoplay');
+        if (!swiperEl || !btn) return;
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const swiper = swiperEl.swiper;
+        if (prefersReduced && swiper && swiper.autoplay) {
+          swiper.autoplay.stop();
+          btn.setAttribute('aria-pressed', 'true');
+          btn.setAttribute('aria-label', 'Retomar carrossel de comentários');
+          btn.querySelector('span').textContent = 'Retomar carrossel';
+          btn.querySelector('i').className = 'bi bi-play-fill';
+        }
+        btn.addEventListener('click', function () {
+          const sw = swiperEl.swiper;
+          if (!sw || !sw.autoplay) return;
+          const paused = btn.getAttribute('aria-pressed') === 'true';
+          if (paused) {
+            sw.autoplay.start();
+            btn.setAttribute('aria-pressed', 'false');
+            btn.setAttribute('aria-label', 'Pausar carrossel de comentários');
+            btn.querySelector('span').textContent = 'Pausar carrossel';
+            btn.querySelector('i').className = 'bi bi-pause-fill';
+          } else {
+            sw.autoplay.stop();
+            btn.setAttribute('aria-pressed', 'true');
+            btn.setAttribute('aria-label', 'Retomar carrossel de comentários');
+            btn.querySelector('span').textContent = 'Retomar carrossel';
+            btn.querySelector('i').className = 'bi bi-play-fill';
+          }
+        });
+      });
+    </script>
 
   </main>
 
@@ -316,8 +356,8 @@
   </footer>
 
   <!-- Scroll Top -->
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
-      class="bi bi-arrow-up-short"></i></a>
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Voltar ao topo"><i
+      class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
 
   <!-- Preloader -->
   <div id="preloader"></div>

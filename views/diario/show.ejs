@@ -10,7 +10,7 @@
     <% if (isProfessor) { %>
     <a href="/diario/<%= diario.id %>/editar" class="btn btn-secondary"><i class="bi bi-pencil"></i> Editar</a>
     <% } %>
-    <a href="/diario" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <a href="<%= (isProfessor && diario.conteudo === 'Chamada realizada') ? '/dashboard' : '/diario' %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
   </div>
 </div>
 <div class="card mb-4">

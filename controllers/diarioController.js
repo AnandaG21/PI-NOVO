@@ -48,7 +48,7 @@ const diarioController = {
       const turmaSelecionada = turmas.some(t => Number(t.id) === Number(req.query.turma_id))
         ? req.query.turma_id
         : '';
-      const hoje = new Date().toISOString().slice(0,10);
+      const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
       
       const viewToRender = req.query.tipo === 'presenca' ? 'diario/form_presenca' : 'diario/form';
       
@@ -76,11 +76,17 @@ const diarioController = {
         throw new Error('Turma sem permissão para este professor.');
       }
 
-      const diario = await DiarioClasse.create({ ...req.body, professor_id });
+      const diario = await DiarioClasse.create({
+        ...req.body,
+        professor_id,
+        horario_inicio: req.body.horario_inicio || turma.horario_inicio || null,
+        horario_fim: req.body.horario_fim || turma.horario_fim || null
+      });
 
-      // Se houver campos de presença enviados (como no formulário de Registrar Presença)
+      // Se for registro de presença (chamada), salva todos os alunos (presentes e ausentes)
+      const ehApenasChamada = String(req.body.conteudo || '').trim() === 'Chamada realizada';
       const hasPresencaFields = Object.keys(req.body).some(k => k.startsWith('presenca_'));
-      if (hasPresencaFields) {
+      if (hasPresencaFields || ehApenasChamada) {
         const alunos = await Turma.getAlunos(req.body.turma_id);
         for (const aluno of alunos) {
           const checkPresenca = req.body[`presenca_${aluno.id}`];
@@ -96,12 +102,20 @@ const diarioController = {
         }
       }
 
+      if (ehApenasChamada) {
+        req.session.success = 'Presença registrada com sucesso!';
+        return res.redirect(perfil === 'professor' ? '/dashboard' : '/turmas/' + req.body.turma_id);
+      }
+
       req.session.success = 'Aula registrada com sucesso!';
       res.redirect('/diario/' + diario.id);
     } catch (err) {
       console.error(err);
-      req.session.error = 'Erro ao registrar aula: ' + err.message;
-      res.redirect('/diario/novo');
+      const ehApenasChamada = String(req.body?.conteudo || '').trim() === 'Chamada realizada';
+      req.session.error = 'Erro ao registrar ' + (ehApenasChamada ? 'presença: ' : 'aula: ') + err.message;
+      res.redirect(ehApenasChamada && req.body?.turma_id
+        ? '/diario/novo?turma_id=' + encodeURIComponent(req.body.turma_id) + '&tipo=presenca'
+        : '/diario/novo');
     }
   },
 
@@ -155,16 +169,17 @@ const diarioController = {
   // Redireciona para o formulário de aula, já com a turma selecionada.
   // Presenças precisam estar vinculadas a um registro do diário.
   formPresenca: async (req, res) => {
+    const destinoFallback = req.session?.usuario?.perfil === 'professor' ? '/dashboard' : '/diario';
     try {
       const turma = await Turma.findByPk(req.params.turmaId);
-      if (!turma) { req.session.error = 'Turma não encontrada.'; return res.redirect('/diario'); }
+      if (!turma) { req.session.error = 'Turma não encontrada.'; return res.redirect(destinoFallback); }
       if (req.session.usuario.perfil === 'professor' && Number(turma.professor_id) !== Number(req.session.professor_id)) {
         req.session.error = 'Acesso negado.';
-        return res.redirect('/diario');
+        return res.redirect(destinoFallback);
       }
       res.redirect('/diario/novo?turma_id=' + turma.id + '&tipo=presenca');
     } catch (err) {
-      req.session.error = 'Erro.'; res.redirect('/diario');
+      req.session.error = 'Erro.'; res.redirect(destinoFallback);
     }
   }
 };

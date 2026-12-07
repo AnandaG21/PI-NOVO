@@ -47,6 +47,7 @@ const alunoController = {
   // GET /alunos/:id
   visualizar: async (req, res) => {
     try {
+      await Mensalidade.atualizarVencidas();
       const aluno = await Aluno.findByPk(req.params.id);
       if (!aluno) { req.session.error = 'Aluno não encontrado.'; return res.redirect('/alunos'); }
 

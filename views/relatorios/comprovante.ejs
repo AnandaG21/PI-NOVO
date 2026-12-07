@@ -247,8 +247,11 @@
 
   <!-- Ações -->
   <div class="doc-actions no-print">
-    <a href="/matriculas/<%= matricula.id %>" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
-    <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir / Salvar PDF</button>
+    <a href="/matriculas/<%= matricula.id %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn btn-primary" onclick="baixarPDF(this, '.doc-sheet', 'comprovante-matricula-<%= matricula.numero %>.pdf', { modo: 'comprovante' })"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Baixar PDF</button>
+      <button type="button" class="btn btn-secondary" onclick="imprimirPDF(this, '.doc-sheet', { modo: 'comprovante' })"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button>
+    </div>
   </div>
 
   <!-- Documento Oficial -->
@@ -411,6 +414,7 @@
       <span>Protocolo: <strong><%= matricula.numero %></strong></span>
     </div>
   </div>
+  <script src="/js/pdf-export.js"></script>
 </body>
 
 </html>

@@ -283,9 +283,100 @@ async function enviarCodigoRecuperacao(destino, nome, codigo) {
   });
 }
 
+function escHtml(valor) {
+  return String(valor == null ? '' : valor)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Envia e-mail de confirmação de pagamento de mensalidade (não bloqueante quando chamado com catch).
+ */
+async function enviarConfirmacaoPagamento({
+  destino,
+  nomeDestinatario,
+  alunoNome,
+  referencia,
+  cursoNome,
+  turmaNome,
+  valorPago,
+  dataPagamento,
+  metodoLabel,
+  protocolo,
+  linkRecibo
+}) {
+  const emailLimpo = String(destino || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpo)) return;
+
+  const primeiroNome = escHtml((nomeDestinatario || alunoNome || 'aluno').split(' ')[0]);
+  const valorFormatado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(valorPago || 0));
+  const dataBR = /^\d{4}-\d{2}-\d{2}$/.test(String(dataPagamento || ''))
+    ? String(dataPagamento).split('-').reverse().join('/')
+    : escHtml(dataPagamento || '');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmação de Pagamento</title>
+</head>
+<body style="margin:0;padding:0;background:#f0f7f5;font-family:'Segoe UI',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f7f5;padding:36px 16px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+          <tr>
+            <td style="background:linear-gradient(135deg,#059669,#10b981);border-radius:20px 20px 0 0;padding:32px 36px;text-align:center;">
+              <div style="font-size:34px;margin-bottom:6px;">✅</div>
+              <div style="font-size:21px;font-weight:800;color:#fff;">Pagamento Confirmado</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.9);margin-top:4px;">${escHtml(FROM_NAME)}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#fff;padding:34px 36px;border-radius:0 0 20px 20px;box-shadow:0 8px 32px rgba(15,23,42,0.08);">
+              <p style="font-size:15px;color:#1e293b;margin:0 0 14px;">Olá, <strong>${primeiroNome}</strong>!</p>
+              <p style="font-size:14px;color:#475569;line-height:1.6;margin:0 0 22px;">
+                Confirmamos o recebimento da mensalidade de <strong>${escHtml(referencia)}</strong> referente ao(à) aluno(a) <strong>${escHtml(alunoNome)}</strong>.
+              </p>
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;font-size:13.5px;margin-bottom:22px;">
+                <tr><td style="padding:6px 12px;color:#64748b;">Curso / Turma</td><td style="padding:6px 12px;text-align:right;font-weight:600;color:#0f172a;">${escHtml(cursoNome || '—')}${turmaNome ? ' · ' + escHtml(turmaNome) : ''}</td></tr>
+                <tr><td style="padding:6px 12px;color:#64748b;">Referência</td><td style="padding:6px 12px;text-align:right;font-weight:600;color:#0f172a;">${escHtml(referencia)}</td></tr>
+                <tr><td style="padding:6px 12px;color:#64748b;">Data do Pagamento</td><td style="padding:6px 12px;text-align:right;font-weight:600;color:#0f172a;">${dataBR}</td></tr>
+                <tr><td style="padding:6px 12px;color:#64748b;">Forma de Pagamento</td><td style="padding:6px 12px;text-align:right;font-weight:600;color:#0f172a;">${escHtml(metodoLabel)}</td></tr>
+                <tr><td style="padding:6px 12px;color:#64748b;">Protocolo</td><td style="padding:6px 12px;text-align:right;font-weight:600;color:#0f172a;">${escHtml(protocolo)}</td></tr>
+                <tr><td style="padding:10px 12px 6px;border-top:1px dashed #cbd5e1;color:#065f46;font-weight:700;">Valor Pago</td><td style="padding:10px 12px 6px;border-top:1px dashed #cbd5e1;text-align:right;font-size:17px;font-weight:800;color:#059669;">${valorFormatado}</td></tr>
+              </table>
+              ${linkRecibo ? `<div style="text-align:center;margin:0 0 22px;"><a href="${escHtml(linkRecibo)}" style="display:inline-block;padding:13px 28px;background:#059669;color:#fff;text-decoration:none;border-radius:999px;font-size:14px;font-weight:700;">Baixar Recibo em PDF</a></div>` : ''}
+              <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">
+              <p style="font-size:12px;color:#94a3b8;text-align:center;margin:0;">
+                Mensagem automática enviada pelo sistema ${escHtml(FROM_NAME)}. Não responda a este e-mail.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  await enviarEmail({
+    to: emailLimpo,
+    subject: `✅ Pagamento confirmado — Mensalidade ${referencia} (${valorFormatado})`,
+    html,
+    text: `Olá, ${nomeDestinatario || alunoNome}!\n\nConfirmamos o pagamento da mensalidade ${referencia} de ${alunoNome}.\nValor pago: ${valorFormatado}\nData: ${dataBR}\nForma: ${metodoLabel}\nProtocolo: ${protocolo}${linkRecibo ? `\nRecibo: ${linkRecibo}` : ''}`
+  });
+}
+
 module.exports = {
   enviarEmail,
   enviarEmailRecuperacaoSenha,
   enviarCodigoRecuperacao,
+  enviarConfirmacaoPagamento,
 };
 

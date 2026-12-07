@@ -39,14 +39,14 @@
     <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
       <thead>
         <tr style="background:#e6f4ea !important">
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nº</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Curso</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Turma</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Professor</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Data</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
-          <th style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Nº</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Aluno</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Curso</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Turma</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Professor</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Data</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;border-right:1px solid var(--border)">Status</th>
+          <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -67,8 +67,8 @@
             <% }else{ %><span class="badge badge-secondary"><%= m.status %></span><% } %>
           </td>
           <td class="actions" style="text-align:center;justify-content:center">
-            <a href="/alunos/<%= m.aluno_id %>" class="btn btn-secondary btn-sm btn-icon" title="Ver no Perfil do Aluno"><i class="bi bi-eye"></i></a>
-            <a href="/relatorios/comprovante/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" title="Comprovante" target="_blank"><i class="bi bi-printer"></i></a>
+            <a href="/alunos/<%= m.aluno_id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Ver matrícula de <%= m.aluno_nome %> no perfil" title="Ver no Perfil do Aluno"><i class="bi bi-eye" aria-hidden="true"></i></a>
+            <a href="/relatorios/comprovante/<%= m.id %>" class="btn btn-secondary btn-sm btn-icon" aria-label="Imprimir comprovante de <%= m.aluno_nome %> (abre em nova aba)" title="Comprovante" target="_blank" rel="noopener"><i class="bi bi-printer" aria-hidden="true"></i></a>
           </td>
         </tr>
         <% }) %>

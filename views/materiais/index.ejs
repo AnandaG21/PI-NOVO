@@ -1,4 +1,4 @@
-﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/head', {title}) %>
 <%- include('../partials/sidebar') %>
 <%- include('../partials/navbar', {title}) %>
 <div class="page-header">
@@ -8,7 +8,7 @@
 <div class="card"><div class="card-body" style="padding:0">
   <% if(materiais.length===0){ %><div class="empty-state"><div class="empty-icon">🎸</div><h5>Nenhum material cadastrado</h5></div><% }else{ %>
   <table class="table">
-    <thead><tr><th>Nome</th><th>Tipo</th><th>Qtd.</th><th>Qtd. Mín.</th><th>Valor Unit.</th><th>Status</th><% if(isAdmin){ %><th>Ações</th><% } %></tr></thead>
+    <thead><tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Qtd.</th><th scope="col">Qtd. Mín.</th><th scope="col">Valor Unit.</th><th scope="col">Status</th><% if(isAdmin){ %><th scope="col">Ações</th><% } %></tr></thead>
     <tbody>
       <% materiais.forEach(m=>{ %>
       <tr>
@@ -20,9 +20,9 @@
         <td><% if(m.status==='ativo'){ %><span class="badge badge-success">Ativo</span><% }else{ %><span class="badge badge-danger">Inativo</span><% } %></td>
         <% if(isAdmin){ %>
         <td class="actions">
-          <a href="/materiais/<%= m.id %>/editar" class="btn btn-secondary btn-sm btn-icon"><i class="bi bi-pencil"></i></a>
+          <a href="/materiais/<%= m.id %>/editar" class="btn btn-secondary btn-sm btn-icon" aria-label="Editar <%= m.nome %>" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
           <form action="/materiais/<%= m.id %>?_method=DELETE" method="POST" style="margin:0">
-            <button class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Excluir material?"><i class="bi bi-trash"></i></button>
+            <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Excluir material?" aria-label="Excluir <%= m.nome %>" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i></button>
           </form>
         </td>
         <% } %>

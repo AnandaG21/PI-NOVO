@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body style="background:linear-gradient(135deg,#0f172a,#1e1b4b);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:var(--font)">
-  <div style="text-align:center;color:white;padding:24px">
-    <div style="font-size:80px;margin-bottom:16px"><%= error && error.status === 404 ? '🔍' : '⚠️' %></div>
+  <main style="text-align:center;color:white;padding:24px">
+    <div style="font-size:80px;margin-bottom:16px" aria-hidden="true"><%= error && error.status === 404 ? '🔍' : '⚠️' %></div>
     <h1 style="font-size:64px;font-weight:800;color:#a78bfa;margin:0"><%= error && error.status || 500 %></h1>
     <h2 style="font-size:20px;font-weight:600;margin:12px 0"><%= title || 'Erro interno' %></h2>
     <p style="color:#94a3b8;margin-bottom:24px"><%= message || 'Ocorreu um erro inesperado.' %></p>
@@ -20,6 +20,6 @@
     <% if (error && error.stack && error.stack.length > 0) { %>
     <pre style="margin-top:24px;background:rgba(0,0,0,.3);padding:16px;border-radius:8px;text-align:left;font-size:11px;color:#f87171;overflow:auto;max-width:600px"><%= error.stack %></pre>
     <% } %>
-  </div>
+  </main>
 </body>
 </html>

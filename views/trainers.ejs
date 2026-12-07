@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -44,15 +44,15 @@
         <img class="site-logo" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
       </a>
 
-      <nav id="navmenu" class="navmenu">
+      <nav id="navmenu" class="navmenu" aria-label="Menu principal">
         <ul>
-          <li><a href="/" class="active">Home</a></li>
+          <li><a href="/">Home</a></li>
           <li><a href="/about">Sobre</a></li>
           <li><a href="/courses">Cursos</a></li>
-          <li><a href="/trainers" class="active">Professores</a></li>
+          <li><a href="/trainers" class="active" aria-current="page">Professores</a></li>
           <li><a href="/pricing">Mensalidades</a></li>
           <li><a href="/contact">Contato</a></li>
-          <li class="dropdown"><a href="#"><span class="btn-getstarted">Entrar</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="#" aria-haspopup="true" aria-expanded="false"><span class="btn-getstarted">Entrar</span> <i class="bi bi-chevron-down toggle-dropdown" aria-hidden="true"></i></a>
             <ul>
               <li><a href="/administrador">Administrador</a></li>
               <li><a href="/professor">Professor</a></li>
@@ -60,12 +60,12 @@
             </ul>
           </li>
         </ul>
-        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="navmenu"></button>
       </nav>  
     </div>
   </header>
 
-  <main class="main">
+  <main id="main-content" class="main">
 
     <!-- Page Title -->
     <div class="page-title" data-aos="fade">
@@ -79,11 +79,11 @@
           </div>
         </div>
       </div>
-      <nav class="breadcrumbs">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
         <div class="container">
           <ol>
             <li><a href="/">Home</a></li>
-            <li class="current">Professores</li>
+            <li class="current" aria-current="page">Professores</li>
           </ol>
         </div>
       </nav>
@@ -103,9 +103,9 @@
                 <span data-site-field="prof1_especialidade"><%= site.prof1_especialidade %></span>
                 <p data-site-field="prof1_bio"><%= site.prof1_bio %></p>
                 <div class="social">
-                  <a href="<%= site.prof1_facebook || '' %>"><i class="bi bi-facebook"></i></a>
-                  <a href="<%= site.prof1_instagram || '' %>"><i class="bi bi-instagram"></i></a>
-                  <a href="<%= site.prof1_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
+                  <a href="<%= site.prof1_facebook || '' %>" aria-label="Facebook de <%= site.prof1_nome %>"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+                  <a href="<%= site.prof1_instagram || '' %>" aria-label="Instagram de <%= site.prof1_nome %>"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+                  <a href="<%= site.prof1_linkedin || '' %>" aria-label="LinkedIn de <%= site.prof1_nome %>"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
                 </div>
               </div>
             </div>
@@ -119,9 +119,9 @@
                 <span data-site-field="prof2_especialidade"><%= site.prof2_especialidade %></span>
                 <p data-site-field="prof2_bio"><%= site.prof2_bio %></p>
                 <div class="social">
-                  <a href="<%= site.prof2_facebook || '' %>"><i class="bi bi-facebook"></i></a>
-                  <a href="<%= site.prof2_instagram || '' %>"><i class="bi bi-instagram"></i></a>
-                  <a href="<%= site.prof2_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
+                  <a href="<%= site.prof2_facebook || '' %>" aria-label="Facebook de <%= site.prof2_nome %>"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+                  <a href="<%= site.prof2_instagram || '' %>" aria-label="Instagram de <%= site.prof2_nome %>"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+                  <a href="<%= site.prof2_linkedin || '' %>" aria-label="LinkedIn de <%= site.prof2_nome %>"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
                 </div>
               </div>
             </div>
@@ -135,9 +135,9 @@
                 <span data-site-field="prof3_especialidade"><%= site.prof3_especialidade %></span>
                 <p data-site-field="prof3_bio"><%= site.prof3_bio %></p>
                 <div class="social">
-                  <a href="<%= site.prof3_facebook || '' %>"><i class="bi bi-facebook"></i></a>
-                  <a href="<%= site.prof3_instagram || '' %>"><i class="bi bi-instagram"></i></a>
-                  <a href="<%= site.prof3_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
+                  <a href="<%= site.prof3_facebook || '' %>" aria-label="Facebook de <%= site.prof3_nome %>"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+                  <a href="<%= site.prof3_instagram || '' %>" aria-label="Instagram de <%= site.prof3_nome %>"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+                  <a href="<%= site.prof3_linkedin || '' %>" aria-label="LinkedIn de <%= site.prof3_nome %>"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
                 </div>
               </div>
             </div>
@@ -187,7 +187,7 @@
   </footer>
 
   <!-- Scroll Top -->
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Voltar ao topo"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
 
   <!-- Preloader -->
   <div id="preloader"></div>

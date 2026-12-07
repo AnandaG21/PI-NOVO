@@ -4,6 +4,7 @@
 -- ============================================================
 
 -- Limpa tabelas se existirem (ordem inversa de dependência)
+DROP TABLE IF EXISTS pagamentos_mp CASCADE;
 DROP TABLE IF EXISTS boletos CASCADE;
 DROP TABLE IF EXISTS mensalidades CASCADE;
 DROP TABLE IF EXISTS avaliacoes CASCADE;
@@ -240,7 +241,7 @@ CREATE TABLE avaliacoes (
   turma_id         INTEGER NOT NULL REFERENCES turmas(id) ON DELETE CASCADE,
   professor_id     INTEGER NOT NULL REFERENCES professores(id) ON DELETE RESTRICT,
   data_avaliacao   DATE    DEFAULT CURRENT_DATE,
-  conceito         VARCHAR(10),
+  conceito         VARCHAR(30),
   nota             NUMERIC(4,2),
   evolucao_tecnica TEXT,
   evolucao_musical TEXT,
@@ -290,8 +291,29 @@ CREATE TABLE boletos (
   descricao      TEXT,
   pdf_url        TEXT,
   gateway_ref    VARCHAR(255),
+  codigo_barras  TEXT,
   status         VARCHAR(20) DEFAULT 'aberto' CHECK (status IN ('aberto', 'pago', 'vencido', 'cancelado')),
   created_at     TIMESTAMP DEFAULT NOW()
+);
+
+-- ============================================================
+-- HISTÓRICO DE COBRANÇAS MERCADO PAGO (Orders / Payments)
+-- ============================================================
+CREATE TABLE pagamentos_mp (
+  id             SERIAL PRIMARY KEY,
+  mensalidade_id INTEGER NOT NULL REFERENCES mensalidades(id) ON DELETE CASCADE,
+  gateway_id     VARCHAR(255) UNIQUE NOT NULL,
+  tipo_api       VARCHAR(20) NOT NULL DEFAULT 'order',
+  metodo         VARCHAR(30) NOT NULL,
+  valor          NUMERIC(10,2) NOT NULL,
+  status         VARCHAR(30) NOT NULL DEFAULT 'pending',
+  ticket_url     TEXT,
+  copia_cola     TEXT,
+  qrcode_base64  TEXT,
+  codigo_barras  TEXT,
+  expira_em      TIMESTAMPTZ,
+  created_at     TIMESTAMPTZ DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- ============================================================
@@ -324,6 +346,7 @@ CREATE INDEX idx_matriculas_turma ON matriculas(turma_id);
 CREATE INDEX idx_mensalidades_aluno ON mensalidades(aluno_id);
 CREATE INDEX idx_mensalidades_status ON mensalidades(status);
 CREATE INDEX idx_mensalidades_vencimento ON mensalidades(vencimento);
+CREATE INDEX idx_pagamentos_mp_mensalidade ON pagamentos_mp(mensalidade_id);
 CREATE INDEX idx_presencas_aluno ON presencas(aluno_id);
 CREATE INDEX idx_presencas_diario ON presencas(diario_id);
 CREATE INDEX idx_diario_turma ON diario_classe(turma_id);

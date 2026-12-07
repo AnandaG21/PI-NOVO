@@ -207,21 +207,23 @@ const matriculaController = {
 
       // Gera mensalidades se solicitado
       if (gerar_mensalidades && valor_mensalidade && qtd_parcelas) {
-        const parcelas = parseInt(qtd_parcelas) || 1;
-        const dia = parseInt(dia_vencimento) || 10;
-        const hoje = new Date();
+        const parcelas = Math.max(1, parseInt(qtd_parcelas, 10) || 1);
+        const dia = Math.min(28, Math.max(1, parseInt(dia_vencimento, 10) || 10));
+        const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+        const [anoBase, mesBase] = hojeISO.split('-').map(Number);
         for (let i = 0; i < parcelas; i++) {
-          const dataVencimento = new Date(hoje.getFullYear(), hoje.getMonth() + i, dia);
-          const mesRef = dataVencimento.getMonth() + 1;
-          const anoRef = dataVencimento.getFullYear();
+          const d = new Date(Date.UTC(anoBase, (mesBase - 1) + i, dia));
+          const mesRef = d.getUTCMonth() + 1;
+          const anoRef = d.getUTCFullYear();
+          const vencISO = `${anoRef}-${String(mesRef).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
           try {
             await Mensalidade.create({
               matricula_id: matricula.id,
               aluno_id: aluno.id,
               mes_referencia: mesRef,
               ano_referencia: anoRef,
-              valor: parseFloat(valor_mensalidade),
-              vencimento: dataVencimento.toISOString().slice(0,10)
+              valor: Number(parseFloat(valor_mensalidade).toFixed(2)),
+              vencimento: vencISO
             });
           } catch (e) {
             // Ignora duplicatas (mesmo mês/ano)
@@ -241,13 +243,15 @@ const matriculaController = {
 
   visualizar: async (req, res) => {
     try {
+      await Mensalidade.atualizarVencidas();
       const matricula = await Matricula.findByPk(req.params.id);
       if (!matricula) { req.session.error = 'Matrícula não encontrada.'; return res.redirect('/matriculas'); }
       const [mensalidades] = await db.query(`
         SELECT * FROM mensalidades WHERE matricula_id = $1 ORDER BY ano_referencia, mes_referencia
       `, [matricula.id]);
       mensalidades.forEach(m => Object.assign(m, Mensalidade.calcularEncargos(m)));
-      res.render('matriculas/show', { title: 'Matrícula ' + matricula.numero, matricula, mensalidades });
+      const totalEmAberto = mensalidades.filter(m => m.status === 'pendente' || m.status === 'vencido').length;
+      res.render('matriculas/show', { title: 'Matrícula ' + matricula.numero, matricula, mensalidades, totalEmAberto });
     } catch (err) {
       req.session.error = 'Erro ao carregar matrícula.';
       res.redirect('/matriculas');
@@ -257,7 +261,26 @@ const matriculaController = {
   cancelar: async (req, res) => {
     try {
       await Matricula.update({ status: 'cancelada' }, { where: { id: req.params.id } });
-      req.session.success = 'Matrícula cancelada.';
+      let qtdCanceladas = 0;
+      if (req.body && (req.body.cancelar_mensalidades === '1' || req.body.cancelar_mensalidades === 'on')) {
+        const [, meta] = await db.query(
+          `UPDATE mensalidades
+              SET status = 'cancelado', updated_at = NOW()
+            WHERE matricula_id = $1 AND status IN ('pendente', 'vencido')`,
+          [req.params.id]
+        );
+        qtdCanceladas = meta.rowCount || 0;
+        await db.query(
+          `UPDATE boletos
+              SET status = 'cancelado'
+            WHERE status <> 'pago'
+              AND mensalidade_id IN (SELECT id FROM mensalidades WHERE matricula_id = $1 AND status = 'cancelado')`,
+          [req.params.id]
+        );
+      }
+      req.session.success = qtdCanceladas > 0
+        ? `Matrícula cancelada junto com ${qtdCanceladas} mensalidade(s) em aberto.`
+        : 'Matrícula cancelada.';
       res.redirect('/matriculas/' + req.params.id);
     } catch (err) {
       req.session.error = 'Erro ao cancelar.';
@@ -398,22 +421,23 @@ const matriculaController = {
 
       // Gera mensalidades se solicitado
       if (gerar_mensalidades && valor_mensalidade && qtd_parcelas) {
-        const parcelas = parseInt(qtd_parcelas) || 1;
-        const dia = parseInt(dia_vencimento) || 10;
-        const hojeDate = new Date();
+        const parcelas = Math.max(1, parseInt(qtd_parcelas, 10) || 1);
+        const dia = Math.min(28, Math.max(1, parseInt(dia_vencimento, 10) || 10));
+        const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+        const [anoBase, mesBase] = hojeISO.split('-').map(Number);
         for (let i = 0; i < parcelas; i++) {
-          const dataVencimento = new Date(hojeDate.getFullYear(), hojeDate.getMonth() + i, dia);
-          const mesRef = dataVencimento.getMonth() + 1;
-          const anoRef = dataVencimento.getFullYear();
+          const d = new Date(Date.UTC(anoBase, (mesBase - 1) + i, dia));
+          const mesRef = d.getUTCMonth() + 1;
+          const anoRef = d.getUTCFullYear();
+          const vencISO = `${anoRef}-${String(mesRef).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
           try {
-            const Mensalidade = require('../models/mensalidade');
             await Mensalidade.create({
               matricula_id: matricula.id,
-              aluno_id: parseInt(aluno_id),
+              aluno_id: parseInt(aluno_id, 10),
               mes_referencia: mesRef,
               ano_referencia: anoRef,
-              valor: parseFloat(valor_mensalidade),
-              vencimento: dataVencimento.toISOString().slice(0,10)
+              valor: Number(parseFloat(valor_mensalidade).toFixed(2)),
+              vencimento: vencISO
             });
           } catch (e) { /* ignora duplicatas */ }
         }

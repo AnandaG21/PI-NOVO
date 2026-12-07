@@ -1,4 +1,4 @@
-﻿<%- include('../partials/head', {title}) %>
+<%- include('../partials/head', {title}) %>
 <%- include('../partials/sidebar') %>
 <%- include('../partials/navbar', {title}) %>
 <div class="page-header">
@@ -11,7 +11,7 @@
     <div class="card-header" style="background:var(--primary-light)"><h5 style="color:var(--primary)"><i class="bi bi-calendar-day"></i> <%= dia %></h5></div>
     <div class="card-body" style="padding:0">
       <table class="table">
-        <thead><tr><th>Horário</th><th>Turma</th><th>Curso</th><th>Professor</th><% if(isAdmin){ %><th>Ação</th><% } %></tr></thead>
+        <thead><tr><th scope="col">Horário</th><th scope="col">Turma</th><th scope="col">Curso</th><th scope="col">Professor</th><% if(isAdmin){ %><th scope="col">Ação</th><% } %></tr></thead>
         <tbody>
           <% grade[dia].forEach(h => { %>
           <tr>
@@ -22,7 +22,7 @@
             <% if(isAdmin){ %>
             <td>
               <form action="/horarios/<%= h.id %>?_method=DELETE" method="POST" style="margin:0">
-                <button class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Remover este horário?"><i class="bi bi-trash"></i></button>
+                <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" data-confirm="Remover este horário?" aria-label="Remover horário de <%= h.turma_nome %>" title="Remover horário"><i class="bi bi-trash" aria-hidden="true"></i></button>
               </form>
             </td>
             <% } %>

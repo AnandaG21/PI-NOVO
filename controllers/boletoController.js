@@ -8,6 +8,7 @@ const boletoController = {
 
   listar: async (req, res) => {
     try {
+      await db.ensureFinanceiroSchema();
       const { status, aluno_id } = req.query;
       const perfil = req.session.usuario.perfil;
       const where = {};
@@ -46,6 +47,7 @@ const boletoController = {
   // GET /boletos/:id — Visualiza/imprime boleto
   visualizar: async (req, res) => {
     try {
+      await db.ensureFinanceiroSchema();
       const boleto = await Boleto.findByPk(req.params.id);
       if (!boleto) { req.session.error = 'Boleto não encontrado.'; return res.redirect('/boletos'); }
       const perfil = req.session.usuario.perfil;
@@ -55,8 +57,10 @@ const boletoController = {
         req.session.error = 'Acesso negado.';
         return res.redirect('/boletos');
       }
-      // Atualiza status se vencido
-      if (boleto.status === 'aberto' && new Date(boleto.vencimento) < new Date()) {
+      // Atualiza status se vencido (no fuso de Brasília)
+      const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+      const vencISO = Mensalidade.extrairDataISO(boleto.vencimento);
+      if (boleto.status === 'aberto' && vencISO && vencISO < hojeISO) {
         await Boleto.update({ status: 'vencido' }, { where: { id: boleto.id } });
         boleto.status = 'vencido';
       }

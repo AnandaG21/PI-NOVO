@@ -1,6 +1,7 @@
 require('dotenv').config();
 const crypto = require('crypto');
 const { MercadoPagoConfig, Order, Payment, Preference } = require('mercadopago');
+const IntegracaoConfig = require('../models/integracaoConfig');
 
 /**
  * Serviço de Integração com a API do Mercado Pago
@@ -14,6 +15,14 @@ const { MercadoPagoConfig, Order, Payment, Preference } = require('mercadopago')
 let avisoWebhookSecretExibido = false;
 
 function getAccessToken() {
+  const snap = IntegracaoConfig.getSnapshotSync();
+  if (snap.mp_ativo_custom) {
+    const customToken = String(snap.mp_access_token || '').trim();
+    if (!customToken || customToken === 'SEU_MERCADO_PAGO_ACCESS_TOKEN' || customToken.startsWith('INSIRA_')) {
+      return '';
+    }
+    return customToken;
+  }
   const token = (process.env.MP_ACCESS_TOKEN || process.env.MERCADOPAGO_ACCESS_TOKEN || '').trim();
   if (!token || token === 'SEU_MERCADO_PAGO_ACCESS_TOKEN' || token.startsWith('INSIRA_')) {
     return '';
@@ -315,6 +324,10 @@ const mercadoPagoService = {
    * (no painel atual do Mercado Pago, credenciais de teste também começam com APP_USR-).
    */
   isSandbox() {
+    const snap = IntegracaoConfig.getSnapshotSync();
+    if (snap.mp_ativo_custom) {
+      return Boolean(snap.mp_sandbox) || getAccessToken().startsWith('TEST-');
+    }
     const flag = String(process.env.MP_SANDBOX || '').trim().toLowerCase();
     if (flag === 'true' || flag === '1') return true;
     if (flag === 'false' || flag === '0') return false;
@@ -323,9 +336,44 @@ const mercadoPagoService = {
 
   /** Retorna a Public Key para uso no frontend (Card Payment Brick) */
   getPublicKey() {
+    const snap = IntegracaoConfig.getSnapshotSync();
+    if (snap.mp_ativo_custom) {
+      const pkCustom = String(snap.mp_public_key || '').trim();
+      if (!pkCustom || pkCustom === 'SEU_MERCADO_PAGO_PUBLIC_KEY' || pkCustom.startsWith('INSIRA_')) return '';
+      return pkCustom;
+    }
     const pk = (process.env.MP_PUBLIC_KEY || process.env.MERCADOPAGO_PUBLIC_KEY || '').trim();
     if (!pk || pk === 'SEU_MERCADO_PAGO_PUBLIC_KEY' || pk.startsWith('INSIRA_')) return '';
     return pk;
+  },
+
+  /** Testa a conexão com a conta ativa do Mercado Pago (/users/me) */
+  async testarConexao() {
+    await IntegracaoConfig.carregar(true);
+    const token = getAccessToken();
+    if (!token) {
+      return { sucesso: false, erro: 'Access Token do Mercado Pago não está configurado.' };
+    }
+    try {
+      const resp = await fetch('https://api.mercadopago.com/users/me', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { sucesso: false, erro: data.message || `Falha na autenticação (HTTP ${resp.status}).` };
+      }
+      const nome = [data.first_name, data.last_name].filter(Boolean).join(' ') || data.nickname || `Conta #${data.id}`;
+      return {
+        sucesso: true,
+        contaId: data.id,
+        nome,
+        email: data.email || '',
+        nickname: data.nickname || '',
+        sandbox: this.isSandbox()
+      };
+    } catch (err) {
+      return { sucesso: false, erro: err.message || 'Erro de conexão com o Mercado Pago.' };
+    }
   },
 
   /** Verifica se o ID é uma referência válida do Mercado Pago (Order ORD... ou Payment numérico) */
@@ -350,7 +398,10 @@ const mercadoPagoService = {
    * quando MP_WEBHOOK_SECRET estiver configurado no .env.
    */
   validarAssinaturaWebhook({ headers = {}, dataId }) {
-    const secret = (process.env.MP_WEBHOOK_SECRET || process.env.MERCADOPAGO_WEBHOOK_SECRET || '').trim();
+    const snap = IntegracaoConfig.getSnapshotSync();
+    const secret = snap.mp_ativo_custom
+      ? String(snap.mp_webhook_secret || '').trim()
+      : (process.env.MP_WEBHOOK_SECRET || process.env.MERCADOPAGO_WEBHOOK_SECRET || '').trim();
     if (!secret) {
       if (!avisoWebhookSecretExibido) {
         avisoWebhookSecretExibido = true;

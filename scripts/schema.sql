@@ -5,6 +5,7 @@
 
 -- Limpa tabelas se existirem (ordem inversa de dependência)
 DROP TABLE IF EXISTS user_sessions CASCADE;
+DROP TABLE IF EXISTS sistema_integracoes CASCADE;
 DROP TABLE IF EXISTS site_config CASCADE;
 DROP TABLE IF EXISTS pagamentos_mp CASCADE;
 DROP TABLE IF EXISTS boletos CASCADE;
@@ -30,7 +31,7 @@ CREATE TABLE usuarios (
   nome       VARCHAR(150) NOT NULL,
   email      VARCHAR(150) UNIQUE NOT NULL,
   senha      VARCHAR(255) NOT NULL,
-  perfil     VARCHAR(20)  NOT NULL CHECK (perfil IN ('admin', 'professor', 'aluno', 'responsavel')),
+  perfil     VARCHAR(20)  NOT NULL CHECK (perfil IN ('super_admin', 'admin', 'professor', 'aluno', 'responsavel')),
   ativo              BOOLEAN      DEFAULT TRUE,
   trocar_senha       BOOLEAN      NOT NULL DEFAULT FALSE,
   reset_token        VARCHAR(255),
@@ -327,6 +328,34 @@ CREATE TABLE site_config (
   valor      TEXT NOT NULL DEFAULT '',
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- ============================================================
+-- INTEGRAÇÕES DO SISTEMA (E-mail e Mercado Pago - credenciais criptografadas)
+-- ============================================================
+CREATE TABLE sistema_integracoes (
+  id                          INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  permitir_admin_integracoes  BOOLEAN NOT NULL DEFAULT FALSE,
+  email_provider              VARCHAR(20) NOT NULL DEFAULT 'env',
+  email_host                  VARCHAR(255),
+  email_port                  INTEGER DEFAULT 465,
+  email_secure                BOOLEAN NOT NULL DEFAULT TRUE,
+  email_user                  VARCHAR(255),
+  email_pass_enc              TEXT,
+  email_from                  VARCHAR(255),
+  email_from_name             VARCHAR(150),
+  resend_api_key_enc          TEXT,
+  resend_from                 VARCHAR(255),
+  sendgrid_api_key_enc        TEXT,
+  mp_ativo_custom             BOOLEAN NOT NULL DEFAULT FALSE,
+  mp_public_key               VARCHAR(255),
+  mp_access_token_enc         TEXT,
+  mp_webhook_secret_enc       TEXT,
+  mp_sandbox                  BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_by                  INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  updated_at                  TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO sistema_integracoes (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
 -- ============================================================
 -- SESSÕES PERSISTENTES (connect-pg-simple)

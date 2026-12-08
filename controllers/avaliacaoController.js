@@ -114,7 +114,6 @@ const avaliacaoController = {
 
       const turmaId = req.query.turma_id ? parseInt(req.query.turma_id, 10) : null;
       let turmaSelecionada = null;
-      let alunosComAvaliacoes = [];
 
       if (turmaId && !Number.isNaN(turmaId)) {
         if (perfil === 'professor' && !await professorResponsavelPelaTurma(turmaId, req.session.professor_id)) {
@@ -122,24 +121,53 @@ const avaliacaoController = {
           return res.redirect('/dashboard');
         }
         turmaSelecionada = turmas.find((t) => Number(t.id) === turmaId) || await Turma.findByPk(turmaId);
-        const alunos = await Turma.getAlunos(turmaId);
-        alunosComAvaliacoes = await Promise.all(alunos.map(async (a) => {
-          const [avs] = await db.query(
-            `SELECT av.*,
-                    al.nome as aluno_nome,
-                    t.nome as turma_nome,
-                    p.nome as professor_nome
-             FROM avaliacoes av
-             LEFT JOIN alunos al ON av.aluno_id = al.id
-             LEFT JOIN turmas t ON av.turma_id = t.id
-             LEFT JOIN professores p ON av.professor_id = p.id
-             WHERE av.aluno_id = $1 AND av.turma_id = $2
-             ORDER BY av.data_avaliacao DESC, av.id DESC LIMIT 1`,
-            [a.id, turmaId]
-          );
-          return { ...a, ultimaAvaliacao: avs[0] || null };
-        }));
       }
+
+      const params = [];
+      let whereExtra = '';
+      if (perfil === 'professor') {
+        params.push(req.session.professor_id);
+        whereExtra += ` AND t.professor_id = $${params.length}`;
+      }
+      if (turmaId && !Number.isNaN(turmaId)) {
+        params.push(turmaId);
+        whereExtra += ` AND t.id = $${params.length}`;
+      }
+
+      const [rows] = await db.query(
+        `SELECT a.id, a.ra, a.nome,
+                COALESCE(NULLIF(TRIM(a.nome_social), ''), a.nome) as nome_exibicao,
+                t.id as turma_id, t.nome as turma_nome, c.nome as curso_nome,
+                av.id as ultima_av_id, av.data_avaliacao as ultima_av_data, av.conceito as ultima_av_conceito
+         FROM matriculas m
+         JOIN alunos a ON m.aluno_id = a.id
+         JOIN turmas t ON m.turma_id = t.id
+         JOIN cursos c ON t.curso_id = c.id
+         LEFT JOIN LATERAL (
+           SELECT id, data_avaliacao, conceito
+           FROM avaliacoes
+           WHERE aluno_id = a.id AND turma_id = t.id
+           ORDER BY data_avaliacao DESC, id DESC
+           LIMIT 1
+         ) av ON TRUE
+         WHERE m.status = 'ativa' AND a.status = 'ativo' AND t.status = 'ativa'
+         ${whereExtra}
+         ORDER BY a.nome ASC, t.nome ASC`,
+        params
+      );
+
+      const alunosComAvaliacoes = rows.map((r) => ({
+        id: r.id,
+        ra: r.ra,
+        nome: r.nome,
+        nome_exibicao: r.nome_exibicao,
+        turma_id: r.turma_id,
+        turma_nome: r.turma_nome,
+        curso_nome: r.curso_nome,
+        ultimaAvaliacao: r.ultima_av_id
+          ? { id: r.ultima_av_id, data_avaliacao: r.ultima_av_data, conceito: r.ultima_av_conceito }
+          : null
+      }));
 
       const hoje = hojeISOBR();
 

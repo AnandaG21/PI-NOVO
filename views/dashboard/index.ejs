@@ -19,7 +19,9 @@
             <a href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova
               Matrícula</a>
             <a href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
-            <a href="/usuarios" class="btn btn-secondary"><i class="bi bi-person-gear"></i> Usuários</a>
+            <% if (podeAcessarIntegracoes) { %>
+            <a href="/integracoes" class="btn btn-secondary"><i class="bi bi-plug-fill"></i> Integrações</a>
+            <% } %>
             <a href="/dashboard/site" class="btn btn-success"><i class="bi bi-palette"></i> Personalizar Site</a>
           </div>
         </div>

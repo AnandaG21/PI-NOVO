@@ -16,7 +16,7 @@
         <input type="hidden" name="perfil" value="aluno">
         <div class="form-control" style="background:#f7faf9">Aluno <small>— conta criada automaticamente pela matrícula</small></div>
       <% } else { %>
-        <select id="usr_perfil" name="perfil" class="form-select"><option value="admin" <%= u&&u.perfil==='admin'?'selected':'' %>>Administrador</option><option value="professor" <%= u&&u.perfil==='professor'?'selected':'' %>>Professor</option><option value="responsavel" <%= u&&u.perfil==='responsavel'?'selected':'' %>>Responsável</option></select>
+        <select id="usr_perfil" name="perfil" class="form-select"><option value="super_admin" <%= u&&u.perfil==='super_admin'?'selected':'' %>>Adm Superior</option><option value="admin" <%= !u||u.perfil==='admin'?'selected':'' %>>Administrador</option><option value="professor" <%= u&&u.perfil==='professor'?'selected':'' %>>Professor</option><option value="responsavel" <%= u&&u.perfil==='responsavel'?'selected':'' %>>Responsável</option></select>
       <% } %>
     </div>
     <% if (u) { %>

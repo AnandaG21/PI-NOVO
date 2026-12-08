@@ -102,140 +102,111 @@
   }
 </style>
 
-<div class="page-header mb-4">
+<div class="page-header">
   <div>
-    <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">
-      <i class="bi bi-graph-up" style="color:var(--primary)"></i> Desempenho dos Alunos
-    </h1>
-    <% if (turmaSelecionada) { %>
-    <p style="margin:6px 0 0;color:#475569;font-size:14px">
-      <strong><%= turmaSelecionada.nome %></strong> (<%= turmaSelecionada.curso_nome %>)
-    </p>
-    <% } %>
-  </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <% if (turmaId && turmas && turmas.length > 1) { %>
-    <a href="/desempenho" class="btn btn-secondary">
-      <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Trocar turma
-    </a>
-    <% } %>
-    <a href="/dashboard" class="btn btn-secondary">
-      <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
-    </a>
+    <h1><i class="bi bi-graph-up" style="color:var(--primary)"></i> Desempenho dos Alunos</h1>
+    <p class="text-muted fs-sm"><%= alunos.length %> registro(s)</p>
   </div>
 </div>
 
-<% if (!turmaId) { %>
-<!-- Estado inicial: seletor de turma -->
-<div class="card">
-  <div class="card-body">
-    <% if (turmas && turmas.length > 0) { %>
-    <form method="GET" action="/desempenho" style="max-width:480px;margin:12px auto;text-align:center">
-      <label for="filtro_turma_id" class="form-label" style="font-weight:600;color:#000;display:block;margin-bottom:10px">
-        Selecione uma turma para acompanhar e avaliar os alunos
-      </label>
-      <div style="display:flex;gap:10px;justify-content:center">
-        <select id="filtro_turma_id" name="turma_id" class="form-select" required>
-          <option value="">Escolha a turma...</option>
-          <% turmas.forEach(t => { %>
-          <option value="<%= t.id %>"><%= t.nome %> (<%= t.curso_nome %>)</option>
-          <% }) %>
-        </select>
-        <button type="submit" class="btn btn-primary">Abrir</button>
-      </div>
-    </form>
-    <% } else { %>
-    <div class="empty-state">
-      <h5>Nenhuma turma ativa disponível</h5>
-    </div>
-    <% } %>
-  </div>
-</div>
-
-<% } else if (alunos.length === 0) { %>
-<div class="card">
-  <div class="card-body">
-    <div class="empty-state">
-      <h5>Nenhum aluno matriculado nesta turma</h5>
-    </div>
-  </div>
-</div>
-
-<% } else { %>
-<!-- Tabela de Alunos -->
-<div class="card">
-  <div class="card-header" style="background:#e6f4ea;color:#000000">
-    <h5 style="margin:0;font-weight:700;color:#000000">
-      <i class="bi bi-people-fill"></i> Alunos da Turma
-      <span style="font-weight:400;font-size:13px;margin-left:8px;color:#000000">(<%= alunos.length %> aluno(s))</span>
-    </h5>
-  </div>
-  <div class="card-body" style="padding:0">
-    <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
-      <thead>
-        <tr style="background:#e6f4ea">
-          <th style="color:#000000;text-align:center;width:14%;border-right:1px solid var(--border)">RA</th>
-          <th style="color:#000000;text-align:center;width:<%= isProfessor ? '30%' : '42%' %>;border-right:1px solid var(--border)">Nome do Aluno</th>
-          <th style="color:#000000;text-align:center;width:16%;border-right:1px solid var(--border)">Última Avaliação</th>
-          <th style="color:#000000;text-align:center;width:15%;border-right:1px solid var(--border)">Conceito</th>
-          <% if (isProfessor) { %>
-          <th style="color:#000000;text-align:center;width:12%;border-right:1px solid var(--border)">Avaliar</th>
-          <% } %>
-          <th style="color:#000000;text-align:center;width:13%">Histórico</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% const nomeTurmaAtual = turmaSelecionada ? (turmaSelecionada.nome + ' (' + turmaSelecionada.curso_nome + ')') : ''; %>
-        <% alunos.forEach(a => { %>
-        <tr style="color:#000000">
-          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
-            <span class="badge badge-secondary" style="color:#000000"><%= a.ra %></span>
-          </td>
-          <td style="text-align:center;border-right:1px solid var(--border);font-weight:600;color:#000000">
-            <%= a.nome_exibicao || a.nome %>
-          </td>
-          <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-size:13px">
-            <% if (a.ultimaAvaliacao) { %>
-              <%= formatarData(a.ultimaAvaliacao.data_avaliacao) %>
-            <% } else { %>
-              <span style="color:#64748b">—</span>
-            <% } %>
-          </td>
-          <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
-            <% if (a.ultimaAvaliacao && a.ultimaAvaliacao.conceito) { %>
-              <span class="badge <%= conceitoBadge[a.ultimaAvaliacao.conceito] || 'badge-secondary' %>">
-                <%= a.ultimaAvaliacao.conceito %>
-              </span>
-            <% } else { %>
-              <span style="color:#64748b">—</span>
-            <% } %>
-          </td>
-          <% if (isProfessor) { %>
-          <td style="text-align:center;border-right:1px solid var(--border)">
-            <button type="button" class="btn btn-primary btn-sm btn-avaliar"
-              data-aluno-id="<%= a.id %>"
-              data-aluno-nome="<%= a.nome_exibicao || a.nome %>"
-              data-turma-id="<%= turmaId %>"
-              data-turma-nome="<%= nomeTurmaAtual %>"
-              data-hoje="<%= hoje %>"
-              title="Registrar Avaliação">
-              <i class="bi bi-clipboard2-plus"></i> Avaliar
-            </button>
-          </td>
-          <% } %>
-          <td style="text-align:center">
-            <a href="/desempenho/aluno/<%= a.id %>/turma/<%= turmaId %>" class="btn btn-secondary btn-sm"
-              title="Ver histórico de avaliações">
-              <i class="bi bi-clock-history"></i> Histórico
-            </a>
-          </td>
-        </tr>
+<div class="card mb-3">
+  <div class="card-body" style="padding:14px 20px">
+    <form method="GET" action="/desempenho" class="filter-bar">
+      <select name="turma_id" class="form-select" aria-label="Filtrar por turma" style="width:auto">
+        <option value="">Todas as turmas</option>
+        <% turmas.forEach(t => { %>
+        <option value="<%= t.id %>" <%= (filtros && filtros.turma_id == t.id) || turmaId == t.id ? 'selected' : '' %>><%= t.nome %> (<%= t.curso_nome %>)</option>
         <% }) %>
-      </tbody>
-    </table>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+      <a href="/desempenho" class="btn btn-secondary btn-sm">Limpar</a>
+    </form>
   </div>
 </div>
-<% } %>
+
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <% if (alunos.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">📈</div>
+      <h5>Nenhum aluno encontrado</h5>
+    </div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="background:#e6f4ea !important">
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:12%;border-right:1px solid var(--border)">RA</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:<%= isProfessor ? '24%' : '28%' %>;border-right:1px solid var(--border)">ALUNO</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:20%;border-right:1px solid var(--border)">TURMA</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:14%;border-right:1px solid var(--border)">ÚLTIMA AVALIAÇÃO</th>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:14%;border-right:1px solid var(--border)">CONCEITO</th>
+            <% if (isProfessor) { %>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:8%;border-right:1px solid var(--border)">AVALIAR</th>
+            <% } %>
+            <th scope="col" style="background:#e6f4ea !important;color:#000000 !important;text-align:center;width:<%= isProfessor ? '8%' : '12%' %>">HISTÓRICO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% alunos.forEach(a => {
+               const rowTurmaId = a.turma_id || turmaId;
+               const rowTurmaNome = a.turma_nome ? (a.turma_nome + (a.curso_nome ? ' (' + a.curso_nome + ')' : '')) : (turmaSelecionada ? (turmaSelecionada.nome + ' (' + turmaSelecionada.curso_nome + ')') : '');
+          %>
+          <tr style="color:#000000">
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+              <span class="badge badge-secondary" style="color:#000000"><%= a.ra %></span>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);font-weight:600;color:#000000">
+              <%= a.nome_exibicao || a.nome %>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+              <a href="/turmas/<%= rowTurmaId %>" style="font-weight:600;color:#000000"><%= a.turma_nome || (turmaSelecionada ? turmaSelecionada.nome : '—') %></a>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-size:13px;white-space:nowrap">
+              <% if (a.ultimaAvaliacao) { %>
+                <strong><%= formatarData(a.ultimaAvaliacao.data_avaliacao) %></strong>
+              <% } else { %>
+                <span style="color:#64748b">—</span>
+              <% } %>
+            </td>
+            <td style="text-align:center;border-right:1px solid var(--border);color:#000000">
+              <% if (a.ultimaAvaliacao && a.ultimaAvaliacao.conceito) { %>
+                <span class="badge <%= conceitoBadge[a.ultimaAvaliacao.conceito] || 'badge-secondary' %>">
+                  <%= a.ultimaAvaliacao.conceito %>
+                </span>
+              <% } else { %>
+                <span style="color:#64748b">—</span>
+              <% } %>
+            </td>
+            <% if (isProfessor) { %>
+            <td style="text-align:center;border-right:1px solid var(--border)">
+              <button type="button" class="btn btn-primary btn-sm btn-icon btn-avaliar"
+                data-aluno-id="<%= a.id %>"
+                data-aluno-nome="<%= a.nome_exibicao || a.nome %>"
+                data-turma-id="<%= rowTurmaId %>"
+                data-turma-nome="<%= rowTurmaNome %>"
+                data-hoje="<%= hoje %>"
+                aria-label="Avaliar <%= a.nome_exibicao || a.nome %>"
+                title="Registrar Avaliação">
+                <i class="bi bi-clipboard2-plus" aria-hidden="true"></i>
+              </button>
+            </td>
+            <% } %>
+            <td class="actions" style="text-align:center">
+              <a href="/desempenho/aluno/<%= a.id %>/turma/<%= rowTurmaId %>" class="btn btn-secondary btn-sm btn-icon"
+                aria-label="Ver histórico de avaliações de <%= a.nome_exibicao || a.nome %>"
+                title="Ver histórico de avaliações">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+              </a>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
 
 <% if (isProfessor) { %>
 <!-- ===================== MODAL DE AVALIAÇÃO SIMPLIFICADO ===================== -->
@@ -394,7 +365,7 @@ function abrirModalAvaliacao(alunoId, alunoNome, tId, turmaNome, dataHoje) {
   document.getElementById('formAvaliacao').reset();
   document.getElementById('modal_aluno_id').value = alunoId;
   document.getElementById('modal_turma_id').value = tId;
-  document.getElementById('modal_return_to').value = '/desempenho?turma_id=' + tId;
+  document.getElementById('modal_return_to').value = window.location.search ? ('/desempenho' + window.location.search) : '/desempenho';
   document.getElementById('modal_aluno_nome_texto').textContent = alunoNome;
   document.getElementById('modal_turma_nome_texto').textContent = turmaNome;
   document.getElementById('modal_data').value = dataHoje;

@@ -22,7 +22,7 @@ router.get('/login', authController.showLogin);
 router.post('/login', rateLimitLogin, (req, res) => authController.login(req, res));
 
 router.get('/administrador', authController.showLoginPorPerfil('administrador'));
-router.post('/administrador', rateLimitLogin, authController.loginPorPerfil('admin', '/administrador'));
+router.post('/administrador', rateLimitLogin, authController.loginPorPerfil(['super_admin', 'admin'], '/administrador'));
 router.get('/professor', authController.showLoginPorPerfil('professor'));
 router.post('/professor', rateLimitLogin, authController.loginPorPerfil('professor', '/professor'));
 router.get('/aluno', authController.showLoginPorPerfil('aluno'));

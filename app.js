@@ -12,7 +12,9 @@ const PgSession = require('connect-pg-simple')(session);
 const authRoutes = require('./routes/authRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const SiteConfig = require('./models/siteConfig');
+const IntegracaoConfig = require('./models/integracaoConfig');
 const usuarioRoutes = require('./routes/usuarioRoutes');
+const integracaoRoutes = require('./routes/integracaoRoutes');
 const alunoRoutes = require('./routes/alunoRoutes');
 const professorRoutes = require('./routes/professorRoutes');
 const cursoRoutes = require('./routes/cursoRoutes');
@@ -49,7 +51,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Webhook oficial Mercado Pago (antes da sessão e de SiteConfig para evitar queries extras)
 const webhookRateLimit = criarRateLimiter({ windowMs: 60 * 1000, max: 120, mensagem: 'Muitas notificações.', responderJson: true });
-app.post('/webhook/mercadopago', webhookRateLimit, require('./controllers/mensalidadeController').webhookMp);
+app.post('/webhook/mercadopago', webhookRateLimit, async (req, res, next) => {
+  try { await IntegracaoConfig.carregar(); } catch (_) {}
+  next();
+}, require('./controllers/mensalidadeController').webhookMp);
 
 // Sessão
 app.use(session({
@@ -147,6 +152,7 @@ app.use('/', siteRoutes);
 app.use('/', authRoutes);
 app.use('/dashboard', authMiddleware.verificarAutenticacao, dashboardRoutes);
 app.use('/usuarios', authMiddleware.verificarAutenticacao, usuarioRoutes);
+app.use('/integracoes', authMiddleware.verificarAutenticacao, integracaoRoutes);
 app.use('/alunos', authMiddleware.verificarAutenticacao, alunoRoutes);
 app.use('/professores', authMiddleware.verificarAutenticacao, professorRoutes);
 app.use('/cursos', authMiddleware.verificarAutenticacao, cursoRoutes);
@@ -191,8 +197,9 @@ async function start() {
     if (require.main === module) process.exit(1);
   }
 
-  // Garante tabela e valores padrão de configuração do site
+  // Garante tabela e valores padrão de configuração do site e integrações
   await SiteConfig.init();
+  await IntegracaoConfig.carregar(true);
   
   if (require.main === module) {
     app.listen(PORT, () => {

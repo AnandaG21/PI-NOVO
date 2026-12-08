@@ -28,6 +28,74 @@ pool.on('error', (err) => {
 let schemaFinanceiroPromise = null;
 let schemaAvaliacaoPromise = null;
 let schemaAlunoFotoPromise = null;
+let schemaSuperAdminIntegracoesPromise = null;
+
+async function ensureSuperAdminEIntegracoesSchema() {
+  if (!schemaSuperAdminIntegracoesPromise) {
+    schemaSuperAdminIntegracoesPromise = (async () => {
+      try {
+        await pool.query(`
+          DO $$
+          DECLARE
+            c RECORD;
+          BEGIN
+            FOR c IN
+              SELECT conname
+              FROM pg_constraint
+              WHERE conrelid = 'usuarios'::regclass
+                AND contype = 'c'
+                AND pg_get_constraintdef(oid) ILIKE '%perfil%'
+                AND pg_get_constraintdef(oid) NOT ILIKE '%super_admin%'
+            LOOP
+              EXECUTE format('ALTER TABLE usuarios DROP CONSTRAINT IF EXISTS %I', c.conname);
+            END LOOP;
+
+            IF NOT EXISTS (
+              SELECT 1
+              FROM pg_constraint
+              WHERE conrelid = 'usuarios'::regclass
+                AND contype = 'c'
+                AND pg_get_constraintdef(oid) ILIKE '%super_admin%'
+            ) THEN
+              ALTER TABLE usuarios
+                ADD CONSTRAINT usuarios_perfil_check
+                CHECK (perfil IN ('super_admin', 'admin', 'professor', 'aluno', 'responsavel'));
+            END IF;
+          END $$;
+
+          CREATE TABLE IF NOT EXISTS sistema_integracoes (
+            id                          INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+            permitir_admin_integracoes  BOOLEAN NOT NULL DEFAULT FALSE,
+            email_provider              VARCHAR(20) NOT NULL DEFAULT 'env',
+            email_host                  VARCHAR(255),
+            email_port                  INTEGER DEFAULT 465,
+            email_secure                BOOLEAN NOT NULL DEFAULT TRUE,
+            email_user                  VARCHAR(255),
+            email_pass_enc              TEXT,
+            email_from                  VARCHAR(255),
+            email_from_name             VARCHAR(150),
+            resend_api_key_enc          TEXT,
+            resend_from                 VARCHAR(255),
+            sendgrid_api_key_enc        TEXT,
+            mp_ativo_custom             BOOLEAN NOT NULL DEFAULT FALSE,
+            mp_public_key               VARCHAR(255),
+            mp_access_token_enc         TEXT,
+            mp_webhook_secret_enc       TEXT,
+            mp_sandbox                  BOOLEAN NOT NULL DEFAULT FALSE,
+            updated_by                  INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+            updated_at                  TIMESTAMPTZ DEFAULT NOW()
+          );
+
+          INSERT INTO sistema_integracoes (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+        `);
+      } catch (colErr) {
+        schemaSuperAdminIntegracoesPromise = null;
+        console.warn('⚠️ Aviso ao garantir schema super_admin/integrações:', colErr.message);
+      }
+    })();
+  }
+  return schemaSuperAdminIntegracoesPromise;
+}
 
 async function ensureAlunoFotoSchema() {
   if (!schemaAlunoFotoPromise) {
@@ -145,6 +213,7 @@ const db = {
   ensureFinanceiroSchema,
   ensureAvaliacaoSchema,
   ensureAlunoFotoSchema,
+  ensureSuperAdminEIntegracoesSchema,
 
   // Testa a conexão com o banco e garante colunas necessárias
   testConnection: async () => {
@@ -160,6 +229,9 @@ const db = {
 
       // Garante alunos.foto_url como TEXT para compatibilidade com Data URL em ambiente serverless
       await ensureAlunoFotoSchema();
+
+      // Garante perfil super_admin e tabela sistema_integracoes
+      await ensureSuperAdminEIntegracoesSchema();
 
       // Garante colunas de reset de senha na tabela usuarios
       try {

@@ -20,7 +20,19 @@
       </a>
     </div>
 
-    <% if (perfil === 'admin') { %>
+    <% if (perfil === 'super_admin') { %>
+
+    <!-- ADM SUPERIOR -->
+    <div class="nav-section-title">Adm Superior</div>
+
+    <div class="nav-item">
+      <a href="/usuarios" class="nav-link">
+        <i class="bi bi-person-gear nav-icon"></i>
+        <span class="nav-text">Usuários</span>
+      </a>
+    </div>
+
+    <% } else if (perfil === 'admin') { %>
 
     <!-- ACADÊMICO -->
     <div class="nav-section-title">Acadêmico</div>
@@ -88,17 +100,19 @@
       </a>
     </div>
     <div class="nav-item">
-      <a href="/usuarios" class="nav-link">
-        <i class="bi bi-person-gear nav-icon"></i>
-        <span class="nav-text">Usuários</span>
-      </a>
-    </div>
-    <div class="nav-item">
       <a href="/responsaveis" class="nav-link">
         <i class="bi bi-person-hearts nav-icon"></i>
         <span class="nav-text">Responsáveis</span>
       </a>
     </div>
+    <% if (podeAcessarIntegracoes) { %>
+    <div class="nav-item">
+      <a href="/integracoes" class="nav-link">
+        <i class="bi bi-plug-fill nav-icon"></i>
+        <span class="nav-text">Integrações</span>
+      </a>
+    </div>
+    <% } %>
 
     <% } else if (perfil === 'professor') { %>
 
@@ -159,7 +173,8 @@
       </div>
       <div class="user-info">
         <div class="user-name"><%= usuario ? usuario.nome : '' %></div>
-        <div class="user-role"><%= perfil %></div>
+        <% const perfilLabels = { super_admin: 'Adm Superior', admin: 'Administrador', professor: 'Professor', aluno: 'Aluno', responsavel: 'Responsável' }; %>
+        <div class="user-role"><%= perfilLabels[perfil] || perfil %></div>
       </div>
       <form action="/logout" method="POST" style="margin:0">
         <button type="submit" class="user-logout" title="Sair" aria-label="Sair do sistema">

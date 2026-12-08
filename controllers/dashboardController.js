@@ -1,6 +1,8 @@
 const db = require('../utils/db');
 const Mensalidade = require('../models/mensalidade');
 const Responsavel = require('../models/responsavel');
+const Usuario = require('../models/usuario');
+const IntegracaoConfig = require('../models/integracaoConfig');
 
 const dashboardController = {
 
@@ -8,7 +10,20 @@ const dashboardController = {
     try {
       const perfil = req.session.usuario.perfil;
 
-      // Dados do administrador
+      // Painel exclusivo do Adm Superior: apenas usuários e controle da tela de Integrações (sem acesso às contas da escola)
+      if (perfil === 'super_admin') {
+        const [usuarios, cfg] = await Promise.all([
+          Usuario.findAll(),
+          IntegracaoConfig.carregar(true)
+        ]);
+        return res.render('dashboard/super_admin', {
+          title: 'Painel do Adm Superior',
+          usuarios,
+          permitirAdminIntegracoes: Boolean(cfg.permitir_admin_integracoes)
+        });
+      }
+
+      // Dados do administrador da escola
       if (perfil === 'admin') {
         await Mensalidade.atualizarVencidas();
         const [alunosAtivos] = await db.query(`SELECT COUNT(*) as total FROM alunos WHERE status = 'ativo'`);

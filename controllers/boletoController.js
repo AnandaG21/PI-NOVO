@@ -18,6 +18,7 @@ const boletoController = {
       const where = {};
       if (status) where['b.status'] = status;
 
+      const ehAdmin = perfil === 'admin' || perfil === 'super_admin';
       if (perfil === 'aluno') {
         where['b.aluno_id'] = req.session.aluno_id;
       } else if (perfil === 'responsavel') {
@@ -35,7 +36,7 @@ const boletoController = {
           ORDER BY b.vencimento DESC
         `, status ? [req.session.usuario.id, status] : [req.session.usuario.id]);
         return res.render('boletos/index', { title: 'Boletos', boletos, filtros: { status, aluno_id: '' } });
-      } else if (perfil === 'admin' && Number.isInteger(alunoIdParsed) && alunoIdParsed > 0) {
+      } else if (ehAdmin && Number.isInteger(alunoIdParsed) && alunoIdParsed > 0) {
         where['b.aluno_id'] = alunoIdParsed;
       }
 
@@ -43,7 +44,7 @@ const boletoController = {
       res.render('boletos/index', {
         title: 'Boletos',
         boletos,
-        filtros: { status, aluno_id: perfil === 'admin' && Number.isInteger(alunoIdParsed) ? String(alunoIdParsed) : '' }
+        filtros: { status, aluno_id: ehAdmin && Number.isInteger(alunoIdParsed) ? String(alunoIdParsed) : '' }
       });
     } catch (err) {
       req.session.error = 'Erro ao listar boletos.';

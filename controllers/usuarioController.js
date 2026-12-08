@@ -1,8 +1,8 @@
 const bcrypt = require('bcryptjs');
 const Usuario = require('../models/usuario');
 
-const PERFIS_CRIACAO = new Set(['admin', 'professor', 'responsavel']);
-const PERFIS_EDICAO = new Set(['admin', 'professor', 'aluno', 'responsavel']);
+const PERFIS_CRIACAO = new Set(['super_admin', 'admin', 'professor', 'responsavel']);
+const PERFIS_EDICAO = new Set(['super_admin', 'admin', 'professor', 'aluno', 'responsavel']);
 
 const usuarioController = {
   listar: async (req, res) => {
@@ -86,9 +86,21 @@ const usuarioController = {
         return res.redirect('/usuarios/' + id + '/editar');
       }
 
-      // Impede que o administrador desative ou rebaixe a própria conta
-      if (id === Number(req.session.usuario.id) && (!ativo || perfil !== 'admin')) {
-        req.session.error = 'Não é possível desativar ou remover o perfil de administrador da sua própria conta.';
+      const usuarioAlvo = await Usuario.findByPk(id);
+      if (!usuarioAlvo) {
+        req.session.error = 'Usuário não encontrado.';
+        return res.redirect('/usuarios');
+      }
+
+      // Protege conta de Adm Superior contra edição por não-super_admin
+      if (usuarioAlvo.perfil === 'super_admin' && req.session.usuario.perfil !== 'super_admin') {
+        req.session.error = 'Apenas um Adm Superior pode alterar esta conta.';
+        return res.redirect('/usuarios');
+      }
+
+      // Impede que o Adm Superior desative ou rebaixe a própria conta
+      if (id === Number(req.session.usuario.id) && (!ativo || perfil !== 'super_admin')) {
+        req.session.error = 'Não é possível desativar ou remover o perfil de Adm Superior da sua própria conta.';
         return res.redirect('/usuarios/' + id + '/editar');
       }
 
@@ -121,6 +133,15 @@ const usuarioController = {
       }
       if (id === Number(req.session.usuario.id)) {
         req.session.error = 'Não é possível excluir o próprio usuário.';
+        return res.redirect('/usuarios');
+      }
+      const alvo = await Usuario.findByPk(id);
+      if (!alvo) {
+        req.session.error = 'Usuário não encontrado.';
+        return res.redirect('/usuarios');
+      }
+      if (alvo.perfil === 'super_admin' && req.session.usuario.perfil !== 'super_admin') {
+        req.session.error = 'Não é possível excluir uma conta de Adm Superior.';
         return res.redirect('/usuarios');
       }
       await Usuario.destroy({ where: { id } });

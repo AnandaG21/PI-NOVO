@@ -1,55 +1,94 @@
 /**
  * Serviço de E-mail — SEM (Sistema Escola Musical)
- * Suporta: Resend (Recomendado Vercel) | SendGrid (Vercel) | SMTP/nodemailer | console (dev)
+ * Suporta: Configuração dinâmica (sistema_integracoes) | Resend | SendGrid | SMTP/nodemailer | console (dev)
  */
 require('dotenv').config();
+const IntegracaoConfig = require('../models/integracaoConfig');
 
-// ─── Detecta qual provedor usar ─────────────────────────────────────────────
-const USE_RESEND   = !!process.env.RESEND_API_KEY;
-const USE_SENDGRID = !USE_RESEND && !!process.env.SENDGRID_API_KEY;
-const USE_SMTP     = !USE_RESEND && !USE_SENDGRID && !!process.env.EMAIL_USER;
-const IS_DEV       = process.env.NODE_ENV !== 'production';
+const IS_DEV = process.env.NODE_ENV !== 'production';
 
-let sgMail  = null;
-let nodemailerTransport = null;
+async function resolverConfigEmail() {
+  const cfg = await IntegracaoConfig.carregar();
+  const defaultFromName = cfg.email_from_name || process.env.EMAIL_FROM_NAME || 'SEM — Escola de Música';
 
-if (USE_SENDGRID) {
-  sgMail = require('@sendgrid/mail');
-  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-} else if (USE_SMTP) {
-  const nodemailer = require('nodemailer');
-  nodemailerTransport = nodemailer.createTransport({
-    host:   process.env.EMAIL_HOST   || 'smtp-mail.outlook.com',
-    port:   parseInt(process.env.EMAIL_PORT) || 587,
-    secure: process.env.EMAIL_SECURE === 'true',
-    auth: {
+  if (cfg.email_provider === 'resend' && cfg.resend_api_key) {
+    return {
+      mode: 'resend',
+      apiKey: cfg.resend_api_key,
+      resendFrom: cfg.resend_from || `${defaultFromName} <${cfg.email_from || 'onboarding@resend.dev'}>`,
+      fromName: defaultFromName
+    };
+  }
+
+  if (cfg.email_provider === 'sendgrid' && cfg.sendgrid_api_key) {
+    return {
+      mode: 'sendgrid',
+      apiKey: cfg.sendgrid_api_key,
+      fromEmail: cfg.email_from || process.env.EMAIL_FROM || 'no-reply@escola.com.br',
+      fromName: defaultFromName
+    };
+  }
+
+  if (cfg.email_provider === 'smtp' && cfg.email_user && cfg.email_pass) {
+    return {
+      mode: 'smtp',
+      host: cfg.email_host || 'smtp.gmail.com',
+      port: cfg.email_port || 465,
+      secure: cfg.email_secure !== false,
+      user: cfg.email_user,
+      pass: cfg.email_pass,
+      fromEmail: cfg.email_from || cfg.email_user,
+      fromName: defaultFromName
+    };
+  }
+
+  // Fallback padrão: variáveis de ambiente (.env)
+  if (process.env.RESEND_API_KEY) {
+    return {
+      mode: 'resend',
+      apiKey: process.env.RESEND_API_KEY.trim(),
+      resendFrom: process.env.RESEND_FROM || `${defaultFromName} <onboarding@resend.dev>`,
+      fromName: defaultFromName
+    };
+  }
+  if (process.env.SENDGRID_API_KEY) {
+    return {
+      mode: 'sendgrid',
+      apiKey: process.env.SENDGRID_API_KEY.trim(),
+      fromEmail: process.env.EMAIL_FROM || process.env.EMAIL_USER || 'no-reply@escola.com.br',
+      fromName: defaultFromName
+    };
+  }
+  if (process.env.EMAIL_USER) {
+    return {
+      mode: 'smtp',
+      host: process.env.EMAIL_HOST || 'smtp-mail.outlook.com',
+      port: parseInt(process.env.EMAIL_PORT, 10) || 587,
+      secure: process.env.EMAIL_SECURE === 'true',
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
-    },
-    tls: {
-      minVersion: 'TLSv1.2',
-      rejectUnauthorized: true,
-    },
-  });
-}
+      fromEmail: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+      fromName: defaultFromName
+    };
+  }
 
-// ─── Remetente padrão ────────────────────────────────────────────────────────
-const FROM_EMAIL = process.env.EMAIL_FROM || process.env.EMAIL_USER || 'onboarding@resend.dev';
-const FROM_NAME  = process.env.EMAIL_FROM_NAME || 'SEM — Escola de Música';
+  return { mode: 'none', fromName: defaultFromName };
+}
 
 // ─── Função principal de envio ───────────────────────────────────────────────
 async function enviarEmail({ to, subject, html, text }) {
+  const conf = await resolverConfigEmail();
+
   // 1. Provedor Resend (HTTP REST API — Funciona 100% no Vercel Serverless)
-  if (USE_RESEND) {
-    const resendFrom = process.env.RESEND_FROM || `${FROM_NAME} <onboarding@resend.dev>`;
+  if (conf.mode === 'resend') {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+        'Authorization': `Bearer ${conf.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: resendFrom,
+        from: conf.resendFrom,
         to: [to],
         subject,
         html,
@@ -65,24 +104,44 @@ async function enviarEmail({ to, subject, html, text }) {
     return;
   }
 
-  const msg = {
-    from: `"${FROM_NAME}" <${FROM_EMAIL}>`,
-    to,
-    subject,
-    html,
-    text: text || html.replace(/<[^>]+>/g, ''),
-  };
-
   // 2. Provedor SendGrid (HTTP REST API — Funciona no Vercel)
-  if (USE_SENDGRID) {
-    await sgMail.send({ ...msg, from: { email: FROM_EMAIL, name: FROM_NAME } });
+  if (conf.mode === 'sendgrid') {
+    const sgMail = require('@sendgrid/mail');
+    sgMail.setApiKey(conf.apiKey);
+    await sgMail.send({
+      from: { email: conf.fromEmail, name: conf.fromName },
+      to,
+      subject,
+      html,
+      text: text || html.replace(/<[^>]+>/g, ''),
+    });
     console.log(`📧 [SendGrid] E-mail enviado para: ${to}`);
     return;
   }
 
-  // 3. Provedor SMTP / Nodemailer (servidor tradicional / VPS)
-  if (USE_SMTP) {
-    await nodemailerTransport.sendMail(msg);
+  // 3. Provedor SMTP / Nodemailer
+  if (conf.mode === 'smtp') {
+    const nodemailer = require('nodemailer');
+    const transport = nodemailer.createTransport({
+      host: conf.host,
+      port: conf.port,
+      secure: conf.secure,
+      auth: {
+        user: conf.user,
+        pass: conf.pass,
+      },
+      tls: {
+        minVersion: 'TLSv1.2',
+        rejectUnauthorized: true,
+      },
+    });
+    await transport.sendMail({
+      from: `"${conf.fromName}" <${conf.fromEmail}>`,
+      to,
+      subject,
+      html,
+      text: text || html.replace(/<[^>]+>/g, ''),
+    });
     console.log(`📧 [SMTP] E-mail enviado para: ${to}`);
     return;
   }
@@ -223,6 +282,8 @@ async function enviarConfirmacaoPagamento({
     ? String(dataPagamento).split('-').reverse().join('/')
     : escHtml(dataPagamento || '');
 
+  const confAtual = await resolverConfigEmail();
+  const nomeRemetente = confAtual.fromName || 'SEM — Escola de Música';
   const html = `
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -240,7 +301,7 @@ async function enviarConfirmacaoPagamento({
             <td style="background:linear-gradient(135deg,#059669,#10b981);border-radius:20px 20px 0 0;padding:32px 36px;text-align:center;">
               <div style="font-size:34px;margin-bottom:6px;">✅</div>
               <div style="font-size:21px;font-weight:800;color:#fff;">Pagamento Confirmado</div>
-              <div style="font-size:13px;color:rgba(255,255,255,0.9);margin-top:4px;">${escHtml(FROM_NAME)}</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.9);margin-top:4px;">${escHtml(nomeRemetente)}</div>
             </td>
           </tr>
           <tr>
@@ -260,7 +321,7 @@ async function enviarConfirmacaoPagamento({
               ${linkRecibo ? `<div style="text-align:center;margin:0 0 22px;"><a href="${escHtml(linkRecibo)}" style="display:inline-block;padding:13px 28px;background:#059669;color:#fff;text-decoration:none;border-radius:999px;font-size:14px;font-weight:700;">Baixar Recibo em PDF</a></div>` : ''}
               <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">
               <p style="font-size:12px;color:#94a3b8;text-align:center;margin:0;">
-                Mensagem automática enviada pelo sistema ${escHtml(FROM_NAME)}. Não responda a este e-mail.
+                Mensagem automática enviada pelo sistema ${escHtml(nomeRemetente)}. Não responda a este e-mail.
               </p>
             </td>
           </tr>
@@ -279,9 +340,31 @@ async function enviarConfirmacaoPagamento({
   });
 }
 
+async function enviarEmailTeste(destino) {
+  const emailLimpo = String(destino || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpo)) {
+    throw new Error('Informe um endereço de e-mail válido para o teste.');
+  }
+  const conf = await resolverConfigEmail();
+  if (conf.mode === 'none') {
+    throw new Error('Nenhum provedor de e-mail configurado (nem no painel nem no .env).');
+  }
+  await enviarEmail({
+    to: emailLimpo,
+    subject: '✅ Teste de configuração de e-mail — SEM Escola Musical',
+    html: `<div style="font-family:Segoe UI,Arial,sans-serif;padding:24px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0">
+      <h2 style="color:#174d48;margin-top:0">✅ E-mail configurado com sucesso!</h2>
+      <p style="color:#334155">Esta mensagem confirma que o envio de e-mails do sistema (recuperação de senha e confirmações de pagamento) está funcionando corretamente via <strong>${escHtml(conf.mode.toUpperCase())}</strong>.</p>
+    </div>`,
+    text: `Teste concluído! O envio de e-mails do sistema está funcionando via ${conf.mode.toUpperCase()}.`
+  });
+  return conf.mode;
+}
+
 module.exports = {
   enviarEmail,
   enviarCodigoRecuperacao,
   enviarConfirmacaoPagamento,
+  enviarEmailTeste,
 };
 

@@ -14,10 +14,14 @@ const STATUS_PERMITIDOS = ['pendente', 'pago', 'vencido', 'cancelado'];
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
+function ehPerfilAdmin(perfil) {
+  return perfil === 'admin' || perfil === 'super_admin';
+}
+
 /** Verifica se o usuário atual pode acessar a mensalidade */
 async function podAcessar(req, mens) {
   const { perfil, id: userId } = req.session.usuario;
-  if (perfil === 'admin') return true;
+  if (ehPerfilAdmin(perfil)) return true;
   if (perfil === 'aluno' && Number(mens.aluno_id) === Number(req.session.aluno_id)) return true;
   if (perfil === 'responsavel') return Responsavel.podeAcessarAluno(userId, mens.aluno_id);
   return false;
@@ -374,7 +378,7 @@ const mensalidadeController = {
       const params = [];
 
       if (status) { params.push(status); sql += ` AND ms.status = $${params.length}`; }
-      if (perfil === 'admin' && aluno_id) { params.push(aluno_id); sql += ` AND ms.aluno_id = $${params.length}`; }
+      if (ehPerfilAdmin(perfil) && aluno_id) { params.push(aluno_id); sql += ` AND ms.aluno_id = $${params.length}`; }
       if (curso_id) { params.push(curso_id); sql += ` AND c.id = $${params.length}`; }
       if (perfil === 'aluno') { params.push(req.session.aluno_id); sql += ` AND ms.aluno_id = $${params.length}`; }
       if (perfil === 'responsavel') {
@@ -384,7 +388,7 @@ const mensalidadeController = {
       }
       if (mes) { params.push(mes); sql += ` AND ms.mes_referencia = $${params.length}`; }
       if (anoFiltro) { params.push(anoFiltro); sql += ` AND ms.ano_referencia = $${params.length}`; }
-      if (perfil === 'admin' && search) { params.push(`%${search}%`); sql += ` AND a.nome ILIKE $${params.length}`; }
+      if (ehPerfilAdmin(perfil) && search) { params.push(`%${search}%`); sql += ` AND a.nome ILIKE $${params.length}`; }
 
       const LIMITE_LISTA = 1000;
       sql += ` ORDER BY a.nome, ms.matricula_id, ms.vencimento ASC LIMIT ${LIMITE_LISTA}`;
@@ -420,7 +424,7 @@ const mensalidadeController = {
         });
       }
 
-      const alunos = perfil === 'admin'
+      const alunos = ehPerfilAdmin(perfil)
         ? await Aluno.findAll({ where: { status: 'ativo' } })
         : perfil === 'responsavel'
           ? await Responsavel.alunosDoUsuario(req.session.usuario.id)
@@ -429,7 +433,7 @@ const mensalidadeController = {
       const cursos = await Curso.findAll({ where: { status: 'ativo' } });
 
       let matriculas = [];
-      if (perfil === 'admin') {
+      if (ehPerfilAdmin(perfil)) {
         const [rows] = await db.query(`
           SELECT mt.id, mt.numero, a.nome as aluno_nome, a.id as aluno_id,
                  t.nome as turma_nome, COALESCE(mt.valor_mensalidade, c.valor) as valor_padrao
@@ -648,7 +652,7 @@ const mensalidadeController = {
         req.session.warning = 'Esta mensalidade está cancelada e não pode ser paga.';
         return res.redirect('/mensalidades/' + mens.id);
       }
-      if (req.session.usuario && req.session.usuario.perfil === 'admin') {
+      if (req.session.usuario && ehPerfilAdmin(req.session.usuario.perfil)) {
         return res.redirect('/mensalidades/' + mens.id + '/baixa-manual');
       }
       const encargos = Mensalidade.calcularEncargos(mens);

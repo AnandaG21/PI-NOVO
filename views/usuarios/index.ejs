@@ -22,8 +22,9 @@
         <td style="text-align:center;border-right:1px solid var(--border);font-weight:600"><%= u.nome %></td>
         <td style="text-align:center;border-right:1px solid var(--border)" class="text-muted"><%= u.email %></td>
         <td style="text-align:center;border-right:1px solid var(--border)">
-          <% const pCores={'admin':'badge-danger','professor':'badge-info','aluno':'badge-success'}; %>
-          <span class="badge <%= pCores[u.perfil]||'badge-secondary' %>"><%= u.perfil %></span>
+          <% const pCores = { super_admin: 'badge-warning', admin: 'badge-danger', professor: 'badge-info', aluno: 'badge-success', responsavel: 'badge-secondary' }; %>
+          <% const pLabels = { super_admin: 'Adm Superior', admin: 'Administrador', professor: 'Professor', aluno: 'Aluno', responsavel: 'Responsável' }; %>
+          <span class="badge <%= pCores[u.perfil]||'badge-secondary' %>"><%= pLabels[u.perfil] || u.perfil %></span>
         </td>
         <td style="text-align:center;border-right:1px solid var(--border)"><% if(u.ativo){ %><span class="badge badge-success">Sim</span><% }else{ %><span class="badge badge-danger">Não</span><% } %></td>
         <td class="actions" style="text-align:center">

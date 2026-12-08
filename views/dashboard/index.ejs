@@ -4,7 +4,7 @@
 
       <div class="page-header dashboard-page-header">
         <div>
-          <h1><i class="bi bi-speedometer2" style="color:var(--primary)"></i> Dashboard</h1>
+          <h1 id="tour-dashboard-titulo"><i class="bi bi-speedometer2" style="color:var(--primary)"></i> Dashboard</h1>
           <p class="text-muted fs-sm">Acesse os módulos de gestão da escola.</p>
         </div>
       </div>
@@ -16,19 +16,20 @@
         </div>
         <div class="card-body">
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <a href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova
+            <a id="tour-nova-matricula" href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova
               Matrícula</a>
             <a href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
-            <a href="/relatorios" class="btn btn-secondary"><i class="bi bi-bar-chart"></i> Relatórios</a>
-            <a href="/usuarios" class="btn btn-secondary"><i class="bi bi-shield-person"></i> Usuários</a>
+            <a id="tour-menu-relatorios" href="/relatorios" class="btn btn-secondary"><i class="bi bi-bar-chart"></i> Relatórios</a>
+            <a id="tour-usuarios" href="/usuarios" class="btn btn-secondary"><i class="bi bi-shield-person"></i> Usuários</a>
             <a href="/dashboard/site" class="btn btn-success"><i class="bi bi-palette"></i> Personalizar Site</a>
+            <button type="button" id="reiniciar-tour-admin" class="btn btn-secondary"><i class="bi bi-question-circle"></i> Ver guia</button>
           </div>
         </div>
       </div>
 
       <!-- Módulos principais -->
       <section class="dashboard-modules mb-4" aria-label="Módulos principais">
-        <article class="module-card module-academico">
+        <article id="tour-modulo-academico" class="module-card module-academico">
           <div class="module-card-header">
             <span class="module-icon"><i class="bi bi-music-note-list"></i></span>
             <div>
@@ -61,7 +62,7 @@
             <a href="/matriculas"><i class="bi bi-file-earmark-text"></i> Comprovante Matrícula</a>
           </div>
         </article>
-        <article class="module-card module-financeiro">
+        <article id="tour-modulo-financeiro" class="module-card module-financeiro">
           <div class="module-card-header">
             <span class="module-icon"><i class="bi bi-piggy-bank-fill"></i></span>
             <div>
@@ -229,4 +230,6 @@
         </div>
       </div>
 
+      <script src="https://unpkg.com/@sjmc11/tourguidejs/dist/tour.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+      <script src="/js/onboarding-tour.js"></script>
       <%- include('../partials/footer') %>

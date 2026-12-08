@@ -44,6 +44,8 @@ class Mensalidade {
       SELECT ms.*, a.nome as aluno_nome, a.ra as aluno_ra, a.email as aluno_email,
              a.cpf as aluno_cpf, a.endereco as aluno_endereco, a.numero as aluno_numero,
              a.bairro as aluno_bairro, a.cidade as aluno_cidade, a.estado as aluno_estado, a.cep as aluno_cep,
+             a.responsavel as aluno_responsavel, a.cpf_responsavel as aluno_cpf_responsavel,
+             a.email_responsavel as aluno_email_responsavel,
              mt.numero as matricula_numero, t.nome as turma_nome, c.nome as curso_nome
       FROM mensalidades ms
       INNER JOIN alunos a ON ms.aluno_id = a.id
@@ -72,11 +74,12 @@ class Mensalidade {
     return [meta.rowCount];
   }
 
-  // Atualiza status de vencidas automaticamente
+  // Atualiza status de vencidas automaticamente (no fuso de Brasília)
   static async atualizarVencidas() {
     const [, meta] = await db.query(`
       UPDATE mensalidades SET status = 'vencido', updated_at = NOW()
-      WHERE status = 'pendente' AND vencimento < CURRENT_DATE
+      WHERE status = 'pendente'
+        AND vencimento < (NOW() AT TIME ZONE 'America/Sao_Paulo')::date
     `);
     return meta.rowCount;
   }
@@ -93,7 +96,7 @@ class Mensalidade {
         COUNT(*) FILTER (WHERE status = 'pago')     as total_pagas,
         COUNT(*) FILTER (WHERE status = 'pendente') as total_pendentes,
         COUNT(*) FILTER (WHERE status = 'vencido')  as total_vencidas,
-        COALESCE(SUM(valor_pago) FILTER (WHERE status = 'pago'), 0) as receita_recebida,
+        COALESCE(SUM(COALESCE(valor_pago, valor)) FILTER (WHERE status = 'pago'), 0) as receita_recebida,
         COALESCE(SUM(valor)      FILTER (WHERE status IN ('pendente','vencido')), 0) as receita_pendente
       FROM mensalidades ms ${where}
     `, params);
@@ -114,27 +117,41 @@ class Mensalidade {
     return parseInt(rows[0].total);
   }
 
-  // Calcula encargos por atraso (multa 2% + juros de 2% ao mês pro rata die)
+  // Extrai data de calendário YYYY-MM-DD sem deslocamento de fuso horário
+  static extrairDataISO(valor) {
+    if (!valor) return null;
+    if (typeof valor === 'string') {
+      const m = valor.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    }
+    const d = valor instanceof Date ? valor : new Date(valor);
+    if (Number.isNaN(d.getTime())) return null;
+    if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0) {
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+    }
+    return d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  }
+
+  // Calcula encargos por atraso (multa 2% + juros de 2% ao mês pro rata die, fuso America/Sao_Paulo)
   static calcularEncargos(mensalidade) {
     const valorOriginal = parseFloat(mensalidade.valor || 0);
     if (mensalidade.status === 'pago') {
+      const pago = mensalidade.valor_pago !== null && mensalidade.valor_pago !== undefined
+        ? parseFloat(mensalidade.valor_pago)
+        : valorOriginal;
       return {
         estaVencido: false,
         diasAtraso: 0,
         valorOriginal,
         valorMulta: 0,
         valorJuros: 0,
-        valorTotal: parseFloat(mensalidade.valor_pago || valorOriginal)
+        valorTotal: Number.isFinite(pago) ? pago : valorOriginal
       };
     }
-
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    const venc = new Date(mensalidade.vencimento);
-    venc.setHours(0, 0, 0, 0);
-
-    const estaVencido = venc < hoje;
-    if (!estaVencido) {
+    if (mensalidade.status === 'cancelado') {
       return {
         estaVencido: false,
         diasAtraso: 0,
@@ -145,10 +162,26 @@ class Mensalidade {
       };
     }
 
-    const diffTime = hoje.getTime() - venc.getTime();
-    const diasAtraso = Math.max(1, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
+    const hojeISO = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    const vencISO = Mensalidade.extrairDataISO(mensalidade.vencimento);
+
+    if (!vencISO || vencISO >= hojeISO) {
+      return {
+        estaVencido: false,
+        diasAtraso: 0,
+        valorOriginal,
+        valorMulta: 0,
+        valorJuros: 0,
+        valorTotal: valorOriginal
+      };
+    }
+
+    const [hy, hm, hd] = hojeISO.split('-').map(Number);
+    const [vy, vm, vd] = vencISO.split('-').map(Number);
+    const diffMs = Date.UTC(hy, hm - 1, hd) - Date.UTC(vy, vm - 1, vd);
+    const diasAtraso = Math.max(1, Math.round(diffMs / (1000 * 60 * 60 * 24)));
     const TAXA_MULTA = 0.02; // Multa única de 2%
-    const TAXA_JUROS_MES = 0.02; // Juros de 2% ao mês (0.067% ao dia)
+    const TAXA_JUROS_MES = 0.02; // Juros de 2% ao mês (0,067% ao dia)
 
     const valorMulta = valorOriginal * TAXA_MULTA;
     const valorJuros = valorOriginal * (TAXA_JUROS_MES / 30) * diasAtraso;

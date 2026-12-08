@@ -6,7 +6,7 @@ const { apenasAdmin } = require("../middleware/authMiddleware");
 router.use(apenasAdmin);
 router.get("/", apenasAdmin, c.listar);
 router.get("/nova", apenasAdmin, c.novo);
-router.post("/", apenasAdmin, uploadAlunoFoto.single('foto'), c.criar);
+router.post("/", apenasAdmin, uploadAlunoFoto.uploadFotoMiddleware(() => '/matriculas/nova'), c.criar);
 // Busca aluno por CPF (AJAX)
 router.get("/buscar-cpf", apenasAdmin, c.buscarPorCpf);
 // Adicionar novo curso a aluno já cadastrado

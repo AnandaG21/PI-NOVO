@@ -8,7 +8,6 @@ const paginas = {
   '/about': 'about',
   '/courses': 'courses',
   '/trainers': 'trainers',
-  '/events': 'events',
   '/pricing': 'pricing',
   '/contact': 'contact'
 };

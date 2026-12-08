@@ -7,10 +7,26 @@
     <h1 id="tour-professor-titulo" style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">Minhas Turmas</h1>
   </div>
   <button type="button" id="reiniciar-tour-professor" class="btn btn-secondary"><i class="bi bi-question-circle"></i> Ver guia</button>
+  <a href="/horarios" class="btn btn-secondary btn-sm"><i class="bi bi-clock-history"></i> Meus Horários</a>
+  <button type="button" id="reiniciar-tour-professor" class="btn btn-secondary btn-sm"><i class="bi bi-question-circle"></i> Ver guia</button>
 </div>
 
-<!-- Layout Principal: Turmas à esquerda, Calendário expandido (580px) à direita -->
-<div style="display:grid;grid-template-columns: 1fr 580px;gap:32px;align-items:start">
+<style>
+  .professor-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 520px);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 992px) {
+    .professor-dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<!-- Layout Principal Responsivo: Turmas à esquerda, Calendário à direita -->
+<div class="professor-dashboard-grid">
 
   <!-- Coluna da Esquerda: Turmas -->
   <div id="tour-professor-turmas" style="display:flex;flex-direction:column;gap:16px">
@@ -52,9 +68,9 @@
   <!-- Coluna da Direita: Widget Calendário (Inicia na linha vermelha da imagem) -->
   <div id="tour-professor-calendario" class="card" style="border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);background:#ffffff;padding:26px;width:100%">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-      <button id="cal-prev" class="btn btn-secondary btn-sm" style="padding:6px 14px;color:#000000;border:none;background:#f1f5f9;font-size:15px"><i class="bi bi-chevron-left"></i></button>
-      <h4 id="cal-month-year" style="margin:0;font-weight:700;font-size:18px;color:#000000"></h4>
-      <button id="cal-next" class="btn btn-secondary btn-sm" style="padding:6px 14px;color:#000000;border:none;background:#f1f5f9;font-size:15px"><i class="bi bi-chevron-right"></i></button>
+      <button type="button" id="cal-prev" class="btn btn-secondary btn-sm" aria-label="Mês anterior" style="padding:6px 14px;color:#000000;border:none;background:#f1f5f9;font-size:15px"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+      <h4 id="cal-month-year" aria-live="polite" style="margin:0;font-weight:700;font-size:18px;color:#000000"></h4>
+      <button type="button" id="cal-next" class="btn btn-secondary btn-sm" aria-label="Próximo mês" style="padding:6px 14px;color:#000000;border:none;background:#f1f5f9;font-size:15px"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
     </div>
 
     <!-- Dias da Semana -->
@@ -93,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Dias do mês anterior
     for (let x = firstDayIndex; x > 0; x--) {
-      days += `<div style="padding:8px;color:#cbd5e1">${prevLastDay - x + 1}</div>`;
+      days += `<div style="padding:8px;color:#64748b">${prevLastDay - x + 1}</div>`;
     }
 
     // Dias do mês atual
@@ -101,9 +117,9 @@ document.addEventListener('DOMContentLoaded', function() {
     for (let i = 1; i <= lastDay; i++) {
       const isToday = i === today.getDate() && month === today.getMonth() && year === today.getFullYear();
       if (isToday) {
-        days += `<div style="padding:8px;background:var(--primary,#ea580c);color:#ffffff;font-weight:700;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;margin:auto">${i}</div>`;
+        days += `<div aria-current="date" style="padding:8px;background:var(--primary,#ea580c);color:#ffffff;font-weight:700;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;margin:auto">${i}</div>`;
       } else {
-        days += `<div style="padding:8px;border-radius:6px;cursor:pointer">${i}</div>`;
+        days += `<div style="padding:8px;border-radius:6px">${i}</div>`;
       }
     }
 

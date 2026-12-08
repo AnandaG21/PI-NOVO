@@ -340,26 +340,34 @@
       </div>
 
       <% if (typeof error !== 'undefined' && error) { %>
-        <div class="alert">
-          <i class="bi bi-exclamation-circle-fill"></i>
+        <div class="alert" role="alert">
+          <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
           <span><%= error %></span>
+        </div>
+      <% } %>
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert" role="status" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          <span><%= success %></span>
         </div>
       <% } %>
 
       <form action="/login" method="POST">
         <div class="field">
+          <label for="email" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">E-mail</label>
           <div class="input-wrap">
-            <i class="bi bi-envelope"></i>
+            <i class="bi bi-envelope" aria-hidden="true"></i>
             <input id="email" type="email" name="email" placeholder="E-mail" autocomplete="email" required autofocus>
           </div>
         </div>
 
         <div class="field">
+          <label for="senha" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Senha</label>
           <div class="input-wrap">
-            <i class="bi bi-lock"></i>
+            <i class="bi bi-lock" aria-hidden="true"></i>
             <input id="senha" type="password" name="senha" placeholder="Senha" autocomplete="current-password" required style="padding-right: 50px;">
-            <button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar ou ocultar senha">
-              <i class="bi bi-eye" id="toggleIcon"></i>
+            <button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar senha" aria-pressed="false">
+              <i class="bi bi-eye" id="toggleIcon" aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -387,6 +395,8 @@
         pwdInput.type = isPassword ? 'text' : 'password';
         toggleIcon.classList.toggle('bi-eye', !isPassword);
         toggleIcon.classList.toggle('bi-eye-slash', isPassword);
+        toggleBtn.setAttribute('aria-pressed', String(isPassword));
+        toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
       });
     }
   </script>

@@ -1,4 +1,5 @@
 const SiteConfig = require('../models/siteConfig');
+const uploadSite = require('../middleware/uploadSite');
 
 const FILE_FIELD_MAP = {
   logo: 'logo_url',
@@ -11,15 +12,24 @@ const FILE_FIELD_MAP = {
   prof1_img: 'prof1_img',
   prof2_img: 'prof2_img',
   prof3_img: 'prof3_img',
-  evento1_img: 'evento1_img',
-  evento2_img: 'evento2_img',
-  evento3_img: 'evento3_img',
-  evento4_img: 'evento4_img',
 };
+
+const CAMPOS_URL_EXTERNA = new Set([
+  'facebook_url', 'instagram_url', 'linkedin_url',
+  'prof1_facebook', 'prof1_instagram', 'prof1_linkedin',
+  'prof2_facebook', 'prof2_instagram', 'prof2_linkedin',
+  'prof3_facebook', 'prof3_instagram', 'prof3_linkedin',
+]);
+
+function sanitizarUrlExterna(valor) {
+  const limpo = String(valor || '').trim();
+  if (!limpo) return '';
+  if (/^https?:\/\//i.test(limpo)) return limpo;
+  return '';
+}
 
 const siteConfigController = {
 
-  // GET /dashboard/site — exibe formulário visual de edição
   edit: async (req, res, next) => {
     try {
       const config = await SiteConfig.getAll();
@@ -32,27 +42,34 @@ const siteConfigController = {
     }
   },
 
-  // POST /dashboard/site — salva alterações
   save: async (req, res, next) => {
     try {
       const updates = {};
 
-      // Aceita qualquer campo de texto definido no modelo
       for (const chave of Object.keys(SiteConfig.DEFAULTS)) {
         if (req.body[chave] !== undefined) {
-          updates[chave] = String(req.body[chave]).trim();
+          const valorLimpo = String(req.body[chave]).trim();
+          updates[chave] = CAMPOS_URL_EXTERNA.has(chave)
+            ? sanitizarUrlExterna(valorLimpo)
+            : valorLimpo;
         }
       }
 
-      // Tratar uploads de imagem (armazena como Data URL no banco para compatibilidade com Vercel/serverless)
-      const toDataUrl = (file) => `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
       if (Array.isArray(req.files)) {
-        req.files.forEach((file) => {
+        for (const file of req.files) {
           const targetKey = FILE_FIELD_MAP[file.fieldname];
-          if (targetKey) {
-            updates[targetKey] = toDataUrl(file);
+          if (!targetKey) continue;
+          if (!uploadSite.validarBufferImagemSite(file.buffer, file.mimetype)) {
+            req.session.error = 'Um dos arquivos enviados não é uma imagem válida.';
+            return res.redirect('/dashboard/site');
           }
-        });
+          if (file.mimetype === 'image/svg+xml') {
+            const svgLimpo = uploadSite.sanitizarSvg(file.buffer.toString('utf8'));
+            updates[targetKey] = `data:image/svg+xml;base64,${Buffer.from(svgLimpo, 'utf8').toString('base64')}`;
+          } else {
+            updates[targetKey] = `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+          }
+        }
       }
 
       await SiteConfig.setMany(updates);

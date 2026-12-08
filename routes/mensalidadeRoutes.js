@@ -7,13 +7,15 @@ const { apenasAdmin, adminAlunoOuResponsavel } = require("../middleware/authMidd
 router.get("/", adminAlunoOuResponsavel, c.listar);
 router.post("/gerar", apenasAdmin, c.gerar);
 
-// Visualizar detalhes e edição
+// Visualizar detalhes, recibo PDF e edição
 router.get("/:id", adminAlunoOuResponsavel, c.visualizar);
+router.get("/:id/recibo", adminAlunoOuResponsavel, c.recibo);
 router.get("/:id/editar", apenasAdmin, c.editar);
 router.put("/:id", apenasAdmin, c.atualizar);
 
 // ─── Fluxo Digital: Pix / Boleto / Cartão / Mercado Pago ───
 router.get("/:id/pagar", adminAlunoOuResponsavel, c.formPagar);
+router.get("/:id/pix", adminAlunoOuResponsavel, c.formPix);
 router.post("/:id/pix", adminAlunoOuResponsavel, c.gerarPix);
 router.get("/:id/checkout-pro", adminAlunoOuResponsavel, c.checkoutPro);
 router.get("/:id/retorno-mp", adminAlunoOuResponsavel, c.retornoMp);

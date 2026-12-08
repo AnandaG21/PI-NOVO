@@ -1,19 +1,45 @@
 const db = require('../utils/db');
 
+function hojeISOBR() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+}
+
+function normalizarOpcional(valor) {
+  if (valor === undefined || valor === null) return null;
+  if (typeof valor === 'string') {
+    const limpo = valor.trim();
+    return limpo === '' ? null : limpo;
+  }
+  return valor;
+}
+
 class Avaliacao {
   static async create(data) {
-    const { aluno_id, turma_id, professor_id, data_avaliacao, conceito, nota,
-            evolucao_tecnica, evolucao_musical, dificuldades, pontos_positivos,
-            recomendacao, observacoes } = data;
+    await db.ensureAvaliacaoSchema();
+    const {
+      aluno_id, turma_id, professor_id, data_avaliacao, conceito, nota,
+      evolucao_tecnica, evolucao_musical, dificuldades, pontos_positivos,
+      recomendacao, observacoes
+    } = data;
     const sql = `
       INSERT INTO avaliacoes (aluno_id, turma_id, professor_id, data_avaliacao, conceito, nota,
         evolucao_tecnica, evolucao_musical, dificuldades, pontos_positivos, recomendacao, observacoes)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id
     `;
-    const [rows] = await db.query(sql, [aluno_id, turma_id, professor_id,
-      data_avaliacao || new Date().toISOString().slice(0,10),
-      conceito||null, nota||null, evolucao_tecnica||null, evolucao_musical||null,
-      dificuldades||null, pontos_positivos||null, recomendacao||null, observacoes||null]);
+    const [rows] = await db.query(sql, [
+      aluno_id,
+      turma_id,
+      professor_id,
+      normalizarOpcional(data_avaliacao) || hojeISOBR(),
+      normalizarOpcional(conceito),
+      normalizarOpcional(nota),
+      normalizarOpcional(evolucao_tecnica),
+      normalizarOpcional(evolucao_musical),
+      normalizarOpcional(dificuldades),
+      normalizarOpcional(pontos_positivos),
+      normalizarOpcional(recomendacao),
+      normalizarOpcional(observacoes)
+    ]);
     return { ...data, id: rows[0].id };
   }
 
@@ -32,11 +58,12 @@ class Avaliacao {
     if (options.where) {
       for (const [k, v] of Object.entries(options.where)) {
         const col = k.includes('.') ? k : `av.${k}`;
-        params.push(v); conds.push(`${col} = $${params.length}`);
+        params.push(v);
+        conds.push(`${col} = $${params.length}`);
       }
       if (conds.length) sql += ' WHERE ' + conds.join(' AND ');
     }
-    sql += ' ORDER BY av.data_avaliacao DESC';
+    sql += ' ORDER BY av.data_avaliacao DESC, av.id DESC';
     const [rows] = await db.query(sql, params);
     return rows;
   }
@@ -56,16 +83,28 @@ class Avaliacao {
   }
 
   static async update(data, options) {
-    const allowed = ['conceito','nota','evolucao_tecnica','evolucao_musical',
-      'dificuldades','pontos_positivos','recomendacao','observacoes','data_avaliacao'];
-    const fields = []; const params = [];
+    await db.ensureAvaliacaoSchema();
+    const allowed = [
+      'conceito', 'nota', 'evolucao_tecnica', 'evolucao_musical',
+      'dificuldades', 'pontos_positivos', 'recomendacao', 'observacoes', 'data_avaliacao'
+    ];
+    const fields = [];
+    const params = [];
     for (const k of allowed) {
-      if (data[k] !== undefined) { params.push(data[k]); fields.push(`${k} = $${params.length}`); }
+      if (data[k] !== undefined) {
+        const valor = k === 'data_avaliacao'
+          ? (normalizarOpcional(data[k]) || hojeISOBR())
+          : normalizarOpcional(data[k]);
+        params.push(valor);
+        fields.push(`${k} = $${params.length}`);
+      }
     }
     if (!fields.length) return [0];
     params.push(options.where.id);
     const [, meta] = await db.query(
-      `UPDATE avaliacoes SET ${fields.join(', ')}, updated_at = NOW() WHERE id = $${params.length}`, params);
+      `UPDATE avaliacoes SET ${fields.join(', ')}, updated_at = NOW() WHERE id = $${params.length}`,
+      params
+    );
     return [meta.rowCount];
   }
 

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
@@ -368,13 +369,13 @@
             <strong>Modo de Teste:</strong>
             <span class="dev-code"><%= codigoDev %></span>
           </div>
-          <button type="button" onclick="preencherCodigo('<%= codigoDev %>')" style="background:var(--laranja);color:#fff;border:none;padding:6px 14px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+          <button type="button" id="btnPreencherCodigoDev" data-codigo="<%= codigoDev %>" style="background:var(--laranja);color:#fff;border:none;padding:6px 14px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
             <i class="bi bi-check2-circle"></i> Preencher
           </button>
         </div>
       <% } %>
 
-      <form action="/verificar-codigo" method="POST">
+      <form id="form-verificar-codigo" action="/verificar-codigo" method="POST">
         <input type="hidden" name="email" value="<%= email %>">
 
         <div class="field">
@@ -394,41 +395,79 @@
               class="input-codigo"
             >
           </div>
-          <p class="code-hint">⏱ O código expira em 15 minutos.</p>
+          <p class="code-hint">⏱ O código expira em 15 minutos. Se pediu mais de um, use sempre o e-mail mais recente.</p>
         </div>
 
-        <button type="submit" class="btn-submit">
+        <button id="btn-verificar-codigo" type="submit" class="btn-submit">
           <span>Verificar Código</span>
           <i class="bi bi-arrow-right"></i>
         </button>
       </form>
 
       <div class="resend-box">
-        <p>Não recebeu o código?
+        <div>Não recebeu o código?
           <form id="form-reenviar" action="/reenviar-codigo" method="POST" style="display:inline;">
             <input type="hidden" name="email" value="<%= email %>">
             <button type="submit" class="btn-resend">Reenviar código</button>
           </form>
-        </p>
+        </div>
         <a href="/esqueci-senha" class="change-email">Informar outro e-mail</a>
       </div>
     </section>
   </main>
 
   <script>
-    function preencherCodigo(val) {
-      const input = document.getElementById('codigo');
-      if (input && val) {
-        input.value = val;
-        input.focus();
-      }
+    const btnPreencherDev = document.getElementById('btnPreencherCodigoDev');
+    if (btnPreencherDev) {
+      btnPreencherDev.addEventListener('click', function() {
+        const input = document.getElementById('codigo');
+        const val = this.dataset.codigo;
+        if (input && val) {
+          input.value = val;
+          input.focus();
+        }
+      });
     }
 
-    // Apenas números no campo de código
+    // Apenas números no campo de código (e limpeza correta ao colar com espaços)
     const codigoInput = document.getElementById('codigo');
     if (codigoInput) {
-      codigoInput.addEventListener('input', function(e) {
+      codigoInput.addEventListener('paste', function(e) {
+        const texto = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        const digitos = texto.replace(/[^0-9]/g, '').slice(0, 6);
+        if (digitos) {
+          e.preventDefault();
+          this.value = digitos;
+        }
+      });
+      codigoInput.addEventListener('input', function() {
         this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+      });
+    }
+
+    // Evita duplo clique / envio duplicado do código
+    const formVerificar = document.getElementById('form-verificar-codigo');
+    if (formVerificar) {
+      formVerificar.addEventListener('submit', function() {
+        const btn = document.getElementById('btn-verificar-codigo');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.style.opacity = '0.75';
+          btn.style.cursor = 'wait';
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Verificando...';
+        }
+      });
+    }
+
+    const formReenviar = document.getElementById('form-reenviar');
+    if (formReenviar) {
+      formReenviar.addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          btn.textContent = 'Reenviando...';
+        }
       });
     }
   </script>

@@ -1,10 +1,8 @@
 const db = require('../utils/db');
-const Aluno = require('../models/aluno');
-const Professor = require('../models/professor');
-const Turma = require('../models/turma');
-const Curso = require('../models/curso');
 const Mensalidade = require('../models/mensalidade');
 const Responsavel = require('../models/responsavel');
+const Usuario = require('../models/usuario');
+const IntegracaoConfig = require('../models/integracaoConfig');
 
 const dashboardController = {
 
@@ -12,7 +10,20 @@ const dashboardController = {
     try {
       const perfil = req.session.usuario.perfil;
 
-      // Dados do administrador
+      // Painel exclusivo do Adm Superior: apenas usuários e controle da tela de Integrações (sem acesso às contas da escola)
+      if (perfil === 'super_admin') {
+        const [usuarios, cfg] = await Promise.all([
+          Usuario.findAll(),
+          IntegracaoConfig.carregar(true)
+        ]);
+        return res.render('dashboard/super_admin', {
+          title: 'Painel do Adm Superior',
+          usuarios,
+          permitirAdminIntegracoes: Boolean(cfg.permitir_admin_integracoes)
+        });
+      }
+
+      // Dados do administrador da escola
       if (perfil === 'admin') {
         await Mensalidade.atualizarVencidas();
         const [alunosAtivos] = await db.query(`SELECT COUNT(*) as total FROM alunos WHERE status = 'ativo'`);
@@ -21,7 +32,8 @@ const dashboardController = {
         const [cursosAtivos] = await db.query(`SELECT COUNT(*) as total FROM cursos WHERE status = 'ativo'`);
         const [matriculasAtivas] = await db.query(`SELECT COUNT(*) as total FROM matriculas WHERE status = 'ativa'`);
 
-        const resumo = await Mensalidade.resumo({ ano: new Date().getFullYear() });
+        const anoAtualBR = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 4));
+        const resumo = await Mensalidade.resumo({ ano: anoAtualBR });
 
         // Últimas matrículas
         const [ultimasMatriculas] = await db.query(`
@@ -42,7 +54,8 @@ const dashboardController = {
           JOIN matriculas mt ON ms.matricula_id = mt.id
           JOIN turmas t ON mt.turma_id = t.id
           WHERE ms.status = 'pendente'
-            AND ms.vencimento BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '7 days'
+            AND ms.vencimento BETWEEN (NOW() AT TIME ZONE 'America/Sao_Paulo')::date
+                                  AND ((NOW() AT TIME ZONE 'America/Sao_Paulo')::date + INTERVAL '7 days')
           ORDER BY ms.vencimento
           LIMIT 5
         `);
@@ -114,6 +127,7 @@ const dashboardController = {
 
       // Dashboard do Aluno
       if (perfil === 'aluno') {
+        await Mensalidade.atualizarVencidas();
         const alunoId = req.session.aluno_id;
         const [minhasMatriculas] = await db.query(`
           SELECT m.*, t.nome as turma_nome, t.dia_semana, t.horario_inicio, t.horario_fim,
@@ -123,19 +137,48 @@ const dashboardController = {
           JOIN cursos c ON t.curso_id = c.id
           JOIN professores p ON t.professor_id = p.id
           WHERE m.aluno_id = $1 AND m.status = 'ativa'
+          ORDER BY c.nome, t.nome
         `, [alunoId]);
 
         const [mensalidadesPendentes] = await db.query(`
-          SELECT ms.*, t.nome as turma_nome
+          SELECT ms.*, t.id as turma_id, t.nome as turma_nome,
+                 c.id as curso_id, c.nome as curso_nome
           FROM mensalidades ms
           JOIN matriculas mt ON ms.matricula_id = mt.id
           JOIN turmas t ON mt.turma_id = t.id
+          JOIN cursos c ON t.curso_id = c.id
           WHERE ms.aluno_id = $1 AND ms.status IN ('pendente','vencido')
-          ORDER BY ms.vencimento
-          LIMIT 6
+          ORDER BY c.nome, t.nome, ms.vencimento, ms.id
         `, [alunoId]);
 
         mensalidadesPendentes.forEach(m => Object.assign(m, Mensalidade.calcularEncargos(m)));
+
+        // Agrupa mensalidades em aberto por curso
+        const gruposCursoMap = new Map();
+        for (const m of mensalidadesPendentes) {
+          const chave = m.curso_id || m.curso_nome || 'outro';
+          if (!gruposCursoMap.has(chave)) {
+            gruposCursoMap.set(chave, {
+              curso_id: m.curso_id,
+              curso_nome: m.curso_nome,
+              turmas: [],
+              mensalidades: [],
+              qtdVencidas: 0,
+              qtdPendentes: 0
+            });
+          }
+          const grupo = gruposCursoMap.get(chave);
+          if (m.turma_nome && !grupo.turmas.includes(m.turma_nome)) {
+            grupo.turmas.push(m.turma_nome);
+          }
+          grupo.mensalidades.push(m);
+          if (m.status === 'vencido') {
+            grupo.qtdVencidas += 1;
+          } else {
+            grupo.qtdPendentes += 1;
+          }
+        }
+        const mensalidadesPorCurso = Array.from(gruposCursoMap.values());
 
         const [alunoInfo] = await db.query(`SELECT nome, foto_url FROM alunos WHERE id = $1`, [alunoId]);
         const alunoNome = alunoInfo[0]?.nome || req.session.usuario.nome || '';
@@ -155,6 +198,7 @@ const dashboardController = {
           title: 'Meu Painel — SEM',
           minhasMatriculas,
           mensalidadesPendentes,
+          mensalidadesPorCurso,
           alunoNome,
           alunoFoto
         });
@@ -162,6 +206,7 @@ const dashboardController = {
 
       // Painel do responsável: apenas dados dos alunos vinculados à sua conta.
       if (perfil === 'responsavel') {
+        await Mensalidade.atualizarVencidas();
         const alunos = await Responsavel.alunosDoUsuario(req.session.usuario.id);
         const [matriculas] = await db.query(`
           SELECT a.nome as aluno_nome, m.*, t.nome as turma_nome, t.dia_semana,

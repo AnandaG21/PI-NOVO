@@ -2,6 +2,27 @@
 <%- include('../partials/sidebar') %>
 <%- include('../partials/navbar', {title}) %>
 
+<style>
+  .conceito-group { border: 0; padding: 0; margin: 0 0 14px 0; }
+  .conceito-group legend { font-size: 13px; font-weight: 600; color: #000; margin-bottom: 8px; padding: 0; }
+  .conceito-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .conceito-pill {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    padding: 9px 10px; border: 2px solid #cbd5e1; border-radius: 10px;
+    background: #fff; color: #1e293b; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: center; user-select: none; margin: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+  .conceito-pill:hover { border-color: #94a3b8; background: #f8fafc; }
+  .conceito-pill input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .conceito-pill:has(input:focus-visible) { outline: 3px solid var(--primary, #ea580c); outline-offset: 2px; }
+  .conceito-pill[data-conceito="Excelente"]:has(input:checked) { background: #dcfce7; border-color: #15803d; color: #065f46; }
+  .conceito-pill[data-conceito="Bom"]:has(input:checked) { background: #e0f2f1; border-color: #0f766e; color: #115e59; }
+  .conceito-pill[data-conceito="Regular"]:has(input:checked) { background: #fef3c7; border-color: #b45309; color: #78350f; }
+  .conceito-pill[data-conceito="Em evolução"]:has(input:checked) { background: #ffedd5; border-color: #c2410c; color: #9a3412; }
+  .conceito-pill[data-conceito="Insuficiente"]:has(input:checked) { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+</style>
+
 <div class="page-header mb-4">
   <div>
     <h1 style="font-weight:700;color:#000000;display:inline-block;border-bottom:3px solid var(--primary,#ea580c);padding-bottom:6px;margin:0">
@@ -26,118 +47,129 @@
 </div>
 
 <% } else { %>
-<% avaliacoes.forEach((av, idx) => { %>
+<% const urlHistorico = '/desempenho/aluno/' + aluno.id + '/turma/' + turma.id; %>
+<% avaliacoes.forEach((av) => { %>
+<%
+  const temLegado = Boolean(av.evolucao_tecnica || av.evolucao_musical || av.pontos_positivos || av.dificuldades);
+  const temTexto = Boolean(av.observacoes || av.recomendacao || temLegado);
+  const opcoesConceito = conceitos.slice();
+  if (av.conceito && !opcoesConceito.includes(av.conceito)) {
+    opcoesConceito.push(av.conceito);
+  }
+%>
 <div class="card mb-3" id="av-<%= av.id %>">
   <!-- Cabeçalho do card -->
-  <div class="card-header" style="background:#e6f4ea;display:flex;justify-content:space-between;align-items:center">
-    <div>
+  <div class="card-header" style="background:#e6f4ea;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <h5 style="margin:0;font-weight:700;color:#000000">
         <i class="bi bi-calendar3" style="color:#ea580c"></i>
-        <%= new Date(av.data_avaliacao).toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'}) %>
+        <%= av.data_extenso %>
       </h5>
       <% if (av.conceito) { %>
-        <span style="font-size:13px;font-weight:600;color:#000000"><%= av.conceito %></span>
-        <% if (av.nota !== null && av.nota !== undefined) { %>
-          &nbsp;·&nbsp; <span style="font-size:13px;color:#000000">Nota: <strong><%= av.nota %></strong></span>
-        <% } %>
+        <span class="badge <%= conceitoBadge[av.conceito] || 'badge-secondary' %>" style="font-size:12px;padding:5px 12px">
+          <%= av.conceito %>
+        </span>
       <% } %>
     </div>
+    <% if (isProfessor) { %>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-secondary btn-sm"
+      <button type="button" class="btn btn-secondary btn-sm"
         onclick="toggleEditar(<%= av.id %>)"
         id="btn-editar-<%= av.id %>">
         <i class="bi bi-pencil"></i> Editar
       </button>
     </div>
+    <% } %>
   </div>
 
   <!-- Modo Visualização -->
   <div id="view-<%= av.id %>" class="card-body" style="display:block">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-      <% if (av.evolucao_tecnica) { %>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <% if (av.observacoes) { %>
       <div>
-        <label class="form-label" style="font-weight:700;color:#000000">Evolução Técnica</label>
-        <p style="color:#000000;margin:0"><%= av.evolucao_tecnica %></p>
+        <div class="form-label" style="font-weight:700;color:#000000;margin-bottom:4px">Observações</div>
+        <p style="color:#000000;margin:0;white-space:pre-line"><%= av.observacoes %></p>
       </div>
       <% } %>
-      <% if (av.evolucao_musical) { %>
-      <div>
-        <label class="form-label" style="font-weight:700;color:#000000">Evolução Musical</label>
-        <p style="color:#000000;margin:0"><%= av.evolucao_musical %></p>
-      </div>
-      <% } %>
-      <% if (av.pontos_positivos) { %>
-      <div>
-        <label class="form-label" style="font-weight:700;color:#000000">Pontos Positivos</label>
-        <p style="color:#000000;margin:0"><%= av.pontos_positivos %></p>
-      </div>
-      <% } %>
-      <% if (av.dificuldades) { %>
-      <div>
-        <label class="form-label" style="font-weight:700;color:#000000">Dificuldades</label>
-        <p style="color:#000000;margin:0"><%= av.dificuldades %></p>
-      </div>
-      <% } %>
+
       <% if (av.recomendacao) { %>
-      <div style="grid-column:1/-1">
-        <label class="form-label" style="font-weight:700;color:#000000">Recomendação / Próximos Passos</label>
-        <p style="color:#000000;margin:0"><%= av.recomendacao %></p>
+      <div>
+        <div class="form-label" style="font-weight:700;color:#000000;margin-bottom:4px">Próximos passos</div>
+        <p style="color:#000000;margin:0;white-space:pre-line"><%= av.recomendacao %></p>
       </div>
       <% } %>
-      <% if (!av.evolucao_tecnica && !av.evolucao_musical && !av.pontos_positivos && !av.dificuldades && !av.recomendacao) { %>
-      <div style="grid-column:1/-1;color:#000000;font-style:italic">Nenhum campo qualitativo preenchido.</div>
+
+      <% if (temLegado) { %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;<%= (av.observacoes || av.recomendacao) ? 'padding-top:12px;border-top:1px solid var(--border);' : '' %>">
+        <% if (av.evolucao_tecnica) { %>
+        <div>
+          <div class="form-label" style="font-weight:700;color:#000000;margin-bottom:4px">Evolução Técnica</div>
+          <p style="color:#000000;margin:0;white-space:pre-line"><%= av.evolucao_tecnica %></p>
+        </div>
+        <% } %>
+        <% if (av.evolucao_musical) { %>
+        <div>
+          <div class="form-label" style="font-weight:700;color:#000000;margin-bottom:4px">Evolução Musical</div>
+          <p style="color:#000000;margin:0;white-space:pre-line"><%= av.evolucao_musical %></p>
+        </div>
+        <% } %>
+        <% if (av.pontos_positivos) { %>
+        <div>
+          <div class="form-label" style="font-weight:700;color:#000000;margin-bottom:4px">Pontos Positivos</div>
+          <p style="color:#000000;margin:0;white-space:pre-line"><%= av.pontos_positivos %></p>
+        </div>
+        <% } %>
+        <% if (av.dificuldades) { %>
+        <div>
+          <div class="form-label" style="font-weight:700;color:#000000;margin-bottom:4px">Dificuldades</div>
+          <p style="color:#000000;margin:0;white-space:pre-line"><%= av.dificuldades %></p>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+
+      <% if (!temTexto) { %>
+      <div style="color:#475569;font-style:italic">Nenhuma observação registrada.</div>
       <% } %>
     </div>
   </div>
 
-  <!-- Modo Edição -->
+  <% if (isProfessor) { %>
+  <!-- Modo Edição Simplificado -->
   <div id="edit-<%= av.id %>" style="display:none">
     <form action="/desempenho/<%= av.id %>?_method=PUT" method="POST">
       <input type="hidden" name="turma_id" value="<%= av.turma_id %>">
       <input type="hidden" name="aluno_id" value="<%= av.aluno_id %>">
+      <input type="hidden" name="return_to" value="<%= urlHistorico %>">
       <div class="card-body">
-        <div class="form-row form-row-2" style="margin-bottom:12px">
-          <div class="form-group">
-            <label class="form-label" style="color:#000000">Data <span class="required">*</span></label>
-            <input type="date" name="data_avaliacao" class="form-control" required
-              value="<%= new Date(av.data_avaliacao).toISOString().slice(0,10) %>">
-          </div>
-          <div class="form-group">
-            <label class="form-label" style="color:#000000">Conceito</label>
-            <select name="conceito" class="form-select">
-              <option value="">Sem conceito</option>
-              <% ['Excelente','Bom','Regular','Insuficiente'].forEach(c=>{ %>
-              <option value="<%= c %>" <%= av.conceito===c?'selected':'' %>><%= c %></option>
-              <% }) %>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" style="color:#000000">Nota (0–10)</label>
-            <input type="number" name="nota" class="form-control" min="0" max="10" step="0.1"
-              value="<%= av.nota !== null && av.nota !== undefined ? av.nota : '' %>">
-          </div>
+        <div class="form-group" style="max-width:210px;margin-bottom:14px">
+          <label for="data_<%= av.id %>" class="form-label" style="color:#000000">Data <span class="required">*</span></label>
+          <input type="date" id="data_<%= av.id %>" name="data_avaliacao" class="form-control" required value="<%= av.data_iso %>">
         </div>
-        <div class="form-row form-row-2">
-          <div class="form-group">
-            <label class="form-label" style="color:#000000">Evolução Técnica</label>
-            <textarea name="evolucao_tecnica" class="form-control" rows="3" placeholder="Postura, técnica instrumental..."><%= av.evolucao_tecnica || '' %></textarea>
+
+        <fieldset class="conceito-group">
+          <legend>Conceito</legend>
+          <div class="conceito-pills">
+            <% opcoesConceito.forEach((c, i) => { %>
+            <label class="conceito-pill" data-conceito="<%= c %>" for="conceito_<%= av.id %>_<%= i %>">
+              <input type="radio" id="conceito_<%= av.id %>_<%= i %>" name="conceito" value="<%= c %>"
+                <%= av.conceito === c ? 'checked' : '' %>>
+              <span><%= c %></span>
+            </label>
+            <% }) %>
           </div>
-          <div class="form-group">
-            <label class="form-label" style="color:#000000">Evolução Musical</label>
-            <textarea name="evolucao_musical" class="form-control" rows="3" placeholder="Leitura, ritmo, expressão..."><%= av.evolucao_musical || '' %></textarea>
-          </div>
-          <div class="form-group">
-            <label class="form-label" style="color:#000000">Pontos Positivos</label>
-            <textarea name="pontos_positivos" class="form-control" rows="3"><%= av.pontos_positivos || '' %></textarea>
-          </div>
-          <div class="form-group">
-            <label class="form-label" style="color:#000000">Dificuldades</label>
-            <textarea name="dificuldades" class="form-control" rows="3"><%= av.dificuldades || '' %></textarea>
-          </div>
+        </fieldset>
+
+        <div class="form-group" style="margin-bottom:12px">
+          <label for="obs_<%= av.id %>" class="form-label" style="color:#000000">Observações</label>
+          <textarea id="obs_<%= av.id %>" name="observacoes" class="form-control" rows="4"
+            placeholder="Descreva brevemente a evolução do aluno nas aulas..."><%= av.observacoes || '' %></textarea>
         </div>
+
         <div class="form-group">
-          <label class="form-label" style="color:#000000">Recomendação / Próximos Passos</label>
-          <textarea name="recomendacao" class="form-control" rows="2"><%= av.recomendacao || '' %></textarea>
+          <label for="rec_<%= av.id %>" class="form-label" style="color:#000000">Próximos passos <span style="font-weight:400;color:#64748b">(opcional)</span></label>
+          <textarea id="rec_<%= av.id %>" name="recomendacao" class="form-control" rows="2"
+            placeholder="O que o aluno pode praticar ou focar nas próximas aulas..."><%= av.recomendacao || '' %></textarea>
         </div>
       </div>
       <div style="padding:0 24px 20px;display:flex;gap:10px">
@@ -146,10 +178,12 @@
       </div>
     </form>
   </div>
+  <% } %>
 </div>
 <% }) %>
 <% } %>
 
+<% if (isProfessor) { %>
 <script>
 function toggleEditar(id) {
   const view = document.getElementById('view-' + id);
@@ -162,7 +196,21 @@ function toggleEditar(id) {
     view.style.display = 'block';
   }
 }
+
+document.querySelectorAll('.conceito-pill').forEach(function(pill) {
+  const radio = pill.querySelector('input[type="radio"]');
+  if (!radio) return;
+  pill.addEventListener('pointerdown', function() {
+    radio.dataset.wasChecked = radio.checked ? '1' : '0';
+  });
+  radio.addEventListener('click', function() {
+    if (this.dataset.wasChecked === '1') {
+      this.checked = false;
+      this.dataset.wasChecked = '0';
+    }
+  });
+});
 </script>
+<% } %>
 
 <%- include('../partials/footer') %>
-

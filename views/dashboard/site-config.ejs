@@ -151,13 +151,13 @@
         }
       </style>
 
-      <div class="page-header dashboard-page-header" style="margin-bottom:14px">
+      <div class="page-header" style="margin-bottom:14px">
         <div>
           <h1><i class="bi bi-palette" style="color:var(--primary)"></i> Personalizar Site</h1>
           <p class="text-muted fs-sm">Edite qualquer página do site à esquerda ou clique direto na prévia à direita — tudo atualiza na hora.</p>
         </div>
         <div style="display:flex;gap:8px">
-          <a href="/" target="_blank" class="btn btn-secondary"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
+          <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary"><i class="bi bi-box-arrow-up-right"></i> Ver Site</a>
           <a href="/dashboard" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
         </div>
       </div>
@@ -167,14 +167,13 @@
         <form id="siteConfigForm" class="site-editor-panel" method="POST" action="/dashboard/site" enctype="multipart/form-data">
 
           <!-- ABAS POR SEÇÃO/PÁGINA -->
-          <div class="editor-section-tabs" id="editorSectionTabs">
-            <button type="button" class="editor-section-tab active" data-pane="pane-home" data-url="/">Home & Logo</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-eventos" data-url="/events">Eventos</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
-            <button type="button" class="editor-section-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
+          <div class="editor-section-tabs" id="editorSectionTabs" role="tablist" aria-label="Seções do site">
+            <button type="button" role="tab" aria-selected="true" aria-controls="pane-home" class="editor-section-tab active" data-pane="pane-home" data-url="/">Home & Logo</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-sobre" class="editor-section-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-cursos" class="editor-section-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-professores" class="editor-section-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-precos" class="editor-section-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="pane-contato" class="editor-section-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
           </div>
 
           <!-- ABA HOME & LOGO -->
@@ -380,47 +379,6 @@
             <% }) %>
           </div>
 
-          <!-- ABA EVENTOS -->
-          <div id="pane-eventos" class="editor-tab-pane">
-            <div class="card dashboard-card-header-white editor-group-card">
-              <div class="card-header"><h5><i class="bi bi-calendar-event"></i> Cabeçalho de Eventos</h5></div>
-              <div class="card-body">
-                <div class="form-group">
-                  <label class="form-label">Título da Página</label>
-                  <input type="text" class="form-control" name="eventos_pagina_titulo" data-live-field="eventos_pagina_titulo" value="<%= config.eventos_pagina_titulo || '' %>">
-                </div>
-                <div class="form-group" style="margin-bottom:0">
-                  <label class="form-label">Subtítulo da Página</label>
-                  <input type="text" class="form-control" name="eventos_pagina_subtitulo" data-live-field="eventos_pagina_subtitulo" value="<%= config.eventos_pagina_subtitulo || '' %>">
-                </div>
-              </div>
-            </div>
-            <% [1, 2, 3, 4].forEach((n) => { %>
-              <div class="card dashboard-card-header-white editor-group-card">
-                <div class="card-header"><h5><i class="bi bi-calendar2-heart"></i> Evento <%= n %></h5></div>
-                <div class="card-body">
-                  <div class="form-group">
-                    <label class="form-label">Foto do Evento <%= n %></label>
-                    <img id="thumb_evento<%= n %>_img" src="<%= config['evento' + n + '_img'] || '' %>" class="img-thumb-preview">
-                    <input type="file" class="form-control" name="evento<%= n %>_img" data-live-img="evento<%= n %>_img" data-thumb="thumb_evento<%= n %>_img" accept="image/*">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Título</label>
-                    <input type="text" class="form-control" name="evento<%= n %>_titulo" data-live-field="evento<%= n %>_titulo" value="<%= config['evento' + n + '_titulo'] || '' %>">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Data / Horário</label>
-                    <input type="text" class="form-control" name="evento<%= n %>_data" data-live-field="evento<%= n %>_data" value="<%= config['evento' + n + '_data'] || '' %>">
-                  </div>
-                  <div class="form-group" style="margin-bottom:0">
-                    <label class="form-label">Descrição</label>
-                    <textarea class="form-control" name="evento<%= n %>_desc" data-live-field="evento<%= n %>_desc" rows="2"><%= config['evento' + n + '_desc'] || '' %></textarea>
-                  </div>
-                </div>
-              </div>
-            <% }) %>
-          </div>
-
           <!-- ABA PREÇOS -->
           <div id="pane-precos" class="editor-tab-pane">
             <div class="card dashboard-card-header-white editor-group-card">
@@ -500,16 +458,8 @@
               <div class="card-header"><h5><i class="bi bi-share"></i> Redes Sociais e Rodapé</h5></div>
               <div class="card-body">
                 <div class="form-group">
-                  <label class="form-label"><i class="bi bi-facebook"></i> Facebook</label>
-                  <input type="url" class="form-control" name="facebook_url" value="<%= config.facebook_url || '' %>" placeholder="https://facebook.com/...">
-                </div>
-                <div class="form-group">
                   <label class="form-label"><i class="bi bi-instagram"></i> Instagram</label>
                   <input type="url" class="form-control" name="instagram_url" value="<%= config.instagram_url || '' %>" placeholder="https://instagram.com/...">
-                </div>
-                <div class="form-group">
-                  <label class="form-label"><i class="bi bi-linkedin"></i> LinkedIn</label>
-                  <input type="url" class="form-control" name="linkedin_url" value="<%= config.linkedin_url || '' %>" placeholder="https://linkedin.com/...">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Texto do Rodapé</label>
@@ -531,18 +481,17 @@
         <!-- PRÉVIA VISUAL AO VIVO (DIREITA) -->
         <div class="site-editor-preview">
           <div class="preview-toolbar">
-            <div class="preview-tabs" id="previewPageTabs">
-              <button type="button" class="preview-tab active" data-pane="pane-home" data-url="/">Home</button>
-              <button type="button" class="preview-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
-              <button type="button" class="preview-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
-              <button type="button" class="preview-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
-              <button type="button" class="preview-tab" data-pane="pane-eventos" data-url="/events">Eventos</button>
-              <button type="button" class="preview-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
-              <button type="button" class="preview-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
+            <div class="preview-tabs" id="previewPageTabs" role="tablist" aria-label="Páginas da prévia">
+              <button type="button" role="tab" aria-selected="true" class="preview-tab active" data-pane="pane-home" data-url="/">Home</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-sobre" data-url="/about">Sobre</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-cursos" data-url="/courses">Cursos</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-professores" data-url="/trainers">Professores</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-precos" data-url="/pricing">Preços</button>
+              <button type="button" role="tab" aria-selected="false" class="preview-tab" data-pane="pane-contato" data-url="/contact">Contato</button>
             </div>
             <div style="display:flex;align-items:center;gap:6px">
-              <button type="button" class="preview-tab active" id="btnDesktop" title="Visualizar no computador"><i class="bi bi-laptop"></i></button>
-              <button type="button" class="preview-tab" id="btnMobile" title="Visualizar no celular"><i class="bi bi-phone"></i></button>
+              <button type="button" class="preview-tab active" id="btnDesktop" aria-label="Visualizar no computador" title="Visualizar no computador"><i class="bi bi-laptop" aria-hidden="true"></i></button>
+              <button type="button" class="preview-tab" id="btnMobile" aria-label="Visualizar no celular" title="Visualizar no celular"><i class="bi bi-phone" aria-hidden="true"></i></button>
             </div>
           </div>
           <div class="preview-frame-wrap">
@@ -558,13 +507,17 @@
 
           function activatePane(paneId, url, shouldLoadIframe) {
             document.querySelectorAll('#editorSectionTabs .editor-section-tab').forEach(b => {
-              b.classList.toggle('active', b.getAttribute('data-pane') === paneId);
+              const ativo = b.getAttribute('data-pane') === paneId;
+              b.classList.toggle('active', ativo);
+              b.setAttribute('aria-selected', String(ativo));
             });
             document.querySelectorAll('.editor-tab-pane').forEach(p => {
               p.classList.toggle('active', p.id === paneId);
             });
             document.querySelectorAll('#previewPageTabs .preview-tab').forEach(b => {
-              b.classList.toggle('active', b.getAttribute('data-pane') === paneId);
+              const ativo = b.getAttribute('data-pane') === paneId;
+              b.classList.toggle('active', ativo);
+              b.setAttribute('aria-selected', String(ativo));
             });
             if (shouldLoadIframe && url && iframe.getAttribute('src') !== url) {
               iframe.setAttribute('src', url);

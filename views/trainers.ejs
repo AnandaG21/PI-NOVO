@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -8,8 +8,7 @@
     <meta name="keywords" content="">
 
     <!-- Favicons -->
-    <link href="/assets/img/favicon.png" rel="icon">
-    <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+    <link href="/assets/img/favicon.svg" rel="icon" type="image/svg+xml">
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -20,40 +19,30 @@
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
     <link href="/assets/vendor/aos/aos.css" rel="stylesheet">
-    <link href="/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-    <link href="/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
 
     <!-- Main CSS File -->
     <link href="/assets/css/main.css" rel="stylesheet">
-
-    <!-- =======================================================
-    * Template Name: Mentor
-    * Template URL: https://bootstrapmade.com/mentor-free-education-bootstrap-theme/
-    * Updated: Aug 07 2024 with Bootstrap v5.3.3
-    * Author: BootstrapMade.com
-    * License: https://bootstrapmade.com/license/
-    ======================================================== -->
 </head>
 
 <body class="trainers-page">
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
 
   <header id="header" class="header d-flex align-items-center sticky-top">
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
       <a href="/" class="logo d-flex align-items-center me-auto" aria-label="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
-        <img class="site-logo" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
+        <img class="site-logo" data-site-field="logo_url" src="<%= (typeof site !== 'undefined' && site.logo_url) || '/assets/img/Escola%20Musical.png' %>" alt="<%= (typeof site !== 'undefined' && site.nome_escola) || 'Escola de Música' %>">
       </a>
 
-      <nav id="navmenu" class="navmenu">
+      <nav id="navmenu" class="navmenu" aria-label="Menu principal">
         <ul>
-          <li><a href="/" class="active">Home</a></li>
+          <li><a href="/">Home</a></li>
           <li><a href="/about">Sobre</a></li>
           <li><a href="/courses">Cursos</a></li>
-          <li><a href="/trainers" class="active">Professores</a></li>
-          <li><a href="/events">Eventos</a></li>
+          <li><a href="/trainers" class="active" aria-current="page">Professores</a></li>
           <li><a href="/pricing">Mensalidades</a></li>
           <li><a href="/contact">Contato</a></li>
-          <li class="dropdown"><a href="#"><span class="btn-getstarted">Entrar</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="#" aria-haspopup="true" aria-expanded="false"><span class="btn-getstarted">Entrar</span> <i class="bi bi-chevron-down toggle-dropdown" aria-hidden="true"></i></a>
             <ul>
               <li><a href="/administrador">Administrador</a></li>
               <li><a href="/professor">Professor</a></li>
@@ -61,12 +50,12 @@
             </ul>
           </li>
         </ul>
-        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="navmenu"></button>
       </nav>  
     </div>
   </header>
 
-  <main class="main">
+  <main id="main-content" class="main">
 
     <!-- Page Title -->
     <div class="page-title" data-aos="fade">
@@ -80,11 +69,11 @@
           </div>
         </div>
       </div>
-      <nav class="breadcrumbs">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
         <div class="container">
           <ol>
             <li><a href="/">Home</a></li>
-            <li class="current">Professores</li>
+            <li class="current" aria-current="page">Professores</li>
           </ol>
         </div>
       </nav>
@@ -94,55 +83,34 @@
 
       <div class="container">
 
+        <% const urlSegura = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) ? u.trim() : ''; %>
         <div class="row">
 
-          <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
+          <% [1, 2, 3].forEach((n, idx) => { %>
+          <%
+            const fb = urlSegura(site['prof' + n + '_facebook']);
+            const ig = urlSegura(site['prof' + n + '_instagram']);
+            const li = urlSegura(site['prof' + n + '_linkedin']);
+            const nomeProf = site['prof' + n + '_nome'];
+          %>
+          <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="<%= (idx + 1) * 100 %>">
             <div class="member">
-              <img data-site-field="prof1_img" src="<%= site.prof1_img %>" class="img-fluid" alt="<%= site.prof1_nome %>">
+              <img data-site-field="prof<%= n %>_img" src="<%= site['prof' + n + '_img'] %>" class="img-fluid" alt="<%= nomeProf %>">
               <div class="member-content">
-                <h4 data-site-field="prof1_nome"><%= site.prof1_nome %></h4>
-                <span data-site-field="prof1_especialidade"><%= site.prof1_especialidade %></span>
-                <p data-site-field="prof1_bio"><%= site.prof1_bio %></p>
+                <h4 data-site-field="prof<%= n %>_nome"><%= nomeProf %></h4>
+                <span data-site-field="prof<%= n %>_especialidade"><%= site['prof' + n + '_especialidade'] %></span>
+                <p data-site-field="prof<%= n %>_bio"><%= site['prof' + n + '_bio'] %></p>
+                <% if (fb || ig || li) { %>
                 <div class="social">
-                  <a href="<%= site.prof1_facebook || '' %>"><i class="bi bi-facebook"></i></a>
-                  <a href="<%= site.prof1_instagram || '' %>"><i class="bi bi-instagram"></i></a>
-                  <a href="<%= site.prof1_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
+                  <% if (fb) { %><a href="<%= fb %>" target="_blank" rel="noopener noreferrer" aria-label="Facebook de <%= nomeProf %>"><i class="bi bi-facebook" aria-hidden="true"></i></a><% } %>
+                  <% if (ig) { %><a href="<%= ig %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram de <%= nomeProf %>"><i class="bi bi-instagram" aria-hidden="true"></i></a><% } %>
+                  <% if (li) { %><a href="<%= li %>" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de <%= nomeProf %>"><i class="bi bi-linkedin" aria-hidden="true"></i></a><% } %>
                 </div>
-              </div>
-            </div>
-          </div><!-- End Team Member -->
-
-          <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
-            <div class="member">
-              <img data-site-field="prof2_img" src="<%= site.prof2_img %>" class="img-fluid" alt="<%= site.prof2_nome %>">
-              <div class="member-content">
-                <h4 data-site-field="prof2_nome"><%= site.prof2_nome %></h4>
-                <span data-site-field="prof2_especialidade"><%= site.prof2_especialidade %></span>
-                <p data-site-field="prof2_bio"><%= site.prof2_bio %></p>
-                <div class="social">
-                  <a href="<%= site.prof2_facebook || '' %>"><i class="bi bi-facebook"></i></a>
-                  <a href="<%= site.prof2_instagram || '' %>"><i class="bi bi-instagram"></i></a>
-                  <a href="<%= site.prof2_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
-                </div>
-              </div>
-            </div>
-          </div><!-- End Team Member -->
-
-          <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
-            <div class="member">
-              <img data-site-field="prof3_img" src="<%= site.prof3_img %>" class="img-fluid" alt="<%= site.prof3_nome %>">
-              <div class="member-content">
-                <h4 data-site-field="prof3_nome"><%= site.prof3_nome %></h4>
-                <span data-site-field="prof3_especialidade"><%= site.prof3_especialidade %></span>
-                <p data-site-field="prof3_bio"><%= site.prof3_bio %></p>
-                <div class="social">
-                  <a href="<%= site.prof3_facebook || '' %>"><i class="bi bi-facebook"></i></a>
-                  <a href="<%= site.prof3_instagram || '' %>"><i class="bi bi-instagram"></i></a>
-                  <a href="<%= site.prof3_linkedin || '' %>"><i class="bi bi-linkedin"></i></a>
-                </div>
+                <% } %>
               </div>
             </div>
           </div>
+          <% }) %>
 
         </div>
       </div>
@@ -164,11 +132,16 @@
             <p class="mt-3"><strong>Telefone:</strong> <span><%= (typeof site !== 'undefined' && site.telefone) || '(18) 3272-2754' %></span></p>
             <p><strong>Contato:</strong> <span><%= (typeof site !== 'undefined' && site.rodape_subtexto) || 'Agende uma aula experimental.' %></span></p>
           </div>
+          <%
+            const igUrl = (typeof site !== 'undefined' && site.instagram_url && /^https?:\/\//i.test(site.instagram_url)) ? site.instagram_url : '';
+            const waNum = ((typeof site !== 'undefined' && site.whatsapp) || '').replace(/\D/g, '');
+          %>
+          <% if (igUrl || waNum) { %>
           <div class="social-links d-flex mt-4">
-            <a href="<%= (typeof site !== 'undefined' && site.facebook_url) || '' %>"><i class="bi bi-facebook"></i></a>
-            <a href="<%= (typeof site !== 'undefined' && site.instagram_url) || '' %>"><i class="bi bi-instagram"></i></a>
-            <a href="<%= (typeof site !== 'undefined' && site.linkedin_url) || '' %>"><i class="bi bi-linkedin"></i></a>
+            <% if (igUrl) { %><a href="<%= igUrl %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a><% } %>
+            <% if (waNum) { %><a href="https://wa.me/<%= waNum.startsWith('55') ? waNum : '55' + waNum %>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a><% } %>
           </div>
+          <% } %>
         </div>
 
         <div class="col-lg-2 col-md-3 footer-links">
@@ -176,23 +149,11 @@
           <ul>
             <li><a href="/">Home</a></li>
             <li><a href="/about">Sobre</a></li>
-            <li><a href="/courses">Ensino</a></li>
+            <li><a href="/courses">Cursos</a></li>
             <li><a href="/trainers">Professores</a></li>
-            <li><a href="/events">Eventos</a></li>
-            <li><a href="/pricing">Preço</a></li>
+            <li><a href="/pricing">Mensalidades</a></li>
             <li><a href="/contact">Contato</a></li>
           </ul>
-        </div>
-
-        <div class="col-lg-4 col-md-12 footer-newsletter">
-          <h4>Boletim Informativo:</h4>
-          <p>Assine nosso Boletim Informativo e receba as últimas novidades sobre nossos produtos e serviços!</p>
-          <form action="forms/newsletter.php" method="post" class="php-email-form">
-            <div class="newsletter-form">
-              <input type="email" name="email" required>
-              <input type="submit" value="Inscrever-se">
-            </div>
-          </form>
         </div>
 
       </div>
@@ -200,20 +161,16 @@
   </footer>
 
   <!-- Scroll Top -->
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Voltar ao topo"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
 
   <!-- Preloader -->
   <div id="preloader"></div>
 
   <!-- Vendor JS Files -->
-  <script src="assets/vendor/php-email-form/validate.js"></script>
-  <script src="assets/vendor/aos/aos.js"></script>
-  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
-  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="/assets/vendor/aos/aos.js"></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="/assets/js/main.js"></script>
   <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
 </body>

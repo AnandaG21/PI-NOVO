@@ -2,418 +2,192 @@
 <%- include('../partials/sidebar') %>
 <%- include('../partials/navbar', {title}) %>
 
+<%
+  const valorFinal = Number(parseFloat(mens.valorTotal || mens.valor || 0).toFixed(2));
+  const refTexto = `${mesesNomes[mens.mes_referencia - 1]}/${mens.ano_referencia}`;
+%>
+
 <div class="page-header">
   <div>
-    <h1><i class="bi bi-credit-card-2-front" style="color:var(--primary)"></i> Pagar com Cartão</h1>
-    <p class="text-muted fs-sm">Pagamento seguro com cartão de crédito ou débito</p>
+    <h1><i class="bi bi-credit-card-2-front" aria-hidden="true" style="color:var(--primary)"></i> Pagar com Cartão</h1>
+    <p class="text-muted fs-sm">Checkout transparente oficial do Mercado Pago · Crédito ou débito</p>
   </div>
-  <a href="/mensalidades/<%= mens.id %>/pagar" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+  <a href="<%= voltarUrl %>" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
 </div>
 
-
 <div class="grid grid-2">
-
-  <!-- Painel esquerdo: Resumo -->
+  <!-- Resumo da mensalidade -->
   <div class="card">
-    <div class="card-header"><h5>Resumo do Pagamento</h5></div>
+    <div class="card-header"><h5><i class="bi bi-receipt" aria-hidden="true"></i> Resumo da Mensalidade</h5></div>
     <div class="card-body">
       <div class="info-grid">
         <div class="info-item"><label>Aluno</label><span style="font-weight:700"><%= mens.aluno_nome %></span></div>
-        <div class="info-item"><label>Referência</label><span><strong><%= mesesNomes[mens.mes_referencia-1] %>/<%= mens.ano_referencia %></strong></span></div>
+        <div class="info-item"><label>Referência</label><span><strong><%= refTexto %></strong></span></div>
         <div class="info-item"><label>Curso</label><span><%= mens.curso_nome %></span></div>
+        <div class="info-item"><label>Turma</label><span><%= mens.turma_nome %></span></div>
         <div class="info-item"><label>Vencimento</label><span><%= formatarData(mens.vencimento) %></span></div>
       </div>
 
-      <!-- Valor destaque -->
-      <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:14px;padding:20px;text-align:center;margin:20px 0;color:#fff">
-        <div style="font-size:13px;opacity:.85;margin-bottom:4px">Valor a pagar</div>
-        <div style="font-size:36px;font-weight:900;letter-spacing:-1px"><%= formatarMoeda(mens.valor) %></div>
-        <div style="font-size:12px;opacity:.75;margin-top:6px">Escola Musical SEM</div>
+      <% if (mens.estaVencido) { %>
+      <div style="margin-top:16px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:14px;font-size:13px">
+        <div style="font-weight:700;color:#9a3412;margin-bottom:6px">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true" style="color:#ea580c"></i> Encargos por atraso (<%= mens.diasAtraso %> dia<%= mens.diasAtraso === 1 ? '' : 's' %>)
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#64748b">
+          <span>Valor original:</span><strong><%= formatarMoeda(mens.valor) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Multa (2%):</span><strong>+ <%= formatarMoeda(mens.valorMulta || 0) %></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;color:#dc2626">
+          <span>Juros de mora:</span><strong>+ <%= formatarMoeda(mens.valorJuros || 0) %></strong>
+        </div>
+      </div>
+      <% } %>
+
+      <div style="background:linear-gradient(135deg,#009ee3,#007eb5);border-radius:14px;padding:20px;text-align:center;margin:20px 0;color:#fff">
+        <div style="font-size:13px;opacity:.9;margin-bottom:4px">Total a pagar</div>
+        <div style="font-size:34px;font-weight:900;letter-spacing:-1px"><%= formatarMoeda(valorFinal) %></div>
+        <div style="font-size:12px;opacity:.85;margin-top:6px">Até 12x no crédito · Aprovação segura via Mercado Pago</div>
       </div>
 
-      <!-- Bandeiras aceitas -->
-      <div style="background:var(--primary-light);border:2px solid var(--border);border-radius:12px;padding:16px;text-align:center">
-        <div style="font-size:12px;color:var(--primary-dark);font-weight:700;margin-bottom:12px"><i class="bi bi-shield-lock"></i> Bandeiras Aceitas</div>
-        <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
-          <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border-radius:8px;border:1px solid var(--border)">
-            <span style="font-weight:700;color:#1a1f71;font-size:14px;font-style:italic">VISA</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border-radius:8px;border:1px solid var(--border)">
-            <span style="font-weight:700;font-size:14px">
-              <span style="color:#eb001b">●</span><span style="color:#f79e1b">●</span>
-              <span style="font-size:11px;color:#333;margin-left:2px">Mastercard</span>
-            </span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#fff;border-radius:8px;border:1px solid var(--border)">
-            <span style="font-weight:700;color:#006fcf;font-size:11px">ELO</span>
-          </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:12.5px;color:#475569;text-align:center">
+        <div style="margin-bottom:10px">
+          <i class="bi bi-shield-lock-fill" aria-hidden="true" style="color:#059669"></i>
+          Seus dados são criptografados diretamente pelo <strong>Mercado Pago</strong> e nunca passam pelo nosso servidor.
         </div>
-        <div style="margin-top:10px;display:flex;justify-content:center;gap:6px;align-items:center;font-size:11px;color:var(--text-muted)">
-          <i class="bi bi-lock-fill" style="color:var(--success)"></i> Pagamento processado com segurança
-        </div>
-        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);text-align:center">
-          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Também disponível:</div>
-          <a href="/mensalidades/<%= mens.id %>/checkout-pro" class="btn btn-sm" style="background:#009ee3;color:#fff;font-size:12px;width:100%;border-radius:8px;font-weight:600">
-            <i class="bi bi-shield-check"></i> Abrir Checkout Pro Mercado Pago
-          </a>
-        </div>
+        <a href="/mensalidades/<%= mens.id %>/checkout-pro?metodo=cartao" class="btn btn-secondary btn-sm" style="width:100%">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Prefere pagar pelo site do Mercado Pago?
+        </a>
       </div>
     </div>
   </div>
 
-  <!-- Painel direito: Preview + Formulário -->
-  <div>
-    <!-- Preview do cartão — aspect-ratio real 85.6mm×54mm = 1.586:1 -->
-    <div style="margin-bottom:16px">
-      <div id="card-preview" style="
-        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-        border-radius: 16px;
-        padding: 22px 24px;
-        color: #fff;
-        aspect-ratio: 1.586 / 1;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        box-shadow: var(--shadow-lg);
-        transition: all .5s ease;
-        position: relative;
-        overflow: hidden;
-      ">
-        <!-- Decoração -->
-        <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.1);border-radius:50%"></div>
-        <div style="position:absolute;bottom:-40px;left:-20px;width:100px;height:100px;background:rgba(255,255,255,.07);border-radius:50%"></div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1">
-          <!-- Chip EMV -->
-          <div style="width:34px;height:26px;background:linear-gradient(135deg,#ffd700,#c9980a);border-radius:5px;border:1px solid rgba(255,255,255,.3)"></div>
-          <div id="card-brand-display" style="font-weight:800;font-size:18px;letter-spacing:1px;text-shadow:0 1px 3px rgba(0,0,0,.3)"></div>
-        </div>
-
-        <div style="position:relative;z-index:1">
-          <div id="card-number-display" style="font-size:20px;font-weight:600;letter-spacing:3px;margin-bottom:14px;font-family:monospace;text-shadow:0 1px 3px rgba(0,0,0,.2)">•••• •••• •••• ••••</div>
-          <div style="display:flex;justify-content:space-between;align-items:flex-end">
-            <div>
-              <div style="font-size:9px;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Titular</div>
-              <div id="card-name-display" style="font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">SEU NOME AQUI</div>
-            </div>
-            <div style="text-align:right">
-              <div style="font-size:9px;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Validade</div>
-              <div id="card-expiry-display" style="font-size:13px;font-weight:600;letter-spacing:1px">MM/AA</div>
-            </div>
-          </div>
-        </div>
+  <!-- Card Payment Brick oficial do Mercado Pago -->
+  <div class="card">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+      <h5 style="margin:0"><i class="bi bi-credit-card" aria-hidden="true"></i> Dados do Cartão</h5>
+      <span class="badge" style="background:#009ee3;color:#fff;font-size:11px"><i class="bi bi-shield-check" aria-hidden="true"></i> Mercado Pago</span>
+    </div>
+    <div class="card-body">
+      <div id="mp-card-feedback" role="alert" aria-live="polite" style="display:none;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;font-weight:600"></div>
+      <div id="mp-card-loading" role="status" style="text-align:center;padding:36px 12px;color:#64748b;font-size:13.5px">
+        <div style="width:36px;height:36px;border:4px solid #e2e8f0;border-top-color:#009ee3;border-radius:50%;animation:mpSpin 0.8s linear infinite;margin:0 auto 12px"></div>
+        Carregando formulário seguro do Mercado Pago...
       </div>
-    </div>
-
-    <!-- Formulário -->
-    <div class="card" style="border:2px solid var(--border)">
-      <div class="card-header"><h5><i class="bi bi-credit-card-2-front"></i> Dados do Cartão</h5></div>
-      <div class="card-body">
-        <form id="form-cartao" action="/mensalidades/<%= mens.id %>/cartao" method="POST">
-          <input type="hidden" name="metodo" value="cartao_credito">
-
-          <div class="form-group">
-            <label class="form-label">Número do Cartão <span class="required">*</span></label>
-            <div style="position:relative">
-              <input type="text" id="inp-numero" name="numero_cartao" class="form-control"
-                     placeholder="0000 0000 0000 0000" maxlength="19" required autocomplete="cc-number"
-                     style="padding-right:60px;font-family:monospace;font-size:16px;letter-spacing:1px">
-              <span id="brand-icon" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:700;font-size:12px;color:var(--primary)"></span>
-            </div>
-            <div id="erro-numero" style="display:none;color:var(--danger);font-size:12px;margin-top:4px"></div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Nome no Cartão <span class="required">*</span></label>
-            <input type="text" id="inp-nome" name="nome_cartao" class="form-control"
-                   placeholder="Como está impresso no cartão" required autocomplete="cc-name"
-                   style="text-transform:uppercase">
-          </div>
-
-          <div class="form-row form-row-2">
-            <div class="form-group">
-              <label class="form-label">Validade <span class="required">*</span></label>
-              <input type="text" id="inp-validade" name="validade" class="form-control"
-                     placeholder="MM/AA" maxlength="5" required autocomplete="cc-exp"
-                     style="font-family:monospace;font-size:16px;letter-spacing:2px">
-              <div id="erro-validade" style="display:none;color:var(--danger);font-size:12px;margin-top:4px"></div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">CVV <span class="required">*</span></label>
-              <div style="position:relative">
-                <input type="password" id="inp-cvv" name="cvv" class="form-control"
-                       placeholder="•••" maxlength="4" required autocomplete="cc-csc"
-                       style="font-family:monospace;font-size:16px;letter-spacing:4px">
-                <button type="button" onclick="toggleCvv()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px">
-                  <i class="bi bi-eye" id="ico-cvv"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tipo de pagamento -->
-          <div class="form-group">
-            <label class="form-label">Tipo de Pagamento <span class="required">*</span></label>
-            <div style="display:flex;gap:10px">
-              <label id="opt-credito" style="flex:1;display:flex;align-items:center;gap:10px;padding:14px;border:2px solid var(--primary);border-radius:12px;cursor:pointer;transition:all .2s;background:var(--primary-light)">
-                <input type="radio" name="tipo_cartao" value="credito" checked style="accent-color:var(--primary);width:16px;height:16px" onchange="atualizarTipo()">
-                <div>
-                  <div style="font-weight:700;font-size:14px;color:var(--primary)"><i class="bi bi-credit-card"></i> Crédito</div>
-                  <div style="font-size:11px;color:var(--text-muted)">Parcele em até 3x</div>
-                </div>
-              </label>
-              <label id="opt-debito" style="flex:1;display:flex;align-items:center;gap:10px;padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;background:#fff">
-                <input type="radio" name="tipo_cartao" value="debito" style="accent-color:var(--primary);width:16px;height:16px" onchange="atualizarTipo()">
-                <div>
-                  <div style="font-weight:700;font-size:14px"><i class="bi bi-credit-card-2-back"></i> Débito</div>
-                  <div style="font-size:11px;color:var(--text-muted)">Pagamento à vista</div>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Parcelas (só crédito) -->
-          <div id="parcelas-container" class="form-group">
-            <label class="form-label">Parcelas</label>
-            <select name="parcelas" id="sel-parcelas" class="form-select" style="font-weight:600">
-              <option value="1">1x de <%= formatarMoeda(mens.valor) %> (à vista)</option>
-              <option value="2">2x de <%= formatarMoeda(mens.valor / 2) %> sem juros</option>
-              <option value="3">3x de <%= formatarMoeda(mens.valor / 3) %> sem juros</option>
-            </select>
-          </div>
-
-          <!-- Resumo final -->
-          <div style="background:var(--primary-light);border:2px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:13px;color:var(--text-muted)">Subtotal</span>
-              <span style="font-weight:600"><%= formatarMoeda(mens.valor) %></span>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-size:13px;color:var(--text-muted)">Taxas</span>
-              <span style="font-weight:600;color:var(--success)">Grátis</span>
-            </div>
-            <hr style="border:none;border-top:1px dashed var(--border);margin:8px 0">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span style="font-weight:700;font-size:15px">Total</span>
-              <span style="font-weight:900;font-size:20px;color:var(--primary)"><%= formatarMoeda(mens.valor) %></span>
-            </div>
-          </div>
-
-          <button type="submit" id="btn-pagar" class="btn btn-primary btn-lg" style="width:100%;padding:16px;border-radius:14px;font-size:16px;font-weight:700">
-            <i class="bi bi-lock-fill"></i> Pagar <%= formatarMoeda(mens.valor) %>
-          </button>
-
-          <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:12px">
-            <i class="bi bi-shield-lock-fill" style="color:var(--success)"></i>
-            Seus dados estão protegidos com criptografia SSL
-          </p>
-        </form>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<!-- Modal de processamento -->
-<div id="modal-processando" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)">
-  <div style="background:#fff;border-radius:20px;padding:40px;text-align:center;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)">
-    <div id="proc-etapa1" class="proc-etapa ativa">
-      <div style="width:60px;height:60px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px"></div>
-      <h4 style="margin-bottom:8px;color:var(--text-primary)">Processando pagamento...</h4>
-      <p style="color:var(--text-muted);font-size:13px">Validando dados do cartão</p>
-    </div>
-    <div id="proc-etapa2" class="proc-etapa" style="display:none">
-      <div style="width:60px;height:60px;border:4px solid var(--border);border-top-color:var(--success);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px"></div>
-      <h4 style="margin-bottom:8px;color:var(--text-primary)">Contactando operadora...</h4>
-      <p style="color:var(--text-muted);font-size:13px">Aguarde a confirmação</p>
-    </div>
-    <div id="proc-etapa3" class="proc-etapa" style="display:none">
-      <div style="font-size:60px;margin-bottom:16px;animation:bounceIn .5s ease">✅</div>
-      <h4 style="margin-bottom:8px;color:var(--success)">Pagamento Aprovado!</h4>
-      <p style="color:var(--text-muted);font-size:13px">Redirecionando...</p>
+      <div id="cardPaymentBrick_container"></div>
     </div>
   </div>
 </div>
 
-<style>
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes bounceIn {
-    0% { transform: scale(0); opacity: 0; }
-    60% { transform: scale(1.1); }
-    100% { transform: scale(1); opacity: 1; }
-  }
-</style>
-
+<script src="https://sdk.mercadopago.com/js/v2"></script>
 <script>
-// ─── Máscara de número do cartão ─────────────────────────────────────
-const inpNumero = document.getElementById('inp-numero');
-const inpNome   = document.getElementById('inp-nome');
-const inpVal    = document.getElementById('inp-validade');
-const inpCvv    = document.getElementById('inp-cvv');
+(async function initCardBrick() {
+  const feedbackEl = document.getElementById('mp-card-feedback');
+  const loadingEl = document.getElementById('mp-card-loading');
 
-inpNumero.addEventListener('input', function() {
-  let v = this.value.replace(/\D/g, '').substring(0, 16);
-  let fmt = v.replace(/(\d{4})(?=\d)/g, '$1 ');
-  this.value = fmt;
-  document.getElementById('card-number-display').textContent = fmt || '•••• •••• •••• ••••';
-  detectarBandeira(v);
-  document.getElementById('erro-numero').style.display = 'none';
-});
-
-// ─── Máscara de validade ──────────────────────────────────────────────
-inpVal.addEventListener('input', function() {
-  let v = this.value.replace(/\D/g, '').substring(0, 4);
-  if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2);
-  this.value = v;
-  document.getElementById('card-expiry-display').textContent = v || 'MM/AA';
-  document.getElementById('erro-validade').style.display = 'none';
-});
-
-// ─── Máscara CVV ─────────────────────────────────────────────────────
-inpCvv.addEventListener('input', function() {
-  this.value = this.value.replace(/\D/g, '').substring(0, 4);
-});
-
-// ─── Atualizar nome no preview ────────────────────────────────────────
-inpNome.addEventListener('input', function() {
-  document.getElementById('card-name-display').textContent =
-    this.value.toUpperCase() || 'SEU NOME AQUI';
-});
-
-// ─── Detectar bandeira ────────────────────────────────────────────────
-const cssVars = getComputedStyle(document.documentElement);
-const clrPrimary = cssVars.getPropertyValue('--primary').trim();
-const clrDark    = cssVars.getPropertyValue('--primary-dark').trim();
-
-function detectarBandeira(numero) {
-  const brandDisplay = document.getElementById('card-brand-display');
-  const brandIcon    = document.getElementById('brand-icon');
-  const preview      = document.getElementById('card-preview');
-  let brand = '';
-
-  if (/^4/.test(numero)) {
-    brand = 'VISA';
-    preview.style.background = 'linear-gradient(135deg,#1a1f71,#2b3a8e)';
-    brandIcon.textContent = 'VISA';
-    brandIcon.style.color = '#1a1f71';
-  } else if (/^5[1-5]/.test(numero) || /^2[2-7]/.test(numero)) {
-    brand = 'Mastercard';
-    preview.style.background = 'linear-gradient(135deg,#1a1a2e,#333)';
-    brandIcon.innerHTML = '<span style="color:#eb001b">●</span><span style="color:#f79e1b">●</span>';
-    brandIcon.style.color = '';
-  } else if (/^(636368|636369|438935|504175|451416|636297|5067|4576|4011|506699)/.test(numero) || /^(6362|6363|6364|6365|6366|6367|6368|6369)/.test(numero)) {
-    brand = 'ELO';
-    preview.style.background = 'linear-gradient(135deg,#000,#333)';
-    brandIcon.textContent = 'ELO';
-    brandIcon.style.color = '#006fcf';
-  } else {
-    preview.style.background = `linear-gradient(135deg,${clrPrimary},${clrDark})`;
-    brandIcon.textContent = '';
-    brandIcon.style.color = '';
+  function mostrarFeedback(tipo, texto) {
+    if (!feedbackEl) return;
+    const estilos = {
+      erro: 'background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;',
+      sucesso: 'background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;',
+      aviso: 'background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;'
+    };
+    feedbackEl.style.cssText = 'display:block;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;font-weight:600;' + (estilos[tipo] || estilos.aviso);
+    feedbackEl.textContent = texto;
+    feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  brandDisplay.textContent = brand;
-}
+  try {
+    const mp = new MercadoPago(<%- JSON.stringify(publicKey).replace(/</g, '\\u003c') %>, { locale: 'pt-BR' });
+    const bricksBuilder = mp.bricks();
 
-// ─── Toggle CVV ──────────────────────────────────────────────────────
-function toggleCvv() {
-  const inp = document.getElementById('inp-cvv');
-  const ico = document.getElementById('ico-cvv');
-  if (inp.type === 'password') {
-    inp.type = 'text';
-    ico.className = 'bi bi-eye-slash';
-  } else {
-    inp.type = 'password';
-    ico.className = 'bi bi-eye';
+    const initialization = {
+      amount: <%- JSON.stringify(valorFinal) %>,
+      payer: {
+        email: <%- JSON.stringify(payerEmail || '').replace(/</g, '\\u003c') %>
+      }
+    };
+    const cpfInicial = <%- JSON.stringify(payerCpf || '').replace(/</g, '\\u003c') %>;
+    if (cpfInicial) {
+      initialization.payer.identification = { type: 'CPF', number: cpfInicial };
+    }
+
+    await bricksBuilder.create('cardPayment', 'cardPaymentBrick_container', {
+      initialization,
+      customization: {
+        visual: {
+          style: { theme: 'default' }
+        },
+        paymentMethods: {
+          minInstallments: 1,
+          maxInstallments: 12
+        }
+      },
+      callbacks: {
+        onReady: () => {
+          if (loadingEl) loadingEl.style.display = 'none';
+        },
+        onSubmit: async (cardFormData, additionalData) => {
+          if (feedbackEl) feedbackEl.style.display = 'none';
+          try {
+            const payload = {
+              token: cardFormData.token,
+              payment_method_id: cardFormData.payment_method_id,
+              payment_type_id: cardFormData.payment_type_id || additionalData?.paymentTypeId || '',
+              installments: cardFormData.installments,
+              issuer_id: cardFormData.issuer_id,
+              payer: cardFormData.payer
+            };
+
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const res = await fetch('/mensalidades/<%= mens.id %>/cartao', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-Token': csrfMeta ? csrfMeta.getAttribute('content') : ''
+              },
+              body: JSON.stringify(payload)
+            });
+
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            if (res.redirected || !ct.includes('application/json')) {
+              window.location.href = res.url || '/';
+              return;
+            }
+
+            const data = await res.json();
+            if (data.ok && data.status === 'approved') {
+              mostrarFeedback('sucesso', '✅ ' + (data.mensagem || 'Pagamento aprovado! Redirecionando...'));
+              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>; }, 1200);
+              return;
+            }
+            if (data.ok && data.status === 'pending') {
+              mostrarFeedback('aviso', '⏳ ' + (data.mensagem || 'Pagamento em análise. Redirecionando...'));
+              setTimeout(() => { window.location.href = data.redirect || <%- JSON.stringify(voltarUrl).replace(/</g, '\\u003c') %>; }, 1800);
+              return;
+            }
+
+            mostrarFeedback('erro', data.erro || 'Não foi possível aprovar o pagamento. Revise os dados ou tente outro cartão.');
+          } catch (err) {
+            console.error(err);
+            mostrarFeedback('erro', 'Erro de conexão ao processar pagamento. Tente novamente ou use o site do Mercado Pago.');
+          }
+        },
+        onError: (error) => {
+          console.error('Erro Card Payment Brick:', error);
+          if (loadingEl) loadingEl.style.display = 'none';
+          mostrarFeedback('aviso', 'Não foi possível carregar o formulário de cartão aqui. Clique em "Prefere pagar pelo site do Mercado Pago?" ao lado.');
+        }
+      }
+    });
+  } catch (err) {
+    console.error('Falha ao inicializar Mercado Pago Brick:', err);
+    if (loadingEl) loadingEl.style.display = 'none';
+    mostrarFeedback('aviso', 'Não foi possível iniciar o formulário seguro. Use o botão ao lado para pagar pelo site do Mercado Pago.');
   }
-}
-
-// ─── Tipo de pagamento: crédito / débito ─────────────────────────────
-function atualizarTipo() {
-  const credito    = document.querySelector('input[value="credito"]').checked;
-  const container  = document.getElementById('parcelas-container');
-  const optCredito = document.getElementById('opt-credito');
-  const optDebito  = document.getElementById('opt-debito');
-
-  container.style.display = credito ? 'block' : 'none';
-
-  if (credito) {
-    optCredito.style.borderColor = 'var(--primary)';
-    optCredito.style.background  = 'var(--primary-light)';
-    optDebito.style.borderColor  = 'var(--border)';
-    optDebito.style.background   = '#fff';
-  } else {
-    optDebito.style.borderColor  = 'var(--primary)';
-    optDebito.style.background   = 'var(--primary-light)';
-    optCredito.style.borderColor = 'var(--border)';
-    optCredito.style.background  = '#fff';
-  }
-}
-
-// ─── Validação Luhn ─────────────────────────────────────────────────
-function validarLuhn(numero) {
-  let soma = 0, par = false;
-  for (let i = numero.length - 1; i >= 0; i--) {
-    let d = parseInt(numero[i], 10);
-    if (par) { d *= 2; if (d > 9) d -= 9; }
-    soma += d;
-    par = !par;
-  }
-  return soma % 10 === 0;
-}
-
-// ─── Validar validade ───────────────────────────────────────────────
-function validarValidade(val) {
-  const parts = val.split('/');
-  if (parts.length !== 2) return false;
-  const mes = parseInt(parts[0], 10);
-  const ano = parseInt('20' + parts[1], 10);
-  if (mes < 1 || mes > 12) return false;
-  return new Date(ano, mes) > new Date();
-}
-
-// ─── Submit: validar e processar ────────────────────────────────────
-document.getElementById('form-cartao').addEventListener('submit', function(e) {
-  e.preventDefault();
-
-  const numero   = inpNumero.value.replace(/\s/g, '');
-  const validade = inpVal.value;
-  const cvv      = inpCvv.value;
-  const nome     = inpNome.value.trim();
-  let valido = true;
-
-  if (numero.length < 13 || !validarLuhn(numero)) {
-    document.getElementById('erro-numero').textContent = 'Número do cartão inválido';
-    document.getElementById('erro-numero').style.display = 'block';
-    valido = false;
-  }
-
-  if (!validarValidade(validade)) {
-    document.getElementById('erro-validade').textContent = 'Data de validade inválida ou cartão vencido';
-    document.getElementById('erro-validade').style.display = 'block';
-    valido = false;
-  }
-
-  if (cvv.length < 3 || nome.length < 3) valido = false;
-
-  if (!valido) return;
-
-  const modal = document.getElementById('modal-processando');
-  modal.style.display = 'flex';
-
-  setTimeout(() => {
-    document.getElementById('proc-etapa1').style.display = 'none';
-    document.getElementById('proc-etapa2').style.display = 'block';
-  }, 1500);
-
-  setTimeout(() => {
-    document.getElementById('proc-etapa2').style.display = 'none';
-    document.getElementById('proc-etapa3').style.display = 'block';
-  }, 3000);
-
-  setTimeout(() => { this.submit(); }, 4000);
-});
+})();
 </script>
 
 <%- include('../partials/footer') %>

@@ -4,11 +4,19 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-  // Auto-fechar alertas após 5 segundos
+  // Auto-fechar alertas após 5 segundos (pausa ao passar o mouse ou focar)
   document.querySelectorAll('.alert').forEach(alert => {
-    setTimeout(() => fadeOut(alert), 5000);
+    let timer = setTimeout(() => fadeOut(alert), 5000);
+    alert.addEventListener('mouseenter', () => clearTimeout(timer));
+    alert.addEventListener('focusin', () => clearTimeout(timer));
+    alert.addEventListener('mouseleave', () => {
+      timer = setTimeout(() => fadeOut(alert), 3000);
+    });
     const btn = alert.querySelector('.alert-close');
-    if (btn) btn.addEventListener('click', () => fadeOut(alert));
+    if (btn) btn.addEventListener('click', () => {
+      clearTimeout(timer);
+      fadeOut(alert);
+    });
   });
 
   // Confirmação de exclusão/cancelamento
@@ -33,6 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const href = link.getAttribute('href');
     if (href && href !== '/' && current.startsWith(href)) {
       link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
     }
   });
 
@@ -69,25 +78,45 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  // Injeta token CSRF automaticamente nos formulários POST internos
+  const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+  if (csrfToken) {
+    document.querySelectorAll('form[method="POST"], form[method="post"]').forEach(form => {
+      if (!form.querySelector('input[name="_csrf"]')) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = '_csrf';
+        input.value = csrfToken;
+        form.appendChild(input);
+      }
+    });
+  }
+
   // Busca de turmas por curso (matrícula)
   const cursoSelect = document.getElementById('curso_id');
   const turmaSelect = document.getElementById('turma_id');
   if (cursoSelect && turmaSelect) {
     cursoSelect.addEventListener('change', async function () {
       const cursoId = this.value;
+      const optCurso = this.options[this.selectedIndex];
+      const valorInput = document.getElementById('valor_mensalidade');
+      if (valorInput && optCurso && optCurso.dataset.valor) {
+        valorInput.value = optCurso.dataset.valor;
+      }
       turmaSelect.innerHTML = '<option value="">Carregando...</option>';
       if (!cursoId) { turmaSelect.innerHTML = '<option value="">Selecione um curso primeiro</option>'; return; }
       try {
-        const resp = await fetch(`/matriculas/turmas/${cursoId}`);
+        const resp = await fetch(`/matriculas/turmas/${encodeURIComponent(cursoId)}`);
         const turmas = await resp.json();
         turmaSelect.innerHTML = '<option value="">Selecione a turma</option>';
         turmas.forEach(t => {
           const vagas = t.vagas || 0;
           const opt = document.createElement('option');
           opt.value = t.id;
-          opt.textContent = `${t.nome} — ${t.dia_semana} ${t.horario_inicio||''} (${vagas} vaga${vagas !== 1 ? 's' : ''})`;
+          const horarioStr = t.dia_semana ? ` — ${t.dia_semana}${t.horario_inicio ? ' ' + t.horario_inicio.slice(0, 5) : ''}` : '';
+          opt.textContent = `${t.nome}${horarioStr} (${vagas} vaga${vagas !== 1 ? 's' : ''})`;
           if (vagas <= 0) opt.disabled = true;
-          // Preenche valor da mensalidade
           opt.dataset.valor = t.curso_valor || '';
           turmaSelect.appendChild(opt);
         });
@@ -96,40 +125,100 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    // Preenche valor ao selecionar turma
     turmaSelect.addEventListener('change', function () {
       const opt = this.options[this.selectedIndex];
       const valorInput = document.getElementById('valor_mensalidade');
-      if (valorInput && opt.dataset.valor) valorInput.value = opt.dataset.valor;
+      if (valorInput && opt && opt.dataset.valor) valorInput.value = opt.dataset.valor;
     });
   }
 
-  // Busca alunos de turma selecionada (desempenho/diário)
+  // Busca alunos de turma selecionada (chamada/diário — DOM seguro contra XSS)
   const turmaDiario = document.getElementById('turma_id_diario');
   const alunosContainer = document.getElementById('alunos_presenca');
   if (turmaDiario && alunosContainer) {
     turmaDiario.addEventListener('change', async function () {
       const turmaId = this.value;
-      if (!turmaId) { alunosContainer.innerHTML = ''; return; }
+      alunosContainer.textContent = '';
+      if (!turmaId) return;
       try {
-        const resp = await fetch(`/desempenho/alunos/${turmaId}`);
+        const resp = await fetch(`/desempenho/alunos/${encodeURIComponent(turmaId)}`);
+        if (!resp.ok) throw new Error('Falha ao carregar alunos');
         const alunos = await resp.json();
-        let html = '<div class="card mt-3"><div class="card-header" style="background:#e6f4ea;color:#000000"><h5 style="margin:0;font-weight:600;color:#000000">Alunos da Turma</h5></div><div class="card-body" style="padding:0"><table class="table" style="table-layout:fixed;width:100%;border-collapse:collapse"><thead><tr style="background:#fef3c7"><th style="color:#000000;text-align:center;width:30%;border-right:1px solid var(--border)">RA</th><th style="color:#000000;text-align:center;width:45%;border-right:1px solid var(--border)">NOME</th><th style="color:#000000;text-align:center;width:25%">PRESENTE (MARCADO)</th></tr></thead><tbody>';
-        alunos.forEach(a => {
-          html += `<tr style="color:#000000">
-            <td style="text-align:center;border-right:1px solid var(--border)"><span class="badge badge-secondary" style="color:#000000">${a.ra}</span></td>
-            <td style="text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600">${a.nome_exibicao || a.nome}</td>
-            <td style="text-align:center">
-              <label style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
-                <input type="checkbox" name="presenca_${a.id}" value="presente" checked style="width:18px;height:18px;cursor:pointer">
-              </label>
-            </td>
-          </tr>`;
-        });
-        html += '</tbody></table></div></div>';
-        alunosContainer.innerHTML = html;
+
+        const card = document.createElement('div');
+        card.className = 'card mt-3';
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        header.style.cssText = 'background:#e6f4ea;color:#000000';
+        const h5 = document.createElement('h5');
+        h5.style.cssText = 'margin:0;font-weight:600;color:#000000';
+        h5.textContent = 'Alunos da Turma';
+        header.appendChild(h5);
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        body.style.padding = '0';
+
+        if (!Array.isArray(alunos) || alunos.length === 0) {
+          const vazio = document.createElement('div');
+          vazio.className = 'empty-state';
+          vazio.style.padding = '24px';
+          vazio.textContent = 'Nenhum aluno matriculado nesta turma.';
+          body.appendChild(vazio);
+        } else {
+          const table = document.createElement('table');
+          table.className = 'table';
+          table.style.cssText = 'table-layout:fixed;width:100%;border-collapse:collapse';
+          table.innerHTML = '<thead><tr style="background:#fef3c7"><th scope="col" style="color:#000000;text-align:center;width:30%;border-right:1px solid var(--border)">RA</th><th scope="col" style="color:#000000;text-align:center;width:45%;border-right:1px solid var(--border)">NOME</th><th scope="col" style="color:#000000;text-align:center;width:25%">PRESENTE (MARCADO)</th></tr></thead>';
+          const tbody = document.createElement('tbody');
+          alunos.forEach(a => {
+            const nomeAluno = a.nome_exibicao || a.nome || '';
+            const tr = document.createElement('tr');
+            tr.style.color = '#000000';
+
+            const tdRa = document.createElement('td');
+            tdRa.style.cssText = 'text-align:center;border-right:1px solid var(--border)';
+            const badge = document.createElement('span');
+            badge.className = 'badge badge-secondary';
+            badge.style.color = '#000000';
+            badge.textContent = a.ra || '';
+            tdRa.appendChild(badge);
+
+            const tdNome = document.createElement('td');
+            tdNome.style.cssText = 'text-align:center;border-right:1px solid var(--border);color:#000000;font-weight:600';
+            tdNome.textContent = nomeAluno;
+
+            const tdCheck = document.createElement('td');
+            tdCheck.style.textAlign = 'center';
+            const label = document.createElement('label');
+            label.style.cssText = 'cursor:pointer;display:inline-flex;align-items:center;gap:6px';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.name = 'presenca_' + a.id;
+            input.value = 'presente';
+            input.checked = true;
+            input.setAttribute('aria-label', 'Presença de ' + nomeAluno);
+            input.style.cssText = 'width:18px;height:18px;cursor:pointer';
+            label.appendChild(input);
+            tdCheck.appendChild(label);
+
+            tr.appendChild(tdRa);
+            tr.appendChild(tdNome);
+            tr.appendChild(tdCheck);
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          body.appendChild(table);
+        }
+
+        card.appendChild(header);
+        card.appendChild(body);
+        alunosContainer.appendChild(card);
       } catch {
-        alunosContainer.innerHTML = '<p class="text-muted">Erro ao carregar alunos.</p>';
+        const erroP = document.createElement('p');
+        erroP.className = 'text-muted';
+        erroP.textContent = 'Erro ao carregar alunos.';
+        alunosContainer.appendChild(erroP);
       }
     });
     if (turmaDiario.value) turmaDiario.dispatchEvent(new Event('change'));
@@ -172,15 +261,6 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-tooltip]').forEach(el => {
     el.title = el.dataset.tooltip;
   });
-
-  // Mobile sidebar toggle
-  const sidebarToggle = document.getElementById('sidebarToggle');
-  const sidebar = document.querySelector('.sidebar');
-  if (sidebarToggle && sidebar) {
-    sidebarToggle.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
-    });
-  }
 });
 
 function fadeOut(el) {

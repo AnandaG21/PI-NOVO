@@ -36,7 +36,11 @@ class Curso {
     const allowed = ['nome','descricao','nivel','duracao','carga_horaria','valor','faixa_etaria','status'];
     const fields = []; const params = [];
     for (const k of allowed) {
-      if (data[k] !== undefined) { params.push(data[k]); fields.push(`${k} = $${params.length}`); }
+      if (data[k] !== undefined) {
+        const val = typeof data[k] === 'string' ? (data[k].trim() === '' ? null : data[k].trim()) : data[k];
+        params.push(val);
+        fields.push(`${k} = $${params.length}`);
+      }
     }
     if (!fields.length) return [0];
     params.push(options.where.id);

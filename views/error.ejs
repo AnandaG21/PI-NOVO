@@ -4,22 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title || 'Erro' %> — SEM</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body style="background:linear-gradient(135deg,#0f172a,#1e1b4b);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:var(--font)">
-  <div style="text-align:center;color:white;padding:24px">
-    <div style="font-size:80px;margin-bottom:16px"><%= error && error.status === 404 ? '🔍' : '⚠️' %></div>
-    <h1 style="font-size:64px;font-weight:800;color:#a78bfa;margin:0"><%= error && error.status || 500 %></h1>
-    <h2 style="font-size:20px;font-weight:600;margin:12px 0"><%= title || 'Erro interno' %></h2>
-    <p style="color:#94a3b8;margin-bottom:24px"><%= message || 'Ocorreu um erro inesperado.' %></p>
-    <div style="display:flex;gap:12px;justify-content:center">
-      <a href="/dashboard" style="background:#7c3aed;color:white;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">🏠 Ir ao Dashboard</a>
-      <a href="javascript:history.back()" style="background:rgba(255,255,255,.1);color:white;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">← Voltar</a>
+<body style="background:linear-gradient(135deg,#e2f7f2 0%,#fff8ed 55%,#ffffff 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;padding:24px;margin:0">
+  <main style="text-align:center;background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 20px 50px rgba(23,77,72,.12);padding:40px 32px;max-width:480px;width:100%">
+    <div style="font-size:64px;margin-bottom:12px" aria-hidden="true"><%= error && error.status === 404 ? '🔍' : '⚠️' %></div>
+    <h1 style="font-size:56px;font-weight:800;color:#ef7434;margin:0;line-height:1"><%= error && error.status || 500 %></h1>
+    <h2 style="font-size:20px;font-weight:700;color:#174d48;margin:12px 0 8px"><%= title || 'Erro interno' %></h2>
+    <p style="color:#475569;margin:0 0 24px;line-height:1.5"><%= message || 'Ocorreu um erro inesperado.' %></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <% if (typeof usuario !== 'undefined' && usuario) { %>
+        <a href="/dashboard" class="btn btn-primary">Ir ao Dashboard</a>
+      <% } else { %>
+        <a href="/" class="btn btn-primary">Ir para a Página Inicial</a>
+      <% } %>
+      <a href="javascript:history.back()" class="btn btn-secondary">← Voltar</a>
     </div>
     <% if (error && error.stack && error.stack.length > 0) { %>
-    <pre style="margin-top:24px;background:rgba(0,0,0,.3);padding:16px;border-radius:8px;text-align:left;font-size:11px;color:#f87171;overflow:auto;max-width:600px"><%= error.stack %></pre>
+    <pre style="margin-top:24px;background:#0f172a;padding:16px;border-radius:8px;text-align:left;font-size:11px;color:#f87171;overflow:auto;max-width:100%"><%= error.stack %></pre>
     <% } %>
-  </div>
+  </main>
 </body>
 </html>

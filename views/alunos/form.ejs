@@ -42,7 +42,7 @@
         <div class="form-group">
           <label class="form-label" for="data_nascimento">Data de Nascimento</label>
           <input type="date" id="data_nascimento" name="data_nascimento" class="form-control"
-                 value="<%= aluno && aluno.data_nascimento ? new Date(aluno.data_nascimento).toISOString().slice(0,10) : '' %>">
+                 value="<%= aluno && aluno.data_nascimento ? formatarDataISO(aluno.data_nascimento) : '' %>">
         </div>
       </div>
     </div>
@@ -73,7 +73,7 @@
     <div class="card-body">
       <div class="form-row form-row-2"><div class="form-group"><label class="form-label" for="nome_social">Nome social</label><input type="text" id="nome_social" name="nome_social" class="form-control" value="<%= aluno ? (aluno.nome_social||'') : '' %>"></div><div class="form-group"><label class="form-label" for="genero">Gênero</label><select id="genero" name="genero" class="form-select"><option value="">Prefiro não informar</option><% [['feminino','Feminino'],['masculino','Masculino'],['nao_binario','Não binário'],['outro','Outro']].forEach(([valor,rotulo]) => { %><option value="<%= valor %>" <%= aluno && aluno.genero===valor ? 'selected' : '' %>><%= rotulo %></option><% }) %></select></div></div>
       <div class="form-row form-row-3"><div class="form-group"><label class="form-label" for="nacionalidade">Nacionalidade</label><input type="text" id="nacionalidade" name="nacionalidade" class="form-control" value="<%= aluno ? (aluno.nacionalidade||'') : '' %>"></div><div class="form-group"><label class="form-label" for="cidade_nascimento">Cidade de nascimento</label><input type="text" id="cidade_nascimento" name="cidade_nascimento" class="form-control" value="<%= aluno ? (aluno.cidade_nascimento||'') : '' %>"></div><div class="form-group"><label class="form-label" for="estado_nascimento">UF de nascimento</label><select id="estado_nascimento" name="estado_nascimento" class="form-select"><option value="">UF</option><% ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].forEach(uf => { %><option value="<%= uf %>" <%= aluno && aluno.estado_nascimento===uf ? 'selected' : '' %>><%= uf %></option><% }) %></select></div></div>
-      <div class="form-group"><label class="form-label" for="foto">Foto do aluno</label><% if (aluno && aluno.foto_url) { %><div style="margin-bottom:8px"><img src="<%= aluno.foto_url %>" alt="Foto atual" style="width:58px;height:58px;object-fit:cover;border-radius:50%"></div><% } %><input type="file" id="foto" name="foto" class="form-control" accept="image/jpeg,image/png,image/webp"><p class="form-text">JPG, PNG ou WebP, até 3 MB.</p></div>
+      <div class="form-group"><label class="form-label" for="foto">Foto do aluno</label><% if (aluno && aluno.foto_url) { %><div style="margin-bottom:8px"><img src="<%= aluno.foto_url %>" alt="Foto atual" style="width:58px;height:58px;object-fit:cover;border-radius:50%"></div><% } %><input type="file" id="foto" name="foto" class="form-control" accept="image/jpeg,image/png,image/webp"><p class="form-text">JPG, PNG ou WebP, até 2 MB.</p></div>
     </div>
   </div>
 

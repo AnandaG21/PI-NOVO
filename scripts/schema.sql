@@ -4,6 +4,10 @@
 -- ============================================================
 
 -- Limpa tabelas se existirem (ordem inversa de dependência)
+DROP TABLE IF EXISTS user_sessions CASCADE;
+DROP TABLE IF EXISTS sistema_integracoes CASCADE;
+DROP TABLE IF EXISTS site_config CASCADE;
+DROP TABLE IF EXISTS pagamentos_mp CASCADE;
 DROP TABLE IF EXISTS boletos CASCADE;
 DROP TABLE IF EXISTS mensalidades CASCADE;
 DROP TABLE IF EXISTS avaliacoes CASCADE;
@@ -12,7 +16,6 @@ DROP TABLE IF EXISTS diario_classe CASCADE;
 DROP TABLE IF EXISTS horarios CASCADE;
 DROP TABLE IF EXISTS matriculas CASCADE;
 DROP TABLE IF EXISTS professor_cursos CASCADE;
-DROP TABLE IF EXISTS materiais CASCADE;
 DROP TABLE IF EXISTS turmas CASCADE;
 DROP TABLE IF EXISTS cursos CASCADE;
 DROP TABLE IF EXISTS professores CASCADE;
@@ -28,11 +31,13 @@ CREATE TABLE usuarios (
   nome       VARCHAR(150) NOT NULL,
   email      VARCHAR(150) UNIQUE NOT NULL,
   senha      VARCHAR(255) NOT NULL,
-  perfil     VARCHAR(20)  NOT NULL CHECK (perfil IN ('admin', 'professor', 'aluno', 'responsavel')),
-  ativo      BOOLEAN      DEFAULT TRUE,
-  trocar_senha BOOLEAN    NOT NULL DEFAULT FALSE,
-  created_at TIMESTAMP    DEFAULT NOW(),
-  updated_at TIMESTAMP    DEFAULT NOW()
+  perfil     VARCHAR(20)  NOT NULL CHECK (perfil IN ('super_admin', 'admin', 'professor', 'aluno', 'responsavel')),
+  ativo              BOOLEAN      DEFAULT TRUE,
+  trocar_senha       BOOLEAN      NOT NULL DEFAULT FALSE,
+  reset_token        VARCHAR(255),
+  reset_token_expira TIMESTAMPTZ,
+  created_at         TIMESTAMP    DEFAULT NOW(),
+  updated_at         TIMESTAMP    DEFAULT NOW()
 );
 
 -- ============================================================
@@ -78,7 +83,7 @@ CREATE TABLE alunos (
   serie_escolar        VARCHAR(80),
   turno_escolar        VARCHAR(20),
   situacao_escolar     VARCHAR(30),
-  foto_url             VARCHAR(255),
+  foto_url             TEXT,
   autoriza_acompanhamento_medico BOOLEAN NOT NULL DEFAULT FALSE,
   autoriza_saida_desacompanhada BOOLEAN NOT NULL DEFAULT FALSE,
   autoriza_uso_imagem_voz BOOLEAN NOT NULL DEFAULT FALSE,
@@ -240,7 +245,7 @@ CREATE TABLE avaliacoes (
   turma_id         INTEGER NOT NULL REFERENCES turmas(id) ON DELETE CASCADE,
   professor_id     INTEGER NOT NULL REFERENCES professores(id) ON DELETE RESTRICT,
   data_avaliacao   DATE    DEFAULT CURRENT_DATE,
-  conceito         VARCHAR(10),
+  conceito         VARCHAR(30),
   nota             NUMERIC(4,2),
   evolucao_tecnica TEXT,
   evolucao_musical TEXT,
@@ -283,40 +288,94 @@ CREATE TABLE mensalidades (
 CREATE TABLE boletos (
   id             SERIAL PRIMARY KEY,
   mensalidade_id INTEGER NOT NULL REFERENCES mensalidades(id) ON DELETE CASCADE,
-  aluno_id       INTEGER NOT NULL REFERENCES alunos(id),
+  aluno_id       INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE,
   codigo         VARCHAR(60) UNIQUE NOT NULL,
   valor          NUMERIC(10,2) NOT NULL,
   vencimento     DATE NOT NULL,
   descricao      TEXT,
   pdf_url        TEXT,
   gateway_ref    VARCHAR(255),
+  codigo_barras  TEXT,
   status         VARCHAR(20) DEFAULT 'aberto' CHECK (status IN ('aberto', 'pago', 'vencido', 'cancelado')),
   created_at     TIMESTAMP DEFAULT NOW()
 );
 
 -- ============================================================
--- MATERIAIS / INSTRUMENTOS
+-- HISTÓRICO DE COBRANÇAS MERCADO PAGO (Orders / Payments)
 -- ============================================================
-CREATE TABLE materiais (
-  id                SERIAL PRIMARY KEY,
-  nome              VARCHAR(150) NOT NULL,
-  tipo              VARCHAR(50),
-  descricao         TEXT,
-  quantidade        INTEGER DEFAULT 0,
-  quantidade_minima INTEGER DEFAULT 1,
-  valor_unitario    NUMERIC(10,2),
-  status            VARCHAR(10) DEFAULT 'ativo' CHECK (status IN ('ativo', 'inativo')),
-  created_at        TIMESTAMP DEFAULT NOW(),
-  updated_at        TIMESTAMP DEFAULT NOW()
+CREATE TABLE pagamentos_mp (
+  id             SERIAL PRIMARY KEY,
+  mensalidade_id INTEGER NOT NULL REFERENCES mensalidades(id) ON DELETE CASCADE,
+  gateway_id     VARCHAR(255) UNIQUE NOT NULL,
+  tipo_api       VARCHAR(20) NOT NULL DEFAULT 'order',
+  metodo         VARCHAR(30) NOT NULL,
+  valor          NUMERIC(10,2) NOT NULL,
+  status         VARCHAR(30) NOT NULL DEFAULT 'pending',
+  ticket_url     TEXT,
+  copia_cola     TEXT,
+  qrcode_base64  TEXT,
+  codigo_barras  TEXT,
+  expira_em      TIMESTAMPTZ,
+  created_at     TIMESTAMPTZ DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- CONFIGURAÇÕES DO SITE INSTITUCIONAL (CMS)
+-- ============================================================
+CREATE TABLE site_config (
+  chave      VARCHAR(100) PRIMARY KEY,
+  valor      TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- INTEGRAÇÕES DO SISTEMA (E-mail e Mercado Pago - credenciais criptografadas)
+-- ============================================================
+CREATE TABLE sistema_integracoes (
+  id                          INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  permitir_admin_integracoes  BOOLEAN NOT NULL DEFAULT FALSE,
+  email_provider              VARCHAR(20) NOT NULL DEFAULT 'env',
+  email_host                  VARCHAR(255),
+  email_port                  INTEGER DEFAULT 465,
+  email_secure                BOOLEAN NOT NULL DEFAULT TRUE,
+  email_user                  VARCHAR(255),
+  email_pass_enc              TEXT,
+  email_from                  VARCHAR(255),
+  email_from_name             VARCHAR(150),
+  resend_api_key_enc          TEXT,
+  resend_from                 VARCHAR(255),
+  sendgrid_api_key_enc        TEXT,
+  mp_ativo_custom             BOOLEAN NOT NULL DEFAULT FALSE,
+  mp_public_key               VARCHAR(255),
+  mp_access_token_enc         TEXT,
+  mp_webhook_secret_enc       TEXT,
+  mp_sandbox                  BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_by                  INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  updated_at                  TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO sistema_integracoes (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================
+-- SESSÕES PERSISTENTES (connect-pg-simple)
+-- ============================================================
+CREATE TABLE user_sessions (
+  sid    VARCHAR NOT NULL COLLATE "default" PRIMARY KEY,
+  sess   JSON NOT NULL,
+  expire TIMESTAMP(6) NOT NULL
 );
 
 -- ============================================================
 -- ÍNDICES para performance
 -- ============================================================
+CREATE INDEX idx_user_sessions_expire ON user_sessions(expire);
 CREATE INDEX idx_alunos_nome ON alunos(nome);
 CREATE INDEX idx_alunos_status ON alunos(status);
+CREATE INDEX idx_alunos_usuario ON alunos(usuario_id);
 CREATE INDEX idx_responsavel_alunos_aluno ON responsavel_alunos(aluno_id);
 CREATE INDEX idx_professores_nome ON professores(nome);
+CREATE INDEX idx_professores_usuario ON professores(usuario_id);
 CREATE INDEX idx_turmas_curso ON turmas(curso_id);
 CREATE INDEX idx_turmas_professor ON turmas(professor_id);
 CREATE INDEX idx_matriculas_aluno ON matriculas(aluno_id);
@@ -324,6 +383,9 @@ CREATE INDEX idx_matriculas_turma ON matriculas(turma_id);
 CREATE INDEX idx_mensalidades_aluno ON mensalidades(aluno_id);
 CREATE INDEX idx_mensalidades_status ON mensalidades(status);
 CREATE INDEX idx_mensalidades_vencimento ON mensalidades(vencimento);
+CREATE INDEX idx_boletos_mensalidade ON boletos(mensalidade_id);
+CREATE INDEX idx_boletos_aluno ON boletos(aluno_id);
+CREATE INDEX idx_pagamentos_mp_mensalidade ON pagamentos_mp(mensalidade_id);
 CREATE INDEX idx_presencas_aluno ON presencas(aluno_id);
 CREATE INDEX idx_presencas_diario ON presencas(diario_id);
 CREATE INDEX idx_diario_turma ON diario_classe(turma_id);

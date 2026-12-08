@@ -17,7 +17,7 @@ class Turma {
 
   static async findAll(options = {}) {
     let sql = `
-      SELECT t.*, c.nome as curso_nome, p.nome as professor_nome
+      SELECT t.*, c.nome as curso_nome, c.valor as curso_valor, p.nome as professor_nome
       FROM turmas t
       LEFT JOIN cursos c ON t.curso_id = c.id
       LEFT JOIN professores p ON t.professor_id = p.id
@@ -53,7 +53,11 @@ class Turma {
       'nivel','faixa_etaria','dia_semana','horario_inicio','horario_fim','status'];
     const fields = []; const params = [];
     for (const k of allowed) {
-      if (data[k] !== undefined) { params.push(data[k]); fields.push(`${k} = $${params.length}`); }
+      if (data[k] !== undefined) {
+        const val = typeof data[k] === 'string' ? (data[k].trim() === '' ? null : data[k].trim()) : data[k];
+        params.push(val);
+        fields.push(`${k} = $${params.length}`);
+      }
     }
     if (!fields.length) return [0];
     params.push(options.where.id);

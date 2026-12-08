@@ -39,7 +39,10 @@ class DiarioClasse {
 
   static async findByPk(id) {
     const [rows] = await db.query(`
-      SELECT d.*, t.nome as turma_nome, p.nome as professor_nome, c.nome as curso_nome
+      SELECT d.*,
+             COALESCE(d.horario_inicio, t.horario_inicio) as horario_inicio,
+             COALESCE(d.horario_fim, t.horario_fim) as horario_fim,
+             t.nome as turma_nome, p.nome as professor_nome, c.nome as curso_nome
       FROM diario_classe d
       INNER JOIN turmas t ON d.turma_id = t.id
       INNER JOIN professores p ON d.professor_id = p.id
@@ -50,10 +53,15 @@ class DiarioClasse {
   }
 
   static async update(data, options) {
-    const allowed = ['conteudo','atividades','observacoes','horario_inicio','horario_fim'];
+    const allowed = ['data_aula','conteudo','atividades','observacoes','horario_inicio','horario_fim'];
     const fields = []; const params = [];
     for (const k of allowed) {
-      if (data[k] !== undefined) { params.push(data[k]); fields.push(`${k} = $${params.length}`); }
+      if (data[k] !== undefined) {
+        const val = (k === 'horario_inicio' || k === 'horario_fim' || k === 'data_aula') ? (data[k] || null) : data[k];
+        if (k === 'data_aula' && !val) continue;
+        params.push(val);
+        fields.push(`${k} = $${params.length}`);
+      }
     }
     if (!fields.length) return [0];
     params.push(options.where.id);

@@ -2,6 +2,7 @@ const db = require('../utils/db');
 
 class Aluno {
   static async create(data) {
+    await db.ensureAlunoFotoSchema();
     const { ra, nome, nome_social, cpf, rg, data_nascimento, genero, nacionalidade,
             cidade_nascimento, estado_nascimento, email, telefone, endereco, numero,
             bairro, cidade, estado, cep, ponto_referencia, responsavel, parentesco_responsavel,
@@ -91,6 +92,7 @@ class Aluno {
   }
 
   static async update(data, options) {
+    await db.ensureAlunoFotoSchema();
     const allowed = ['nome','nome_social','cpf','rg','data_nascimento','genero','nacionalidade',
       'cidade_nascimento','estado_nascimento','email','telefone','endereco','numero','bairro',
       'cidade','estado','cep','ponto_referencia','responsavel','parentesco_responsavel',
@@ -105,7 +107,15 @@ class Aluno {
     for (const k of allowed) {
       if (data[k] !== undefined) {
         const isAutorizacao = k.startsWith('autoriza_');
-        const value = isAutorizacao ? ['sim', 'true', '1', true].includes(data[k]) : data[k];
+        let value;
+        if (isAutorizacao) {
+          value = ['sim', 'true', '1', true].includes(data[k]);
+        } else if (typeof data[k] === 'string') {
+          const limpo = data[k].trim();
+          value = limpo === '' ? null : limpo;
+        } else {
+          value = data[k];
+        }
         params.push(value); fields.push(`${k} = $${params.length}`);
       }
     }
@@ -135,15 +145,15 @@ class Aluno {
     return parseInt(rows[0].total);
   }
 
-  // Gera próximo RA automaticamente
+  // Gera próximo RA automaticamente (ordenação numérica segura após 999)
   static async gerarRA() {
-    const ano = new Date().getFullYear();
+    const ano = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 4));
     const [rows] = await db.query(
-      `SELECT ra FROM alunos WHERE ra LIKE $1 ORDER BY ra DESC LIMIT 1`,
+      `SELECT ra FROM alunos WHERE ra LIKE $1 ORDER BY LENGTH(ra) DESC, ra DESC LIMIT 1`,
       [`RA${ano}%`]
     );
     if (rows.length === 0) return `RA${ano}001`;
-    const ultimo = parseInt(rows[0].ra.replace(`RA${ano}`, '')) || 0;
+    const ultimo = parseInt(rows[0].ra.replace(`RA${ano}`, ''), 10) || 0;
     return `RA${ano}${String(ultimo + 1).padStart(3, '0')}`;
   }
 }

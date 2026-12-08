@@ -9,8 +9,9 @@ class Matricula {
         valor_mensalidade, dia_vencimento, status, observacoes)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id
     `;
+    const hojeBR = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
     const [rows] = await db.query(sql, [numero, aluno_id, turma_id,
-      data_matricula || new Date().toISOString().slice(0,10),
+      data_matricula || hojeBR,
       valor_mensalidade||null, dia_vencimento, status, observacoes||null]);
     return { ...data, id: rows[0].id };
   }
@@ -86,14 +87,14 @@ class Matricula {
     return [meta.rowCount];
   }
 
-  // Gera próximo número de matrícula
+  // Gera próximo número de matrícula (ordenação numérica segura após 9999)
   static async gerarNumero() {
-    const ano = new Date().getFullYear();
+    const ano = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 4));
     const [rows] = await db.query(
-      `SELECT numero FROM matriculas WHERE numero LIKE $1 ORDER BY numero DESC LIMIT 1`,
+      `SELECT numero FROM matriculas WHERE numero LIKE $1 ORDER BY LENGTH(numero) DESC, numero DESC LIMIT 1`,
       [`MAT${ano}%`]);
     if (rows.length === 0) return `MAT${ano}0001`;
-    const num = parseInt(rows[0].numero.replace(`MAT${ano}`, '')) || 0;
+    const num = parseInt(rows[0].numero.replace(`MAT${ano}`, ''), 10) || 0;
     return `MAT${ano}${String(num + 1).padStart(4, '0')}`;
   }
 

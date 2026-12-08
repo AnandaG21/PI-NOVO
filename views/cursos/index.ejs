@@ -30,8 +30,8 @@
       <% if (isAdmin) { %>
       <div class="actions" style="display:flex;gap:8px;align-items:center">
         <a href="/cursos/<%= c.id %>/editar" class="btn btn-secondary btn-sm"><i class="bi bi-pencil"></i> Editar</a>
-        <form action="/cursos/<%= c.id %>?_method=DELETE" method="POST" style="margin:0" onsubmit="return confirm('Tem certeza que deseja excluir o curso <%= c.nome %>?')">
-          <button type="submit" class="btn btn-danger btn-sm" title="Excluir"><i class="bi bi-trash"></i> Excluir</button>
+        <form action="/cursos/<%= c.id %>?_method=DELETE" method="POST" style="margin:0">
+          <button type="submit" class="btn btn-danger btn-sm" data-confirm="Tem certeza que deseja excluir o curso <%= c.nome %>?" title="Excluir"><i class="bi bi-trash"></i> Excluir</button>
         </form>
       </div>
       <% } %>

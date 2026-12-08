@@ -2,11 +2,41 @@
  * Middleware de Autenticação e Autorização
  * Sistema Escola Musical (SEM)
  */
+const db = require('../utils/db');
+const IntegracaoConfig = require('../models/integracaoConfig');
+
+function ehAdmin(perfil) {
+  return perfil === 'admin' || perfil === 'super_admin';
+}
+
 const authMiddleware = {
 
-  // Verifica se o usuário está autenticado
+  // Verifica se o usuário está autenticado e revalida status/perfil no banco
   verificarAutenticacao: async (req, res, next) => {
     if (req.session && req.session.usuario) {
+      try {
+        const [rows] = await db.query(
+          'SELECT id, nome, email, perfil, ativo, trocar_senha FROM usuarios WHERE id = $1 LIMIT 1',
+          [req.session.usuario.id]
+        );
+        const usuarioAtual = rows[0];
+        if (!usuarioAtual || !usuarioAtual.ativo) {
+          return req.session.destroy(() => {
+            res.clearCookie('connect.sid');
+            return res.redirect('/login');
+          });
+        }
+        // Mantém perfil e flag trocar_senha sincronizados com o banco
+        req.session.usuario.perfil = usuarioAtual.perfil;
+        req.session.usuario.email = usuarioAtual.email;
+        req.session.usuario.trocar_senha = Boolean(usuarioAtual.trocar_senha);
+        if (usuarioAtual.perfil !== 'aluno' && usuarioAtual.nome) {
+          req.session.usuario.nome = usuarioAtual.nome;
+        }
+      } catch (dbErr) {
+        console.error('Erro ao revalidar sessão:', dbErr.message);
+      }
+
       req.user = req.session.usuario;
       if (req.session.usuario.trocar_senha) {
         req.session.warning = 'Defina uma nova senha para continuar usando o sistema.';
@@ -40,20 +70,24 @@ const authMiddleware = {
 
       return next();
     }
-    req.session.urlOriginal = req.originalUrl;
-    req.session.error = 'Faça login para acessar o sistema.';
-    return res.redirect('/');
+    if (req.session) {
+      req.session.urlOriginal = req.originalUrl;
+      req.session.error = 'Faça login para acessar o sistema.';
+    }
+    return res.redirect('/login');
   },
 
   // Verifica permissão por perfil
-  // perfisPermitidos: array de perfis permitidos, ex: ['admin', 'professor']
   verificarPermissao: (perfisPermitidos = []) => {
     return (req, res, next) => {
       if (!req.session || !req.session.usuario) {
-        return res.redirect('/');
+        return res.redirect('/login');
       }
       const perfil = req.session.usuario.perfil;
-      if (perfisPermitidos.length === 0 || perfisPermitidos.includes(perfil)) {
+      const permitido = perfisPermitidos.length === 0
+        || perfisPermitidos.includes(perfil)
+        || (perfil === 'super_admin' && perfisPermitidos.includes('admin'));
+      if (permitido) {
         return next();
       }
       req.session.error = 'Acesso negado. Você não tem permissão para acessar esta página.';
@@ -61,10 +95,34 @@ const authMiddleware = {
     };
   },
 
-  // Apenas admin
+  // Apenas Adm Superior (super_admin)
+  apenasSuperAdmin: (req, res, next) => {
+    if (req.session?.usuario?.perfil === 'super_admin') return next();
+    req.session.error = 'Acesso restrito ao Adm Superior.';
+    return res.redirect('/dashboard');
+  },
+
+  // Apenas admin (inclui Adm Superior)
   apenasAdmin: (req, res, next) => {
-    if (req.session?.usuario?.perfil === 'admin') return next();
+    if (ehAdmin(req.session?.usuario?.perfil)) return next();
     req.session.error = 'Acesso restrito ao administrador.';
+    return res.redirect('/dashboard');
+  },
+
+  // Acesso à tela de Integrações (exclusivo do Administrador da escola, quando habilitado pelo Adm Superior)
+  acessoIntegracoes: async (req, res, next) => {
+    const perfil = req.session?.usuario?.perfil;
+    if (perfil === 'super_admin') {
+      req.session.error = 'Por privacidade, o Adm Superior não acessa as contas de E-mail e Mercado Pago da escola — apenas habilita ou desabilita essa página para o Administrador.';
+      return res.redirect('/dashboard');
+    }
+    if (perfil === 'admin') {
+      const permitido = await IntegracaoConfig.isAdminPermitido();
+      if (permitido) return next();
+      req.session.error = 'A página de Integrações está desabilitada pelo Adm Superior.';
+      return res.redirect('/dashboard');
+    }
+    req.session.error = 'Acesso restrito.';
     return res.redirect('/dashboard');
   },
 
@@ -78,7 +136,7 @@ const authMiddleware = {
   // Admin ou professor
   adminOuProfessor: (req, res, next) => {
     const perfil = req.session?.usuario?.perfil;
-    if (['admin', 'professor'].includes(perfil)) return next();
+    if (ehAdmin(perfil) || perfil === 'professor') return next();
     req.session.error = 'Acesso negado.';
     return res.redirect('/dashboard');
   },
@@ -86,7 +144,7 @@ const authMiddleware = {
   // Admin ou aluno
   adminOuAluno: (req, res, next) => {
     const perfil = req.session?.usuario?.perfil;
-    if (['admin', 'aluno'].includes(perfil)) return next();
+    if (ehAdmin(perfil) || perfil === 'aluno') return next();
     req.session.error = 'Acesso negado.';
     return res.redirect('/dashboard');
   },
@@ -94,29 +152,43 @@ const authMiddleware = {
   // Administrador, aluno ou responsável (restrições por aluno são aplicadas nos controllers).
   adminAlunoOuResponsavel: (req, res, next) => {
     const perfil = req.session?.usuario?.perfil;
-    if (['admin', 'aluno', 'responsavel'].includes(perfil)) return next();
+    if (ehAdmin(perfil) || ['aluno', 'responsavel'].includes(perfil)) return next();
     req.session.error = 'Acesso negado.';
     return res.redirect('/dashboard');
   },
 
   // Personaliza variáveis locais para as views (perfil, flash, etc.)
-  personalizarInterface: (req, res, next) => {
+  personalizarInterface: async (req, res, next) => {
     const usuario = req.session?.usuario || null;
-    res.locals.usuario   = usuario;
-    res.locals.perfil    = usuario?.perfil || null;
-    res.locals.isAdmin       = usuario?.perfil === 'admin';
-    res.locals.isProfessor   = usuario?.perfil === 'professor';
-    res.locals.isAluno       = usuario?.perfil === 'aluno';
+    const perfil = usuario?.perfil || null;
+    res.locals.usuario       = usuario;
+    res.locals.perfil        = perfil;
+    res.locals.isSuperAdmin  = perfil === 'super_admin';
+    res.locals.isAdmin       = ehAdmin(perfil);
+    res.locals.isProfessor   = perfil === 'professor';
+    res.locals.isAluno       = perfil === 'aluno';
+    res.locals.isResponsavel = perfil === 'responsavel';
+
+    if (usuario) {
+      try {
+        const cfg = await IntegracaoConfig.carregar();
+        res.locals.podeAcessarIntegracoes = perfil === 'admin' && Boolean(cfg.permitir_admin_integracoes);
+      } catch (_) {
+        res.locals.podeAcessarIntegracoes = false;
+      }
+    } else {
+      res.locals.podeAcessarIntegracoes = false;
+    }
 
     // Flash messages
-    res.locals.success = req.session.success || null;
-    res.locals.error   = req.session.error   || null;
-    res.locals.warning = req.session.warning || null;
-    res.locals.resetLink = req.session.resetLink || null;
-    delete req.session.success;
-    delete req.session.error;
-    delete req.session.warning;
-    delete req.session.resetLink;
+    res.locals.success = req.session?.success || null;
+    res.locals.error   = req.session?.error   || null;
+    res.locals.warning = req.session?.warning || null;
+    if (req.session) {
+      delete req.session.success;
+      delete req.session.error;
+      delete req.session.warning;
+    }
 
     next();
   }

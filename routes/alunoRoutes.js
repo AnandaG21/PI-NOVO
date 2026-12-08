@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const router = express.Router();
 const c = require("../controllers/alunoController");
 const uploadAlunoFoto = require('../middleware/uploadAlunoFoto');
@@ -11,6 +11,6 @@ router.get("/novo", apenasAdmin, (req, res) => res.redirect('/matriculas/nova'))
 router.post("/", apenasAdmin, (req, res) => res.redirect('/matriculas/nova'));
 router.get("/:id", c.visualizar);
 router.get("/:id/editar", apenasAdmin, c.editar);
-router.put("/:id", apenasAdmin, uploadAlunoFoto.single('foto'), c.atualizar);
+router.put("/:id", apenasAdmin, uploadAlunoFoto.uploadFotoMiddleware(req => `/alunos/${parseInt(req.params.id, 10) || ''}/editar`), c.atualizar);
 router.put("/:id/status", apenasAdmin, c.toggleStatus);
 module.exports = router;

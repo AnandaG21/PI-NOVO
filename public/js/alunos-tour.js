@@ -5,8 +5,7 @@
   function iniciarQuandoPronto() {
     if (!window.tourguide || !document.getElementById('tour-aluno-titulo')) return;
 
-    const tour = new window.tourguide.TourGuideClient({
-      steps: [
+    const steps = [
         {
           title: 'Bem-vindo ao seu painel',
           content: 'Aqui você consulta seus cursos, horários e mensalidades em um só lugar.',
@@ -32,17 +31,30 @@
           title: 'Acessibilidade',
           content: 'Acesse opções como ajuste de fonte, alto contraste e outros recursos de acessibilidade.',
           target: '#a11y-topbar-btn',
-          order: 4,
+          order: 5,
           group: GRUPO
         },
         {
           title: 'Seu menu',
           content: 'Aqui você pode alterar sua senha e sair do sistema com segurança.',
           target: '#userMenuBtn',
-          order: 5,
+          order: 6,
           group: GRUPO
         }
-      ],
+    ];
+
+    if (document.getElementById('btn-toggle-all-cursos')) {
+      steps.splice(3, 0, {
+        title: 'Expandir mensalidades',
+        content: 'Use este botão para abrir ou recolher, de uma só vez, as mensalidades de todos os seus cursos.',
+        target: '#btn-toggle-all-cursos',
+        order: 4,
+        group: GRUPO
+      });
+    }
+
+    const tour = new window.tourguide.TourGuideClient({
+      steps,
       dialogClass: 'sem-tour-dialog',
       backdropClass: 'sem-tour-backdrop',
       backdropColor: 'rgba(23, 77, 72, 0.72)',

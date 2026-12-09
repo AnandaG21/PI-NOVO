@@ -23,16 +23,16 @@
           group: GRUPO
         },
         {
-          title: 'Relatórios',
-          content: 'Aqui você encontra relatórios para acompanhar a escola e apoiar suas decisões.',
-          target: '#tour-menu-relatorios',
+          title: 'Mensalidades',
+          content: 'Aqui você acompanha as mensalidades dos alunos',
+          target: '#tour-btn-mensalidades',
           order: 3,
           group: GRUPO
         },
         {
-          title: 'Usuarios',
-          content: 'Aqui você tem acesso aos usuarios cadastrados no sistema.',
-          target: '#tour-usuarios',
+          title: 'Personalizar site',
+          content: 'Ajuste a aparência e as informações exibidas no site da escola, como cores, imagens, textos e canais de contato.',
+          target: '#tour-personalizar-site',
           order: 4,
           group: GRUPO
         },
@@ -52,12 +52,26 @@
         },
         {
           title: 'Financeiro',
-          content: 'Acompanhe mensalidades, materiais e os relatórios financeiros da escola.',
+          content: 'Acompanhe mensalidades e os relatórios financeiros da escola.',
           target: '#tour-modulo-financeiro',
           order: 7,
           group: GRUPO
         },
 
+        {
+          title: 'Acessibilidade',
+          content: 'Acesse opções como ajuste de fonte, alto contraste e outros recursos de acessibilidade.',
+          target: '#a11y-topbar-btn',
+          order: 8,
+          group: GRUPO
+        },
+        {
+          title: 'Administrador',
+          content: 'Aqui você pode alterar sua senha e sair do sistema com segurança.',
+          target: '#userMenuBtn',
+          order: 9,
+          group: GRUPO
+        },
       ],
       dialogClass: 'sem-tour-dialog',
       backdropClass: 'sem-tour-backdrop',

@@ -18,13 +18,11 @@
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <a id="tour-nova-matricula" href="/matriculas/nova" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> Nova
               Matrícula</a>
-            <a href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
-            <a id="tour-menu-relatorios" href="/relatorios" class="btn btn-secondary"><i class="bi bi-bar-chart"></i> Relatórios</a>
-            <a id="tour-usuarios" href="/usuarios" class="btn btn-secondary"><i class="bi bi-shield-person"></i> Usuários</a>
+            <a id="tour-btn-mensalidades" href="/mensalidades" class="btn btn-warning"><i class="bi bi-cash"></i> Mensalidades</a>
             <% if (podeAcessarIntegracoes) { %>
             <a href="/integracoes" class="btn btn-secondary"><i class="bi bi-plug-fill"></i> Integrações</a>
             <% } %>
-            <a href="/dashboard/site" class="btn btn-success"><i class="bi bi-palette"></i> Personalizar Site</a>
+            <a id="tour-personalizar-site" href="/dashboard/site" class="btn btn-success"><i class="bi bi-palette"></i> Personalizar Site</a>
             <button type="button" id="reiniciar-tour-admin" class="btn btn-secondary"><i class="bi bi-question-circle"></i> Ver guia</button>
           </div>
         </div>

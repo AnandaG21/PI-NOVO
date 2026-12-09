@@ -57,7 +57,6 @@
           order: 7,
           group: GRUPO
         },
-
         {
           title: 'Acessibilidade',
           content: 'Acesse opções como ajuste de fonte, alto contraste e outros recursos de acessibilidade.',
@@ -71,7 +70,7 @@
           target: '#userMenuBtn',
           order: 9,
           group: GRUPO
-        },
+        }
       ],
       dialogClass: 'sem-tour-dialog',
       backdropClass: 'sem-tour-backdrop',

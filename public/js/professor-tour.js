@@ -23,10 +23,31 @@
           group: GRUPO
         },
         {
+          title: 'Meus horários',
+          content: 'Consulte os dias, horários e turmas das aulas atribuídas a você.',
+          target: '#tour-prof-meus-horarios',
+          order: 3,
+          group: GRUPO
+        },
+        {
           title: 'Calendário',
           content: 'Use as setas para consultar outros meses e acompanhar a data atual.',
           target: '#tour-professor-calendario',
-          order: 3,
+          order: 4,
+          group: GRUPO
+        },
+        {
+          title: 'Acessibilidade',
+          content: 'Acesse opções como ajuste de fonte, alto contraste e outros recursos de acessibilidade.',
+          target: '#a11y-topbar-btn',
+          order: 8,
+          group: GRUPO
+        },
+        {
+          title: 'Menu do usuário',
+          content: 'Aqui você pode alterar sua senha e sair do sistema com segurança.',
+          target: '#userMenuBtn',
+          order: 9,
           group: GRUPO
         }
       ],

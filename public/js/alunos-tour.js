@@ -46,7 +46,7 @@
     if (document.getElementById('btn-toggle-all-cursos')) {
       steps.splice(3, 0, {
         title: 'Expandir mensalidades',
-        content: 'Use este botão para abrir ou recolher, de uma só vez, as mensalidades de todos os seus cursos.',
+        content: 'Use este botão para abrir ou recolher todas as mensalidades de todos os seus cursos.',
         target: '#btn-toggle-all-cursos',
         order: 4,
         group: GRUPO
